@@ -1,0 +1,82 @@
+---
+description: Colocar componentes, hooks y utilidades según su alcance real (feature, ruta o global)
+alwaysApply: true
+---
+
+# Alcance de componentes y código compartido — ICFES Master
+
+Coloca cada archivo donde **realmente se usa**. No crear piezas globales si solo sirven a una feature o a una ruta.
+
+## Árbol de decisión
+
+1. **¿Solo una ruta de App Router?** → `src/app/.../_components/`.
+2. **¿Solo una feature** (`auth`, `exam`, `learning`, `achievements`, `store`, `user`, `home`)? → `src/features/<feature>/components/` (o `hooks/`, `utils/`, `data/` dentro de esa feature).
+3. **¿Shell de toda la app** (providers, guards, header del dashboard)? → `src/components/`.
+4. **¿UI reutilizada en 2+ features** (Icon, Footer, alertas)? → `src/shared/components/`.
+5. **¿Persistencia o integraciones backend?** → `src/services/` (API pública en `@/services/persistence`, `@/services/gamification`, etc.).
+6. **¿Auth / sesión Supabase?** → `src/features/auth/context/AuthContext.tsx`.
+7. **¿Duda?** → Empezar en el scope más pequeño (feature o ruta). Subir a `shared/` o `components/` solo cuando haya **segundo consumidor** fuera de esa feature.
+
+## Mapa de carpetas
+
+| Alcance | Ubicación |
+|--------|-----------|
+| Una página / ruta | `src/app/.../_components/` |
+| Un dominio de negocio | `src/features/<nombre>/` |
+| Auth (contexto de sesión) | `src/features/auth/context/` |
+| Shell global (Providers, ProtectedPage, DashboardHeader) | `src/components/` |
+| UI transversal (Icon, Footer, MascotaCircle) | `src/shared/components/` |
+| Constantes de dominio compartidas (áreas ICFES) | `src/shared/constants/` |
+| Persistencia / Supabase / gamificación | `src/services/` |
+| Zustand (uiSession) | `src/store/` |
+| Hooks GSAP usados en varias features | `src/hooks/` |
+| Hooks de una sola feature | `src/features/<feature>/hooks/` |
+| Utilidades puras (`cn`) | `src/utils/` |
+| Errores auth Supabase | `src/features/auth/utils/` |
+| GSAP | `src/lib/gsap.ts` |
+| Estilos globales | `src/app/globals.css` |
+
+## Reglas para el agente
+
+- **Prohibido** meter en `src/shared/` o `src/components/` algo que solo importa una feature o una página.
+- **Prohibido** crear “globales por si acaso” antes de comprobar usos.
+- Al extraer un componente, **mantener el import relativo al scope** (feature → feature; no promover sin necesidad).
+- Misma lógica para **hooks**, **utils** e **iconos** específicos de un dominio: van en la feature, no en carpetas globales.
+- **Copy estático de páginas informativas** (`/importancia`, `/consejos`, etc.): escribir en **componentes JSX** de la feature, no en `data/*.ts` con arrays tipados + `.map()`.
+- **Excepción:** catálogos con ids/API o lógica de dominio (preguntas, tienda, PDFs R2) pueden vivir en archivos dedicados junto al componente que los consume.
+- Si refactorizas y el archivo pasa a usarse en otro sitio, **mover el archivo** al scope correcto y actualizar imports; no duplicar.
+- **No usar Atomic Design** como capa de carpetas; el proyecto es **feature-based**.
+
+## Ejemplos
+
+```tsx
+// ❌ Modal solo usado en store
+src/shared/components/ShopItemModal.tsx
+
+// ✅
+src/features/store/components/ShopItemModal.tsx
+
+// ❌ Datos de preguntas del examen fuera de exam/
+src/shared/data/questions.ts  // eliminado — usar @/features/exam/data
+
+// ✅
+src/features/exam/data/
+
+// ✅ Icon usado en exam, learning, home, achievements
+src/shared/components/Icon/
+
+// ✅ Header del dashboard (layout global)
+src/components/DashboardHeader/
+```
+
+## Antes de crear un archivo nuevo
+
+Preguntarse: **¿quién lo importa?** Si la respuesta es una sola carpeta (`features/exam`, `app/(dashboard)/logros` → feature `achievements`, etc.), el archivo vive **ahí**, no en `shared/` ni `components/` raíz.
+
+## Refactor de componentes
+
+Ver también **`component-refactor.mdc`** (tamaño, prop drilling), **`barrel-exports.mdc`** (sin `export *` en `index.ts`) y **`tailwind-styles.mdc`** (clases inline, `cn`).
+
+## Convención URL vs código
+
+- Ruta pública **`/logros/`** → feature **`src/features/achievements/`** (URL en español, código en inglés).

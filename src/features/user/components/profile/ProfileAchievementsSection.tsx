@@ -1,0 +1,126 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { cn } from '@/utils/cn';
+import { Icon } from '@/shared/components/Icon';
+import { SkeletonGrid } from '@/shared/components/SkeletonCard';
+import { EmptyState } from '@/shared/components/EmptyState';
+import type { AchievementCategoryKey } from '@/shared/constants/achievements/achievementCategories';
+import {
+  getAchievementChainSummary,
+  organizeChainViewsForDisplay,
+  resolveAchievementChainViews,
+} from '@/shared/constants/achievements/achievementChainDisplay';
+import { AchievementCategoryFilter } from '@/features/achievements/components/AchievementCategoryFilter';
+import { AchievementsOrganizedSections } from '@/features/achievements/components/AchievementsOrganizedSections';
+import type { ProfileAchievement } from './achievementProfileTypes';
+
+type ProfileAchievementsSectionProps = {
+  achievements: ProfileAchievement[];
+  loading?: boolean;
+  showViewAll?: boolean;
+  onViewAll?: () => void;
+};
+
+export function ProfileAchievementsSection({
+  achievements,
+  loading = false,
+  showViewAll,
+  onViewAll,
+}: ProfileAchievementsSectionProps) {
+  const [activeCategory, setActiveCategory] = useState<AchievementCategoryKey | 'all'>('all');
+
+  const profileChainViews = useMemo(() => resolveAchievementChainViews(achievements, 'profile'), [achievements]);
+
+  const summary = useMemo(() => getAchievementChainSummary(achievements), [achievements]);
+
+  const sections = useMemo(
+    () => organizeChainViewsForDisplay(profileChainViews, activeCategory),
+    [profileChainViews, activeCategory]
+  );
+
+  const visibleCount = sections.reduce((sum, section) => sum + section.totalCount, 0);
+  const showSectionLoading = loading && achievements.length === 0;
+
+  return (
+    <div
+      className={cn(
+        'border-surface-border bg-surface-elevated/80 w-full rounded-2xl border p-6 shadow-sm',
+        'dark:border-surface-border dark:bg-surface-elevated/50'
+      )}
+    >
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-on-surface flex items-center gap-3 text-xl font-bold">
+            <Icon name="trophy" className="text-amber-600 dark:text-yellow-400" />
+            Logros
+          </h2>
+          {achievements.length > 0 && (
+            <p className="text-on-surface-muted mt-1 text-sm">
+              {summary.completedTiers} de {summary.totalTiers} escalones desbloqueados
+              {summary.inProgressChains > 0 ? ` · ${summary.inProgressChains} metas en progreso` : ''}
+            </p>
+          )}
+        </div>
+        {showViewAll && onViewAll && (
+          <button
+            type="button"
+            onClick={onViewAll}
+            className={cn(
+              'text-app-accent-strong hover:text-app-accent dark:text-app-accent',
+              'dark:hover:text-app-accent-muted cursor-pointer text-xs font-bold tracking-wider uppercase'
+            )}
+          >
+            Ver página de logros
+          </button>
+        )}
+      </div>
+
+      {achievements.length > 0 && profileChainViews.length > 0 && (
+        <div className="mb-6">
+          <AchievementCategoryFilter activeCategory={activeCategory} onCategoryChange={setActiveCategory} />
+        </div>
+      )}
+
+      {showSectionLoading && <SkeletonGrid count={4} columnsClassName="grid-cols-1 sm:grid-cols-2" className="py-2" />}
+
+      {!showSectionLoading && visibleCount > 0 && (
+        <AchievementsOrganizedSections
+          achievements={achievements}
+          activeCategory={activeCategory}
+          density="compact"
+          variant="list"
+          displayMode="profile"
+        />
+      )}
+
+      {!showSectionLoading && achievements.length > 0 && profileChainViews.length === 0 && (
+        <EmptyState
+          icon="trophy"
+          title="Sin logros en progreso"
+          description={
+            showViewAll
+              ? 'Cuando empieces a avanzar en una meta, aparecerá aquí. El resto está en la página de logros.'
+              : 'Este usuario aún no tiene logros completados ni en progreso.'
+          }
+          className="py-6"
+        />
+      )}
+
+      {!showSectionLoading && profileChainViews.length > 0 && visibleCount === 0 && (
+        <EmptyState
+          icon="trophy"
+          title="Nada en esta categoría"
+          description="No tienes logros completados ni en progreso en este filtro."
+          className="py-6"
+        />
+      )}
+
+      {!showSectionLoading && achievements.length === 0 && (
+        <p className="text-on-surface-muted py-4 text-center text-sm">
+          {showViewAll ? 'Completa lecciones para desbloquear logros.' : 'Sin logros desbloqueados aún.'}
+        </p>
+      )}
+    </div>
+  );
+}
