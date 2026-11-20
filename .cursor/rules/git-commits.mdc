@@ -57,4 +57,4 @@ git log -1 --format=%B
 
 - **Never** restore deleted files or lines before committing unless the user explicitly asks; deletions are usually intentional.
 
-See also `.cursor/commands/auto-commit.md` (section «eliminar menciones de Cursor»).
+See also `~/.cursor/commands/auto-commit.md` (section «eliminar menciones de Cursor»).
