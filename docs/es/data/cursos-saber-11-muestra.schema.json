@@ -1,0 +1,624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ICFES Master · Catálogo de muestra v1",
+  "description": "Contrato de bloques y preguntas de práctica incluidos en los prototipos.",
+  "type": "object",
+  "required": ["schemaVersion", "subjects", "answerKey"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/subject"
+      },
+      "minItems": 1,
+      "maxItems": 5
+    },
+    "answerKey": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/answer"
+      },
+      "minProperties": 1
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 90,
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id", "type", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "text"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "heading"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "tex", "spoken"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "formula"
+            },
+            "tex": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "spoken": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "asset", "alt", "caption", "width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "image"
+            },
+            "asset": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 130,
+              "pattern": "^[a-z0-9][a-z0-9_.-]*\\.(png|webp|jpe?g|avif)$"
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "caption": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "caption", "headers", "rows"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "table"
+            },
+            "caption": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "headers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "minItems": 1,
+                "maxItems": 10
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "kind", "title", "xLabel", "yLabel", "labels", "series", "description"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "chart"
+            },
+            "kind": {
+              "enum": ["bar", "line"]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "xLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "yLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "minItems": 1,
+              "maxItems": 60,
+              "uniqueItems": true
+            },
+            "series": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "values"],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 60
+                  }
+                }
+              },
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "title", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "callout"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 150
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "type", "title", "description", "caption", "width", "height", "primitives"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "type": {
+              "const": "diagram"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 900
+            },
+            "caption": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "primitives": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/diagramPrimitive"
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          }
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": ["id", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "prompt", "stimulus", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "stimulus": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "minItems": 2,
+          "maxItems": 6
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "required": ["optionId", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "optionId": {
+          "$ref": "#/$defs/id"
+        },
+        "explanation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "required": ["id", "title", "objective", "minutes", "blocks", "questions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 170
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          },
+          "minItems": 1,
+          "maxItems": 40
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "required": ["id", "name", "shortName", "summary", "competency", "lesson"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "competency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "lesson": {
+          "$ref": "#/$defs/lesson"
+        }
+      }
+    },
+    "diagramTone": {
+      "enum": ["blue", "orange", "muted"]
+    },
+    "diagramCoordinate": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 4096
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "diagramPrimitive": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "points", "tone", "filled"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "polygon"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/diagramCoordinate"
+              },
+              "minItems": 3,
+              "maxItems": 24
+            },
+            "tone": {
+              "$ref": "#/$defs/diagramTone"
+            },
+            "filled": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "from", "to", "tone", "dashed"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "line"
+            },
+            "from": {
+              "$ref": "#/$defs/diagramCoordinate"
+            },
+            "to": {
+              "$ref": "#/$defs/diagramCoordinate"
+            },
+            "tone": {
+              "$ref": "#/$defs/diagramTone"
+            },
+            "dashed": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "center", "radius", "tone", "filled"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "circle"
+            },
+            "center": {
+              "$ref": "#/$defs/diagramCoordinate"
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2048
+            },
+            "tone": {
+              "$ref": "#/$defs/diagramTone"
+            },
+            "filled": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "at", "tone"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "point"
+            },
+            "at": {
+              "$ref": "#/$defs/diagramCoordinate"
+            },
+            "tone": {
+              "$ref": "#/$defs/diagramTone"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "at", "text", "tone", "align"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "label"
+            },
+            "at": {
+              "$ref": "#/$defs/diagramCoordinate"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 55
+            },
+            "tone": {
+              "$ref": "#/$defs/diagramTone"
+            },
+            "align": {
+              "enum": ["start", "center", "end"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "center", "radius", "startAngle", "sweepAngle", "tone"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "arc"
+            },
+            "center": {
+              "$ref": "#/$defs/diagramCoordinate"
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2048
+            },
+            "startAngle": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 359
+            },
+            "sweepAngle": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 359
+            },
+            "tone": {
+              "$ref": "#/$defs/diagramTone"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

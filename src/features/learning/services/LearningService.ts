@@ -36,6 +36,7 @@ export interface LearningPathLesson {
   phase: LearningPhaseNumber;
   difficulty: string;
   moduleType?: string;
+  catalogSource?: 'static-fallback';
   type?: string;
   blockId?: string;
   lessonIds?: string[];
@@ -135,7 +136,11 @@ export const LearningService = {
     ];
 
     const filtered = phase === undefined ? staticLessons : staticLessons.filter((lesson) => lesson.phase === phase);
-    return finalizeLearningPath(areaId, filtered, phase);
+    return finalizeLearningPath(
+      areaId,
+      filtered.map((lesson) => ({ ...lesson, catalogSource: 'static-fallback' })),
+      phase
+    );
   },
 
   getUserProgress: async (userId: string, _areaId: string) => {

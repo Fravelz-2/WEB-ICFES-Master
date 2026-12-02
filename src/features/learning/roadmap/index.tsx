@@ -1,27 +1,40 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { useDashboardShell } from '@/features/dashboard/shell';
-import { getLearningPhasesHref } from '@/features/learning/data/competencyPhases';
+import {
+  COMPETENCY_PHASES,
+  getCompetencyPhaseBySectionId,
+  getLearningPhasesHref,
+  isPhasesAreaSlug,
+} from '@/features/learning/data/competencyPhases';
+import { useDailyStreakOnLearningRoute } from '@/features/learning/hooks/useDailyStreakOnLearningRoute';
 import { getLessonStartHref } from '@/features/learning/utils/lessonRoutes';
 import { splitLessonContent } from '@/features/learning/utils/splitLessonContent';
+import { getSimulacroAreaHref } from '@/features/exam/utils/simulacroNavigation';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { Icon } from '@/shared/components/Icon';
+import { RoadmapPageSkeleton } from '@/shared/components/PageSkeletons';
+import { AreaPath, type PathNodeData } from './AreaPath';
+import { RoadmapHero } from './RoadmapHero';
 import { BlockExamModal } from './blockExam/BlockExamModal';
+import { getRoadmapPreviewHref } from './roadmapPreviewNavigation';
+import styles from './Roadmap.module.css';
 
-import { AreaPath } from './AreaPath';
-
-const LessonPreview = dynamic(() => import('./LessonPreview').then((m) => ({ default: m.LessonPreview })), {
+const LessonPreview = dynamic(() => import('./LessonPreview').then((module) => module.LessonPreview), {
   ssr: false,
 });
 
-import { RoadmapPageSkeleton } from '@/shared/components/PageSkeletons';
-import { EmptyState } from '@/shared/components/EmptyState';
+const RoadmapPreview = dynamic(() => import('./RoadmapPreview').then((module) => module.RoadmapPreview), {
+  loading: () => <RoadmapPageSkeleton />,
+});
 
-import type { PathNodeData } from './AreaPath';
-
-export const LearningRoadmap = () => {
+export function LearningRoadmap() {
   const router = useRouter();
+  const sampleParam = useSearchParams().get('muestra');
   const {
     currentArea,
     currentSectionId,
@@ -33,101 +46,105 @@ export const LearningRoadmap = () => {
 
   const [selectedLesson, setSelectedLesson] = useState<PathNodeData | null>(null);
   const [selectedCheckpoint, setSelectedCheckpoint] = useState<PathNodeData | null>(null);
+  const currentSection = currentSectionId ? sections.find((section) => section.id === currentSectionId) : sections[0];
+  const phase = getCompetencyPhaseBySectionId(currentSectionId ?? '') ?? COMPETENCY_PHASES[0];
 
-  const areaColorClass = currentAreaData?.color ?? 'from-blue-500 to-blue-600';
-  const colorClass = currentAreaData?.bgColor ?? getSolidAreaBgClass(areaColorClass);
-
-  function getSolidAreaBgClass(gradient: string) {
-    if (gradient.includes('subject-lc') || gradient.includes('blue')) return 'bg-subject-lc-bold';
-    if (gradient.includes('subject-math') || gradient.includes('green')) return 'bg-subject-math-bold';
-    if (gradient.includes('subject-sci') || gradient.includes('purple')) return 'bg-subject-sci-bold';
-    if (gradient.includes('subject-soc') || gradient.includes('orange')) return 'bg-subject-soc-bold';
-    if (gradient.includes('subject-eng') || gradient.includes('indigo') || gradient.includes('pink')) {
-      return 'bg-subject-eng-bold';
-    }
-    if (gradient.includes('subject-full')) return 'bg-subject-full-to';
-    return 'bg-app-accent-strong';
-  }
-
-  const activeSections = useMemo(() => {
-    if (!currentSectionId) return sections;
-    const active = sections.find((s) => s.id === currentSectionId);
-    return active ? [active] : sections;
-  }, [sections, currentSectionId]);
+  const hasPublishedLessons = currentSection?.nodes.some(
+    (node) => node.type === 'lesson' && node.catalogSource !== 'static-fallback'
+  );
+  const sampleAvailable = isPhasesAreaSlug(currentArea);
+  const showSample =
+    sampleAvailable && (sampleParam === '1' || (sampleParam !== '0' && !loading && !hasPublishedLessons));
+  useDailyStreakOnLearningRoute(!loading && !showSample && Boolean(currentSection?.nodes.length));
 
   const handleNodeClick = (node: PathNodeData) => {
     if (node.type === 'checkpoint' || node.moduleType === 'block-checkpoint') {
       setSelectedCheckpoint(node);
-      return;
+    } else {
+      setSelectedLesson(node);
     }
-    setSelectedLesson(node);
   };
 
-  const handleStartLesson = (
-    lesson?: PathNodeData | { id?: string; content?: string; questions?: unknown[]; quiz?: unknown } | null
-  ) => {
+  const handleStartLesson = () => {
+    const lesson = selectedLesson;
     setSelectedLesson(null);
-    if (!lesson?.id) return;
+    if (!lesson) return;
 
-    const contentStr = typeof lesson.content === 'string' ? lesson.content : '';
-    const sections = splitLessonContent(contentStr);
-    const hasContent = sections.length > 0;
-    const hasQuestions = lesson.questions && Array.isArray(lesson.questions) && lesson.questions.length > 0;
+    const content = typeof lesson.content === 'string' ? lesson.content : '';
+    const hasContent = splitLessonContent(content).length > 0;
+    const hasQuestions = Array.isArray(lesson.questions) && lesson.questions.length > 0;
     const hasQuiz = Boolean(hasQuestions || (lesson.quiz && typeof lesson.quiz === 'object'));
 
     router.push(getLessonStartHref(lesson.id, { hasContent, hasQuiz }));
   };
 
-  return (
-    <div className="relative min-h-0">
-      {loading && <RoadmapPageSkeleton />}
+  if (showSample) return <RoadmapPreview areaId={currentArea} sectionId={currentSectionId ?? phase.sectionId} />;
+  if (loading) return <RoadmapPageSkeleton />;
 
-      {!loading && pathError && (
+  const areaExamHref = getSimulacroAreaHref(currentArea);
+
+  return (
+    <div className={styles.roadmap}>
+      <RoadmapHero
+        areaId={currentArea}
+        label={`${currentAreaData.name} · Fase ${phase.order} de ${COMPETENCY_PHASES.length}`}
+        title={phase.title}
+        description={(sampleAvailable && phase.areaFocus[currentArea]) || phase.summary}
+      >
+        <Link href={getLearningPhasesHref(currentArea)}>
+          <Icon name="map" /> Ver fases
+        </Link>
+        {sampleAvailable && (
+          <Link href={getRoadmapPreviewHref(currentArea, phase.sectionId)}>Probar ruta de muestra</Link>
+        )}
+      </RoadmapHero>
+
+      {pathError ? (
         <EmptyState
           icon="exclamation-circle"
           title="No se pudo cargar la ruta"
           description={pathError}
           actionLabel="Reintentar"
           onAction={() => window.location.reload()}
-          className="mx-auto max-w-md px-4"
+          className="mx-auto mt-5 max-w-md px-4"
         />
-      )}
-
-      {!loading && !pathError && activeSections.length === 0 && (
+      ) : currentSection?.nodes.length ? (
+        <AreaPath areaId={currentArea} onNodeClick={handleNodeClick} sections={[currentSection]} />
+      ) : (
         <EmptyState
           icon="book-open"
           title="No hay lecciones en esta fase"
-          description="Prueba otra área o fase, o vuelve más tarde cuando se publique contenido nuevo."
-          actionLabel="Ver fases"
-          actionHref={getLearningPhasesHref(currentArea)}
-          className="mx-auto max-w-md px-4"
+          description="Explora las demás fases o abre el recorrido de muestra."
+          className="mx-auto mt-5 max-w-md px-4"
         />
       )}
 
-      {!loading && !pathError && activeSections.length > 0 && (
-        <AreaPath
+      {areaExamHref && (
+        <Link
+          href={areaExamHref}
+          className="border-surface-border bg-surface-elevated text-on-surface hover:bg-surface-overlay mt-6 flex items-center gap-3 rounded-xl border p-4 font-semibold"
+        >
+          <Icon name="trophy" className="text-app-accent" /> Abrir práctica general de {currentAreaData.name}
+        </Link>
+      )}
+
+      {selectedLesson && (
+        <LessonPreview
+          isOpen
+          onClose={() => setSelectedLesson(null)}
+          lesson={selectedLesson}
+          onStart={handleStartLesson}
+        />
+      )}
+      {selectedCheckpoint && (
+        <BlockExamModal
+          isOpen
+          onClose={() => setSelectedCheckpoint(null)}
+          onComplete={() => setSelectedCheckpoint(null)}
+          checkpoint={selectedCheckpoint}
           areaId={currentArea}
-          onNodeClick={handleNodeClick}
-          colorClass={colorClass}
-          sections={activeSections}
-          hideSectionHeader
         />
       )}
-
-      <LessonPreview
-        isOpen={!!selectedLesson}
-        onClose={() => setSelectedLesson(null)}
-        lesson={selectedLesson}
-        onStart={handleStartLesson}
-      />
-
-      <BlockExamModal
-        isOpen={!!selectedCheckpoint}
-        onClose={() => setSelectedCheckpoint(null)}
-        onComplete={() => setSelectedCheckpoint(null)}
-        checkpoint={selectedCheckpoint}
-        areaId={currentArea}
-      />
     </div>
   );
-};
+}

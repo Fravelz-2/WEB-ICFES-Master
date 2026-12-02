@@ -96,7 +96,8 @@ export function injectBlockCheckpoints(
     );
   }
 
-  const ungrouped = phaseLessons.filter((lesson) => !lesson.blockId);
+  const knownBlockIds = new Set(blockDefs.map((block) => block.blockId));
+  const ungrouped = phaseLessons.filter((lesson) => !lesson.blockId || !knownBlockIds.has(lesson.blockId));
   if (ungrouped.length > 0) {
     blockPath.push(...ungrouped.sort((a, b) => a.order - b.order));
   }

@@ -11,32 +11,38 @@ import type { IconName } from '@/shared/components/Icon/Icon';
 export function useHomePrimaryCta() {
   const router = useRouter();
   const { user, loading: authLoading, isAuthenticated } = useAuth();
-  const [isContinuing, setIsContinuing] = useState(false);
-  const [isEnteringDemo, setIsEnteringDemo] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
+  const [entryError, setEntryError] = useState('');
 
-  const handlePrimaryCta = useCallback(() => {
-    if (authLoading || isContinuing || isEnteringDemo) return;
+  const handlePrimaryCta = useCallback(async () => {
+    if (authLoading || isOpening) return;
 
-    if (isAuthenticated && user?.uid) {
-      setIsContinuing(true);
-      void redirectAfterAuth(user.uid, (path) => router.push(path));
-      return;
+    setEntryError('');
+    setIsOpening(true);
+
+    try {
+      if (isAuthenticated && user?.uid) {
+        await redirectAfterAuth(user.uid, (path) => router.push(path));
+        return;
+      }
+
+      // Una navegación nueva aplica la cookie de demo incluso tras una precarga pública.
+      await enterDemoModeWithAssessment();
+    } catch {
+      setEntryError('No pudimos abrir la plataforma. Intenta de nuevo.');
+      setIsOpening(false);
     }
+  }, [authLoading, isAuthenticated, isOpening, router, user?.uid]);
 
-    setIsEnteringDemo(true);
-    enterDemoModeWithAssessment((path) => router.push(path));
-  }, [authLoading, isAuthenticated, isContinuing, isEnteringDemo, router, user?.uid]);
-
-  const primaryLabel = isAuthenticated ? 'Continuar' : 'Probar Demo';
+  const primaryLabel = isAuthenticated ? 'Continuar' : 'Probar demo';
   const primaryIcon: IconName = isAuthenticated ? 'arrow-right' : 'play';
-  const isPrimaryBusy = authLoading || isContinuing || isEnteringDemo;
 
   return {
-    authLoading,
-    isContinuing,
-    isPrimaryBusy,
+    isContinuing: isOpening && isAuthenticated,
+    isPrimaryBusy: authLoading || isOpening,
     primaryLabel,
     primaryIcon,
     handlePrimaryCta,
+    entryError,
   };
 }

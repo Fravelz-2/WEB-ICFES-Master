@@ -44,7 +44,7 @@ export function SettingsProfilePanel() {
             aria-label="Cambiar foto de perfil"
             className={cn(
               'absolute right-0 bottom-0 flex h-10 w-10 cursor-pointer items-center justify-center',
-              'bg-app-ring border-surface-elevated rounded-full border-4 text-white shadow-lg',
+              'bg-cta-from border-surface-elevated text-app-on-accent rounded-full border-4 shadow-lg',
               'hover:bg-hub-orb transition-transform hover:scale-110',
               'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none',
               'focus-visible:ring-offset-surface-via focus-visible:ring-offset-2'

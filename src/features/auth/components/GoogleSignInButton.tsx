@@ -52,13 +52,8 @@ export function GoogleSignInButton({
 
   return (
     <div className="space-y-3">
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <div className="border-surface-border w-full border-t"></div>
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="text-on-surface-muted bg-black px-2">O continúa con</span>
-        </div>
+      <div className="text-on-surface-muted before:border-surface-border after:border-surface-border flex items-center gap-3 text-sm before:flex-1 before:border-t after:flex-1 after:border-t">
+        O continúa con
       </div>
 
       <button
@@ -67,8 +62,8 @@ export function GoogleSignInButton({
         type="button"
         className={cn(
           'flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border',
-          'border-gray-300 bg-white px-4 py-3 font-bold text-black transition-all duration-300',
-          'hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50'
+          'border-surface-border bg-surface-elevated text-on-surface px-4 py-3 font-bold transition-all duration-300',
+          'hover:bg-surface-overlay disabled:cursor-not-allowed disabled:opacity-50'
         )}
       >
         {isLoading ? (
@@ -86,8 +81,8 @@ export function GoogleSignInButton({
 
       {displayError ? (
         <div className="flex items-start gap-3 rounded-lg border border-red-500/50 bg-red-500/20 p-3">
-          <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-400" />
-          <p className="text-sm text-red-400">{displayError}</p>
+          <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-700 dark:text-red-300" />
+          <p className="text-sm text-red-700 dark:text-red-300">{displayError}</p>
         </div>
       ) : null}
     </div>

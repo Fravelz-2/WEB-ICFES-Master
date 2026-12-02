@@ -6,7 +6,7 @@ import { Icon } from '@/shared/components/Icon';
 import { EMAIL_MESSAGES } from '@/config/emailMessages';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { mapSupabaseAuthError } from '@/features/auth/utils/mapSupabaseAuthError';
-import { FULL_PAGE_SHELL_CLASS } from '@/shared/constants/pageShell';
+import { BrandLockup } from '@/shared/components/BrandLockup';
 
 export const ForgotPasswordPage = () => {
   const { resetPassword } = useAuth();
@@ -31,37 +31,21 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className={cn('flex min-h-full items-center justify-center px-6 py-12', FULL_PAGE_SHELL_CLASS)}>
-      {/* Background glow effects */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden motion-reduce:animate-none">
-        <div className="bg-ambient-a/30 absolute top-1/3 left-1/4 h-96 w-96 animate-pulse rounded-full blur-3xl motion-reduce:animate-none" />
-        <div
-          className={cn(
-            'bg-ambient-b/30 absolute right-1/4 bottom-1/3 h-96 w-96',
-            'animate-pulse rounded-full blur-3xl motion-reduce:animate-none'
-          )}
-        />
-      </div>
-
-      {/* Card */}
-      <div className="relative z-10 w-full max-w-md">
+    <div className="flex flex-1 items-center justify-center px-5 py-8 sm:py-12">
+      <div className="border-surface-border bg-surface-elevated w-full max-w-md rounded-3xl border p-5 shadow-sm sm:p-8">
         {/* Back Link */}
         <Link
           href="/login"
-          className="text-on-surface-muted hover:text-on-surface-muted mb-8 inline-flex items-center gap-2 transition-colors"
+          className="text-on-surface-muted hover:text-app-accent mb-8 inline-flex items-center gap-2 transition-colors"
         >
           <Icon name="arrow-left" />
-          Volver al login
+          Volver al inicio de sesión
         </Link>
 
         {/* Header */}
         <div className="mb-8 text-center">
-          <h1
-            className={cn(
-              'from-cta-text-start via-cta-text-via to-cta-text-end mb-4 bg-linear-to-r bg-clip-text text-3xl',
-              'font-black text-transparent md:text-4xl'
-            )}
-          >
+          <BrandLockup compact className="mb-3" />
+          <h1 className="text-on-surface mb-3 text-3xl font-extrabold tracking-tight">
             {EMAIL_MESSAGES.forgotPasswordPage.headerTitle}
           </h1>
           <p className="text-on-surface-muted">{EMAIL_MESSAGES.forgotPasswordPage.headerSubtitle}</p>
@@ -91,8 +75,8 @@ export const ForgotPasswordPage = () => {
 
           {success ? (
             <div className="flex items-start gap-3 rounded-lg border border-green-500/50 bg-green-500/20 p-4">
-              <Icon name="check-circle" className="mt-0.5 shrink-0 text-green-400" />
-              <p className="text-sm text-green-300">
+              <Icon name="check-circle" className="mt-0.5 shrink-0 text-green-700 dark:text-green-300" />
+              <p className="text-sm text-green-700 dark:text-green-300">
                 Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.
               </p>
             </div>
@@ -100,8 +84,8 @@ export const ForgotPasswordPage = () => {
 
           {error ? (
             <div className="flex items-start gap-3 rounded-lg border border-red-500/50 bg-red-500/20 p-4" role="alert">
-              <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-400" />
-              <p className="text-sm text-red-400">{error}</p>
+              <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-700 dark:text-red-300" />
+              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             </div>
           ) : null}
 

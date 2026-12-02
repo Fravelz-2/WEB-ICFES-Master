@@ -41,7 +41,7 @@ export function OnboardingIntroStage({
       </div>
 
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-8">
-        <MascotaCircle src={avatarSrc} size="large" alt="Zeus - Tu asistente" className="mb-8" />
+        <MascotaCircle src={avatarSrc} size="large" alt="" className="mb-8" />
         <div
           className={cn(
             'border-surface-border bg-surface-overlay/50 w-full max-w-2xl rounded-lg border p-8',

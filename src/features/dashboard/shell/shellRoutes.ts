@@ -47,7 +47,7 @@ export const SHELL_SECTION_META: Record<
   learning: {
     title: 'Ruta de aprendizaje',
     subtitle: 'Tu camino por fases',
-    gradient: 'from-blue-600 to-indigo-700',
+    gradient: 'from-cta-from to-cta-to',
     icon: 'graduation-cap',
   },
   achievements: {
@@ -59,7 +59,7 @@ export const SHELL_SECTION_META: Record<
   leaderboard: {
     title: 'Ligas',
     subtitle: 'Liga semanal y ranking',
-    gradient: 'from-amber-600 to-orange-700',
+    gradient: 'from-orange-700 to-amber-700',
     icon: 'trophy',
   },
   lectura: {

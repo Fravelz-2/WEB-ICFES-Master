@@ -1,5 +1,5 @@
+import { BrandLockup } from '@/shared/components/BrandLockup';
 import Link from 'next/link';
-import { Icon } from '@/shared/components/Icon';
 import { cn } from '@/utils/cn';
 
 const linkClass =
@@ -14,8 +14,8 @@ export function PublicProfileChrome() {
       )}
     >
       <Link href="/" className={linkClass}>
-        <Icon name="rocket" className="text-app-accent" />
-        <span className="text-on-surface font-semibold">ICFES Master</span>
+        <BrandLockup compact className="sm:hidden" />
+        <BrandLockup className="hidden sm:inline-flex" />
       </Link>
       <nav className="flex items-center gap-3">
         <Link href="/" className={linkClass}>

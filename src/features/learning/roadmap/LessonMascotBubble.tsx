@@ -18,8 +18,8 @@ export function LessonMascotBubble({ text, mascotSrc, bubbleBorder, className }:
         className
       )}
     >
-      <div className="shrink-0" style={{ animation: 'float 3s ease-in-out infinite' }}>
-        <MascotaCircle src={mascotSrc} alt="Mascota" size="md" centered={false} />
+      <div className="shrink-0">
+        <MascotaCircle src={mascotSrc} alt="" size="md" centered={false} />
       </div>
 
       <div className="relative w-full max-w-md min-w-0">
@@ -37,13 +37,8 @@ export function LessonMascotBubble({ text, mascotSrc, bubbleBorder, className }:
           )}
           aria-hidden
         />
-        <div
-          className={cn(
-            'bg-surface-overlay/95 rounded-2xl border-2 p-4 shadow-xl backdrop-blur-sm sm:p-5',
-            bubbleBorder
-          )}
-        >
-          <p className="text-center text-base leading-relaxed font-semibold text-white sm:text-left sm:text-lg">
+        <div className={cn('bg-surface-overlay rounded-2xl border p-4 sm:p-5', bubbleBorder)}>
+          <p className="text-on-surface text-center text-base leading-relaxed font-semibold sm:text-left sm:text-lg">
             {text}
           </p>
         </div>

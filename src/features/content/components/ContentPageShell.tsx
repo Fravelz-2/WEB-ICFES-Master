@@ -1,5 +1,7 @@
 'use client';
 
+import { BrandLockup } from '@/shared/components/BrandLockup';
+
 import { createContext, useContext, type ReactNode } from 'react';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useUiSessionStore } from '@/store/uiSessionStore';
@@ -31,8 +33,9 @@ function PublicContentChrome({ children }: { children: ReactNode }) {
         )}
       >
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
-          <Link href="/" className="text-on-surface text-sm font-bold">
-            ICFES Master
+          <Link href="/" className="rounded-xl">
+            <BrandLockup compact className="sm:hidden" />
+            <BrandLockup className="hidden sm:inline-flex" />
           </Link>
           <nav className="flex items-center gap-3 text-sm" aria-label="Acciones de cuenta">
             <Link href="/login/" className="text-app-accent font-semibold">

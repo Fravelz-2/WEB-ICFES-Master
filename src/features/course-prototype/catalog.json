@@ -1,0 +1,1094 @@
+{
+  "schemaVersion": 1,
+  "subjects": [
+    {
+      "id": "matematicas",
+      "name": "Matemáticas",
+      "shortName": "Matemáticas",
+      "summary": "Razones, datos y representaciones.",
+      "competency": "Interpretación y representación",
+      "lesson": {
+        "id": "matematicas-01",
+        "title": "Reconoce una proporción",
+        "objective": "Usa tablas, razones y diagramas para explicar por qué dos cantidades crecen en la misma proporción.",
+        "minutes": 8,
+        "blocks": [
+          {
+            "type": "text",
+            "id": "m-intro",
+            "text": "Si compras el doble de cuadernos y pagas el doble, la cantidad y el precio guardan una proporción. Para comprobarlo, calcula el precio por unidad en cada fila."
+          },
+          {
+            "type": "table",
+            "id": "precios",
+            "caption": "Totales según la cantidad de cuadernos",
+            "headers": ["Cuadernos", "Total (COP)", "Precio por unidad (COP)"],
+            "rows": [
+              ["2", "6.000", "3.000"],
+              ["4", "12.000", "3.000"],
+              ["6", "18.000", "3.000"]
+            ]
+          },
+          {
+            "id": "recta-cantidades",
+            "type": "diagram",
+            "title": "Cantidades en la recta numérica",
+            "description": "Recta de cero a seis cuadernos, con marcas de uno en uno. Se destacan las cantidades 2, 4 y 6, que aparecen en la tabla de precios.",
+            "caption": "Los puntos señalan las cantidades de cuadernos de la tabla.",
+            "width": 480,
+            "height": 118,
+            "primitives": [
+              {
+                "kind": "line",
+                "from": [42, 46],
+                "to": [441, 46],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [441, 46],
+                "to": [432, 39],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [441, 46],
+                "to": [432, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [42, 40],
+                "to": [42, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [105, 40],
+                "to": [105, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [168, 40],
+                "to": [168, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [231, 40],
+                "to": [231, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [294, 40],
+                "to": [294, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [357, 40],
+                "to": [357, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [420, 40],
+                "to": [420, 53],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "point",
+                "at": [168, 46],
+                "tone": "blue"
+              },
+              {
+                "kind": "point",
+                "at": [294, 46],
+                "tone": "blue"
+              },
+              {
+                "kind": "point",
+                "at": [420, 46],
+                "tone": "blue"
+              },
+              {
+                "kind": "label",
+                "at": [42, 76],
+                "text": "0",
+                "tone": "muted",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [105, 76],
+                "text": "1",
+                "tone": "muted",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [168, 76],
+                "text": "2",
+                "tone": "blue",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [231, 76],
+                "text": "3",
+                "tone": "muted",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [294, 76],
+                "text": "4",
+                "tone": "blue",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [357, 76],
+                "text": "5",
+                "tone": "muted",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [420, 76],
+                "text": "6",
+                "tone": "blue",
+                "align": "center"
+              }
+            ]
+          },
+          {
+            "type": "formula",
+            "id": "razon",
+            "tex": "k = \\frac{y}{x}",
+            "spoken": "ka es igual a ye dividida por equis"
+          },
+          {
+            "type": "callout",
+            "id": "m-pista",
+            "title": "Compara las razones",
+            "text": "Si el cociente cambia en alguna fila, la relación no es proporcional. Que las dos cantidades aumenten no basta."
+          },
+          {
+            "type": "heading",
+            "id": "m-fig-title",
+            "text": "La misma idea en geometría"
+          },
+          {
+            "id": "triangulos",
+            "type": "diagram",
+            "title": "Dos triángulos semejantes",
+            "description": "Dos triángulos rectángulos. El pequeño tiene base de 4 metros y altura de 3 metros. El grande tiene base de 8 metros y altura desconocida.",
+            "caption": "Las bases se corresponden entre sí. Las alturas también.",
+            "width": 480,
+            "height": 258,
+            "primitives": [
+              {
+                "kind": "polygon",
+                "points": [
+                  [82, 190],
+                  [170, 190],
+                  [82, 124]
+                ],
+                "tone": "blue",
+                "filled": true
+              },
+              {
+                "kind": "polygon",
+                "points": [
+                  [248, 190],
+                  [424, 190],
+                  [248, 58]
+                ],
+                "tone": "blue",
+                "filled": true
+              },
+              {
+                "kind": "line",
+                "from": [82, 179],
+                "to": [93, 179],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [93, 179],
+                "to": [93, 190],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [248, 176],
+                "to": [262, 176],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [262, 176],
+                "to": [262, 190],
+                "tone": "muted",
+                "dashed": false
+              },
+              {
+                "kind": "label",
+                "at": [73, 152],
+                "text": "3 m",
+                "tone": "blue",
+                "align": "end"
+              },
+              {
+                "kind": "label",
+                "at": [235, 116],
+                "text": "? m",
+                "tone": "orange",
+                "align": "end"
+              },
+              {
+                "kind": "label",
+                "at": [126, 210],
+                "text": "4 m",
+                "tone": "blue",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [336, 210],
+                "text": "8 m",
+                "tone": "blue",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [126, 238],
+                "text": "Pequeño",
+                "tone": "muted",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [336, 238],
+                "text": "Grande",
+                "tone": "muted",
+                "align": "center"
+              }
+            ]
+          },
+          {
+            "id": "radios-angulos",
+            "type": "diagram",
+            "title": "Radios y ángulos a dos escalas",
+            "description": "Dos círculos con radios de 3 y 6 centímetros. En ambos se marcan dos radios separados por un ángulo de 45 grados.",
+            "caption": "Al duplicar la escala, el radio pasa de 3 a 6 cm y el ángulo sigue midiendo 45°.",
+            "width": 480,
+            "height": 235,
+            "primitives": [
+              {
+                "kind": "circle",
+                "center": [126, 113],
+                "radius": 41,
+                "tone": "blue",
+                "filled": true
+              },
+              {
+                "kind": "circle",
+                "center": [329, 113],
+                "radius": 82,
+                "tone": "blue",
+                "filled": true
+              },
+              {
+                "kind": "line",
+                "from": [126, 113],
+                "to": [167, 113],
+                "tone": "blue",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [126, 113],
+                "to": [155, 84],
+                "tone": "blue",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [329, 113],
+                "to": [411, 113],
+                "tone": "blue",
+                "dashed": false
+              },
+              {
+                "kind": "line",
+                "from": [329, 113],
+                "to": [387, 55],
+                "tone": "blue",
+                "dashed": false
+              },
+              {
+                "kind": "arc",
+                "center": [126, 113],
+                "radius": 25,
+                "startAngle": 315,
+                "sweepAngle": 45,
+                "tone": "orange"
+              },
+              {
+                "kind": "arc",
+                "center": [329, 113],
+                "radius": 40,
+                "startAngle": 315,
+                "sweepAngle": 45,
+                "tone": "orange"
+              },
+              {
+                "kind": "point",
+                "at": [126, 113],
+                "tone": "blue"
+              },
+              {
+                "kind": "point",
+                "at": [329, 113],
+                "tone": "blue"
+              },
+              {
+                "kind": "label",
+                "at": [177, 98],
+                "text": "45°",
+                "tone": "orange",
+                "align": "start"
+              },
+              {
+                "kind": "label",
+                "at": [375, 92],
+                "text": "45°",
+                "tone": "orange",
+                "align": "start"
+              },
+              {
+                "kind": "label",
+                "at": [126, 207],
+                "text": "Radio 3 cm",
+                "tone": "blue",
+                "align": "center"
+              },
+              {
+                "kind": "label",
+                "at": [329, 207],
+                "text": "Radio 6 cm",
+                "tone": "blue",
+                "align": "center"
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "m-1",
+            "prompt": "¿Cuál es la altura del triángulo grande?",
+            "stimulus": [
+              {
+                "id": "triangulos",
+                "type": "diagram",
+                "title": "Dos triángulos semejantes",
+                "description": "Dos triángulos rectángulos. El pequeño tiene base de 4 metros y altura de 3 metros. El grande tiene base de 8 metros y altura desconocida.",
+                "caption": "Las bases se corresponden entre sí. Las alturas también.",
+                "width": 480,
+                "height": 258,
+                "primitives": [
+                  {
+                    "kind": "polygon",
+                    "points": [
+                      [82, 190],
+                      [170, 190],
+                      [82, 124]
+                    ],
+                    "tone": "blue",
+                    "filled": true
+                  },
+                  {
+                    "kind": "polygon",
+                    "points": [
+                      [248, 190],
+                      [424, 190],
+                      [248, 58]
+                    ],
+                    "tone": "blue",
+                    "filled": true
+                  },
+                  {
+                    "kind": "line",
+                    "from": [82, 179],
+                    "to": [93, 179],
+                    "tone": "muted",
+                    "dashed": false
+                  },
+                  {
+                    "kind": "line",
+                    "from": [93, 179],
+                    "to": [93, 190],
+                    "tone": "muted",
+                    "dashed": false
+                  },
+                  {
+                    "kind": "line",
+                    "from": [248, 176],
+                    "to": [262, 176],
+                    "tone": "muted",
+                    "dashed": false
+                  },
+                  {
+                    "kind": "line",
+                    "from": [262, 176],
+                    "to": [262, 190],
+                    "tone": "muted",
+                    "dashed": false
+                  },
+                  {
+                    "kind": "label",
+                    "at": [73, 152],
+                    "text": "3 m",
+                    "tone": "blue",
+                    "align": "end"
+                  },
+                  {
+                    "kind": "label",
+                    "at": [235, 116],
+                    "text": "? m",
+                    "tone": "orange",
+                    "align": "end"
+                  },
+                  {
+                    "kind": "label",
+                    "at": [126, 210],
+                    "text": "4 m",
+                    "tone": "blue",
+                    "align": "center"
+                  },
+                  {
+                    "kind": "label",
+                    "at": [336, 210],
+                    "text": "8 m",
+                    "tone": "blue",
+                    "align": "center"
+                  },
+                  {
+                    "kind": "label",
+                    "at": [126, 238],
+                    "text": "Pequeño",
+                    "tone": "muted",
+                    "align": "center"
+                  },
+                  {
+                    "kind": "label",
+                    "at": [336, 238],
+                    "text": "Grande",
+                    "tone": "muted",
+                    "align": "center"
+                  }
+                ]
+              }
+            ],
+            "options": [
+              {
+                "id": "a",
+                "blocks": [
+                  {
+                    "type": "formula",
+                    "id": "m-op-a",
+                    "tex": "6\\,\\mathrm{m}",
+                    "spoken": "6 metros"
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-1-b",
+                    "text": "7 metros"
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-1-c",
+                    "text": "8 metros"
+                  }
+                ]
+              },
+              {
+                "id": "d",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-1-d",
+                    "text": "9 metros"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "m-2",
+            "prompt": "¿Qué se mantiene constante en esta compra?",
+            "stimulus": [
+              {
+                "type": "table",
+                "id": "precios",
+                "caption": "Totales según la cantidad de cuadernos",
+                "headers": ["Cuadernos", "Total (COP)", "Precio por unidad (COP)"],
+                "rows": [
+                  ["2", "6.000", "3.000"],
+                  ["4", "12.000", "3.000"],
+                  ["6", "18.000", "3.000"]
+                ]
+              }
+            ],
+            "options": [
+              {
+                "id": "a",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-2-a",
+                    "text": "El total pagado"
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-2-b",
+                    "text": "El precio por unidad"
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-2-c",
+                    "text": "La cantidad comprada"
+                  }
+                ]
+              },
+              {
+                "id": "d",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "m-2-d",
+                    "text": "La diferencia entre cantidades"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lectura-critica",
+      "name": "Lectura Crítica",
+      "shortName": "Lectura",
+      "summary": "Ideas principales, inferencias y argumentos.",
+      "competency": "Comprensión y articulación de partes del texto",
+      "lesson": {
+        "id": "lectura-critica-01",
+        "title": "Distingue lo explícito de lo inferido",
+        "objective": "Separa lo que el texto afirma de lo que puedes concluir con sus pistas.",
+        "minutes": 6,
+        "blocks": [
+          {
+            "type": "text",
+            "id": "biblioteca",
+            "text": "La biblioteca del barrio amplió su horario hasta las ocho de la noche. Durante el primer mes aumentaron las visitas de estudiantes. Algunas personas pidieron, además, que la sala de lectura permaneciera abierta los domingos."
+          },
+          {
+            "type": "callout",
+            "id": "l-pista",
+            "title": "Busca evidencia en la frase",
+            "text": "Una inferencia válida se apoya en una pista del texto. Que algo sea posible no significa que el texto lo pruebe."
+          },
+          {
+            "type": "table",
+            "id": "l-tabla",
+            "caption": "Cómo distinguir afirmaciones",
+            "headers": ["Tipo", "Pista"],
+            "rows": [
+              ["Explícita", "Aparece directamente en el texto."],
+              ["Inferida", "Se deduce a partir de una pista."]
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "l-1",
+            "prompt": "¿Qué afirma el texto de manera explícita?",
+            "stimulus": [
+              {
+                "type": "text",
+                "id": "biblioteca",
+                "text": "La biblioteca del barrio amplió su horario hasta las ocho de la noche. Durante el primer mes aumentaron las visitas de estudiantes. Algunas personas pidieron, además, que la sala de lectura permaneciera abierta los domingos."
+              }
+            ],
+            "options": [
+              {
+                "id": "a",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "l-1-a",
+                    "text": "La biblioteca abrió los domingos."
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "l-1-b",
+                    "text": "El nuevo horario elevó todos los préstamos."
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "l-1-c",
+                    "text": "Las visitas estudiantiles aumentaron."
+                  }
+                ]
+              },
+              {
+                "id": "d",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "l-1-d",
+                    "text": "Todas las personas aprobaron el cambio."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ciencias-naturales",
+      "name": "Ciencias Naturales",
+      "shortName": "Ciencias",
+      "summary": "Exploración de fenómenos y evidencia experimental.",
+      "competency": "Indagación",
+      "lesson": {
+        "id": "ciencias-naturales-01",
+        "title": "Lee una gráfica de temperatura",
+        "objective": "Interpreta los ejes y distingue un intervalo estable de uno con variación.",
+        "minutes": 7,
+        "blocks": [
+          {
+            "type": "text",
+            "id": "c-intro",
+            "text": "Dos muestras se calentaron durante ocho minutos bajo condiciones distintas. La gráfica sigue la temperatura registrada de cada una."
+          },
+          {
+            "type": "chart",
+            "id": "temperatura",
+            "kind": "line",
+            "title": "Temperatura del agua por minuto",
+            "xLabel": "Tiempo (min)",
+            "yLabel": "Temperatura (°C)",
+            "labels": ["0", "2", "4", "6", "8"],
+            "series": [
+              {
+                "name": "Muestra A",
+                "values": [20, 30, 40, 40, 40]
+              },
+              {
+                "name": "Muestra B",
+                "values": [20, 25, 30, 35, 40]
+              }
+            ],
+            "description": "Gráfica de líneas con mediciones de dos muestras en cinco momentos. La tabla contiene los mismos valores."
+          },
+          {
+            "type": "callout",
+            "id": "c-pista",
+            "title": "Ubica primero los ejes",
+            "text": "Lee el tiempo en el eje horizontal y la temperatura en el vertical. El tramo horizontal de una línea indica un valor constante."
+          }
+        ],
+        "questions": [
+          {
+            "id": "c-1",
+            "prompt": "¿En qué intervalo permanece estable la temperatura de la muestra A?",
+            "stimulus": [
+              {
+                "type": "chart",
+                "id": "temperatura",
+                "kind": "line",
+                "title": "Temperatura del agua por minuto",
+                "xLabel": "Tiempo (min)",
+                "yLabel": "Temperatura (°C)",
+                "labels": ["0", "2", "4", "6", "8"],
+                "series": [
+                  {
+                    "name": "Muestra A",
+                    "values": [20, 30, 40, 40, 40]
+                  },
+                  {
+                    "name": "Muestra B",
+                    "values": [20, 25, 30, 35, 40]
+                  }
+                ],
+                "description": "Gráfica de líneas con mediciones de dos muestras en cinco momentos. La tabla contiene los mismos valores."
+              }
+            ],
+            "options": [
+              {
+                "id": "a",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "c-1-a",
+                    "text": "De 0 a 2 min"
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "c-1-b",
+                    "text": "De 0 a 4 min"
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "c-1-c",
+                    "text": "De 2 a 6 min"
+                  }
+                ]
+              },
+              {
+                "id": "d",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "c-1-d",
+                    "text": "De 4 a 8 min"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sociales-ciudadanas",
+      "name": "Sociales y Ciudadanas",
+      "shortName": "Sociales",
+      "summary": "Contexto, perspectivas y decisiones colectivas.",
+      "competency": "Pensamiento reflexivo y sistémico",
+      "lesson": {
+        "id": "sociales-ciudadanas-01",
+        "title": "Compara el impacto de una medida",
+        "objective": "Contrasta indicadores por barrio antes de juzgar una política pública.",
+        "minutes": 7,
+        "blocks": [
+          {
+            "type": "text",
+            "id": "s-intro",
+            "text": "Una ciudad cambió las rutas de buses. Para evaluar el efecto, comparó el tiempo promedio del mismo viaje en tres barrios antes y después del cambio."
+          },
+          {
+            "type": "chart",
+            "id": "transporte",
+            "kind": "bar",
+            "title": "Tiempo de viaje por barrio",
+            "xLabel": "Barrio",
+            "yLabel": "Minutos",
+            "labels": ["Río", "Centro", "Monte"],
+            "series": [
+              {
+                "name": "Antes",
+                "values": [45, 25, 55]
+              },
+              {
+                "name": "Después",
+                "values": [30, 20, 50]
+              }
+            ],
+            "description": "Gráfica de barras agrupadas. Cada barrio muestra el tiempo de viaje antes y después del cambio de rutas."
+          },
+          {
+            "type": "callout",
+            "id": "s-pista",
+            "title": "Compara cambios, no solo el último valor",
+            "text": "Pregunta cuánto disminuyó el tiempo en cada barrio y qué información adicional necesitarías para explicar la diferencia."
+          }
+        ],
+        "questions": [
+          {
+            "id": "s-1",
+            "prompt": "¿En qué barrio disminuyó más el tiempo de viaje?",
+            "stimulus": [
+              {
+                "type": "chart",
+                "id": "transporte",
+                "kind": "bar",
+                "title": "Tiempo de viaje por barrio",
+                "xLabel": "Barrio",
+                "yLabel": "Minutos",
+                "labels": ["Río", "Centro", "Monte"],
+                "series": [
+                  {
+                    "name": "Antes",
+                    "values": [45, 25, 55]
+                  },
+                  {
+                    "name": "Después",
+                    "values": [30, 20, 50]
+                  }
+                ],
+                "description": "Gráfica de barras agrupadas. Cada barrio muestra el tiempo de viaje antes y después del cambio de rutas."
+              }
+            ],
+            "options": [
+              {
+                "id": "a",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "s-1-a",
+                    "text": "Centro"
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "s-1-b",
+                    "text": "Río"
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "s-1-c",
+                    "text": "Monte"
+                  }
+                ]
+              },
+              {
+                "id": "d",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "s-1-d",
+                    "text": "En los tres disminuyó lo mismo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ingles",
+      "name": "Inglés",
+      "shortName": "Inglés",
+      "summary": "Avisos, vocabulario en contexto y comprensión.",
+      "competency": "Comprensión de textos breves",
+      "lesson": {
+        "id": "ingles-01",
+        "title": "Entiende un aviso escolar",
+        "objective": "Identifica las acciones permitidas, el lugar y el horario en un aviso en inglés.",
+        "minutes": 6,
+        "blocks": [
+          {
+            "type": "text",
+            "id": "notice",
+            "text": "School library notice: The reading room will close early on Friday for a staff meeting. You can return books at the main entrance until 6 p.m."
+          },
+          {
+            "type": "table",
+            "id": "e-vocab",
+            "caption": "Vocabulario del aviso",
+            "headers": ["Expresión", "Significado en contexto"],
+            "rows": [
+              ["Close early", "Cerrar antes de lo habitual"],
+              ["Return books", "Devolver libros"],
+              ["Main entrance", "Entrada principal"]
+            ]
+          },
+          {
+            "type": "callout",
+            "id": "e-pista",
+            "title": "Separa las dos acciones",
+            "text": "Cerrar la sala de lectura y devolver libros tienen lugares u horarios diferentes."
+          }
+        ],
+        "questions": [
+          {
+            "id": "e-1",
+            "prompt": "Where can students return books on Friday?",
+            "stimulus": [
+              {
+                "type": "text",
+                "id": "notice",
+                "text": "School library notice: The reading room will close early on Friday for a staff meeting. You can return books at the main entrance until 6 p.m."
+              }
+            ],
+            "options": [
+              {
+                "id": "a",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "e-1-a",
+                    "text": "In the reading room"
+                  }
+                ]
+              },
+              {
+                "id": "b",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "e-1-b",
+                    "text": "In the staff room"
+                  }
+                ]
+              },
+              {
+                "id": "c",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "e-1-c",
+                    "text": "At the main entrance"
+                  }
+                ]
+              },
+              {
+                "id": "d",
+                "blocks": [
+                  {
+                    "type": "text",
+                    "id": "e-1-d",
+                    "text": "At the bus stop"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "answerKey": {
+    "m-1": {
+      "optionId": "a",
+      "explanation": [
+        {
+          "type": "text",
+          "id": "m-1-exp",
+          "text": "La base pasa de 4 a 8, así que la escala es 2. La altura pasa de 3 a 6 metros."
+        }
+      ]
+    },
+    "m-2": {
+      "optionId": "b",
+      "explanation": [
+        {
+          "type": "text",
+          "id": "m-2-exp",
+          "text": "Al dividir cada total por el número de cuadernos, obtienes 3.000 pesos por unidad."
+        }
+      ]
+    },
+    "l-1": {
+      "optionId": "c",
+      "explanation": [
+        {
+          "type": "text",
+          "id": "l-1-exp",
+          "text": "El segundo enunciado menciona directamente el aumento de visitas de estudiantes."
+        }
+      ]
+    },
+    "c-1": {
+      "optionId": "d",
+      "explanation": [
+        {
+          "type": "text",
+          "id": "c-1-exp",
+          "text": "Entre los minutos 4 y 8, la muestra A registra 40 °C en los tres puntos."
+        }
+      ]
+    },
+    "s-1": {
+      "optionId": "b",
+      "explanation": [
+        {
+          "type": "text",
+          "id": "s-1-exp",
+          "text": "Río redujo su tiempo en 15 minutos. Centro y Monte lo redujeron en 5 minutos."
+        }
+      ]
+    },
+    "e-1": {
+      "optionId": "c",
+      "explanation": [
+        {
+          "type": "text",
+          "id": "e-1-exp",
+          "text": "La última oración dice que se pueden devolver los libros en la entrada principal."
+        }
+      ]
+    }
+  }
+}

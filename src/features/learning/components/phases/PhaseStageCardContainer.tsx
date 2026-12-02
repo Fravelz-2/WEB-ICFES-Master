@@ -6,6 +6,9 @@ import { isDemoUserId } from '@/services/demo/demoCoins';
 import type { CompetencyPhase } from '@/features/learning/data/competencyPhases';
 import { getPhaseSkipExamHref } from '@/features/learning/data/competencyPhases';
 import type { PhaseCardStatus } from '@/features/learning/data/phaseProgressUtils';
+import { getPhaseBlocksForArea } from '@/features/learning/data/phaseBlocks';
+import { sectionIdToPhase } from '@/features/learning/constants/learningPhases';
+import type { AreaId } from '@/shared/constants';
 import type { PathSection } from '@/features/learning/roadmap/AreaPath';
 import { PhaseStageCard } from './PhaseStageCard';
 import { usePhaseSkipAvailability } from '@/features/learning/phaseSkip/usePhaseSkipAvailability';
@@ -18,7 +21,6 @@ type PhaseStageCardContainerProps = {
   areaId: string;
   areaFocus?: string;
   skippedByExam: boolean;
-  performanceLevels?: string;
 };
 
 export function PhaseStageCardContainer({
@@ -29,10 +31,14 @@ export function PhaseStageCardContainer({
   areaId,
   areaFocus,
   skippedByExam,
-  performanceLevels,
 }: PhaseStageCardContainerProps) {
   const { user } = useAuth();
+  const lessons = useMemo(() => section?.nodes.filter((node) => node.type === 'lesson') ?? [], [section?.nodes]);
   const lessonIds = useMemo(() => section?.nodes.map((node) => node.id) ?? [], [section?.nodes]);
+  const blockIds = new Set(lessons.map((node) => node.blockId));
+  const blocks = getPhaseBlocksForArea(areaId as AreaId, sectionIdToPhase(phase.sectionId))
+    .filter((block) => blockIds.has(block.blockId))
+    .map(({ blockId, title, description }) => ({ id: blockId, title, summary: description }));
   const { availability, loading, canStart } = usePhaseSkipAvailability(lessonIds);
   const requiresAuth = !user || isDemoUserId(user.uid);
 
@@ -41,13 +47,13 @@ export function PhaseStageCardContainer({
       phase={phase}
       status={status}
       progressPercent={progressPercent}
-      lessonCount={section?.nodes.length ?? 0}
+      lessonCount={lessons.length}
+      blocks={blocks}
       areaFocus={areaFocus}
       sectionId={phase.sectionId}
       areaId={areaId}
       skipExamHref={getPhaseSkipExamHref(areaId, phase.sectionId)}
       skippedByExam={skippedByExam}
-      performanceLevels={performanceLevels}
       phaseSkipCanStart={canStart}
       phaseSkipTotalQuestions={availability?.totalQuestions}
       phaseSkipAvailabilityLoading={loading}

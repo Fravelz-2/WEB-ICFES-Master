@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-/** Matches `src/app/opengraph-image.png` + `opengraph-image.alt.txt`. */
+/** Matches `src/app/opengraph-image.jpg` + `opengraph-image.alt.txt`. */
 const OG_IMAGE = {
-  url: '/opengraph-image.png',
+  url: '/opengraph-image.jpg',
   width: 1200,
-  height: 630,
-  alt: 'ICFES Master — Domina el ICFES desde Cero. Mascota Zeus con birrete y libro.',
+  height: 675,
+  alt: 'ICFES Master. Aprende desde cero. Un aula ilustrada con libros, fórmulas y el personaje de birrete naranja.',
 } as const;
 
 export const ogImageOpenGraph = { images: [OG_IMAGE] } satisfies Metadata['openGraph'];

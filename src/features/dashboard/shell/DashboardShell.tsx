@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { BrandLockup } from '@/shared/components/BrandLockup';
 import { Suspense, type ReactNode } from 'react';
 import { DashboardPageSkeleton } from '@/shared/components/PageSkeletons';
 import { DashboardShellProvider, useDashboardShell } from './DashboardShellContext';
@@ -31,10 +33,13 @@ function DashboardShellMobileHeader() {
     <div className="sticky top-0 z-50 w-full lg:hidden">
       <div
         className={cn(
-          'border-surface-border flex h-14 items-center justify-between border-b sm:h-16',
-          'bg-surface-elevated/90 px-3 shadow-sm backdrop-blur-md sm:px-4'
+          'border-surface-border flex h-14 items-center justify-between gap-2 border-b sm:h-16 sm:gap-4',
+          'bg-surface-elevated px-3 sm:px-4'
         )}
       >
+        <Link href="/" className="shrink-0 rounded-xl">
+          <BrandLockup compact />
+        </Link>
         <RoadmapStatsBar
           currentArea={currentArea}
           currentStreak={currentStreak}

@@ -14,7 +14,7 @@ export type MascotaCircleProps = {
 };
 
 /**
- * Muestra la imagen de la mascota dentro de un círculo con fondo oscuro.
+ * Muestra la imagen de la mascota de la marca con un fondo azul claro.
  * Componente reutilizable con props personalizables.
  */
 export const MascotaCircle = ({
@@ -53,8 +53,8 @@ export const MascotaCircle = ({
       <div
         className={cn(
           circleClass,
-          'flex items-center justify-center overflow-hidden rounded-full bg-linear-to-br',
-          'from-surface-overlay to-surface-elevated shadow-lg',
+          'border-surface-border bg-surface-overlay flex items-center justify-center overflow-hidden rounded-[28%] border',
+          'shadow-sm',
           circleClassName
         )}
       >
@@ -64,7 +64,7 @@ export const MascotaCircle = ({
           alt={alt}
           width={dimension}
           height={dimension}
-          className={cn(imgSize, 'object-cover drop-shadow-lg select-none')}
+          className={cn(imgSize, 'object-cover select-none')}
         />
       </div>
     </div>

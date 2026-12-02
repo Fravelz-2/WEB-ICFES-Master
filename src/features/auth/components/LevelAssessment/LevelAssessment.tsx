@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 import { OnboardingIntroStage } from '@/features/auth/components/OnboardingQuiz/OnboardingIntroStage';
 import { AUTH_DEFAULT_REDIRECT } from '@/features/auth/constants/authRoutes';
 import { getPathForSkillLevel } from '@/features/auth/constants/skillLevelRoutes';
@@ -67,7 +67,7 @@ export function LevelAssessment({ context }: LevelAssessmentProps) {
       <OnboardingIntroStage
         message={LEVEL_ASSESSMENT_INTRO.message}
         description={LEVEL_ASSESSMENT_INTRO.description}
-        avatarSrc={MASCOT_IMAGES.logo}
+        avatarSrc={BRAND_IMAGES.brandMark}
         onBack={() => router.push('/')}
         onNext={() => setStage('levels')}
         deferLabel="Evaluar más tarde"

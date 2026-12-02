@@ -3,15 +3,25 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Los azules de la ilustración dan la estructura; el birrete y los destellos son acentos. */
 :root {
-  color-scheme: dark;
-  --icfes-surface: #000000;
-  --icfes-surface-via: #020617;
-  --icfes-surface-elevated: #0f172a;
-  --icfes-surface-overlay: #1e293b;
-  --icfes-surface-border: #334155;
-  --icfes-on-surface: #ffffff;
-  --icfes-on-surface-muted: #cbd5e1;
+  color-scheme: light;
+  --icfes-surface: #f5faff;
+  --icfes-surface-via: #f1f8ff;
+  --icfes-surface-elevated: #ffffff;
+  --icfes-surface-overlay: #e6f4ff;
+  --icfes-surface-border: #d7e6f4;
+  --icfes-on-surface: #102846;
+  --icfes-on-surface-muted: #49627d;
+  --icfes-link: #0769c7;
+  --icfes-link-hover: #075aad;
+  --icfes-focus: #0769c7;
+  --icfes-focus-outline: var(--icfes-focus);
+  --icfes-control-border: var(--icfes-surface-border);
+  --icfes-chart-blue: #0769c7;
+  --icfes-chart-orange: #a84b0b;
+  --icfes-chart-green: #047857;
+  --icfes-chart-purple: #7e22ce;
 }
 
 html {
@@ -19,46 +29,44 @@ html {
   color: var(--icfes-on-surface);
 }
 
-html:not(.dark) {
-  color-scheme: light;
-  --icfes-surface: #dce3ec;
-  --icfes-surface-via: #e6ecf3;
-  --icfes-surface-elevated: #eef2f7;
-  --icfes-surface-overlay: #e2e8f0;
-  --icfes-surface-border: #b8c5d6;
-  --icfes-on-surface: #0a101f;
-  --icfes-on-surface-muted: #475569;
+html.dark {
+  color-scheme: dark;
+  --icfes-surface: #081528;
+  --icfes-surface-via: #0d1e35;
+  --icfes-surface-elevated: #142742;
+  --icfes-surface-overlay: #1b3457;
+  --icfes-surface-border: #36567a;
+  --icfes-on-surface: #f0f7ff;
+  --icfes-on-surface-muted: #b8cce5;
+  --icfes-link: #9bd6ff;
+  --icfes-link-hover: #d5eeff;
+  --icfes-focus: #7cc4ff;
+  --icfes-focus-outline: #ffd28c;
+  --icfes-control-border: #6683aa;
+  --icfes-chart-blue: #63b6ff;
+  --icfes-chart-orange: #ffad65;
+  --icfes-chart-green: #5bd3ac;
+  --icfes-chart-purple: #c6a9ff;
 
-  /* Acentos con más contraste sobre fondo claro */
-  --color-app-accent: var(--color-cyan-700);
-  --color-app-accent-muted: var(--color-cyan-800);
-  --color-app-ring: var(--color-cyan-700);
-  --color-app-accent-strong: var(--color-cyan-800);
-  --color-app-accent-bright: var(--color-cyan-900);
-  --color-app-on-accent: var(--color-cyan-50);
-  --color-app-accent-darker: var(--color-cyan-900);
-
-  /* Titular hero / auth — gradiente oscuro legible */
-  --color-cta-text-start: var(--color-cyan-800);
-  --color-cta-text-via: var(--color-blue-800);
-  --color-cta-text-end: var(--color-indigo-900);
-
-  /* Glows fríos y discretos (sin lavanda/púrpura pastel) */
-  --color-ambient-a: var(--color-blue-600);
-  --color-ambient-b: var(--color-cyan-700);
-  --color-ambient-c: var(--icfes-on-surface-muted);
-  --color-ambient-a-strong: color-mix(in oklab, var(--color-blue-600) 16%, transparent);
-  --color-ambient-b-strong: color-mix(in oklab, var(--color-cyan-700) 14%, transparent);
-  --color-ambient-c-muted: color-mix(in oklab, var(--icfes-on-surface-muted) 10%, transparent);
-
-  --color-hub-sheet-from: var(--color-cyan-200);
+  --color-cta-from: #2672c4;
+  --color-cta-to: #1c599e;
+  --color-cta-text-start: #e1f3ff;
+  --color-cta-text-via: #9bd6ff;
+  --color-cta-text-end: #ffd29c;
+  --color-ambient-a: #268af4;
+  --color-ambient-b: #175aa9;
+  --color-ambient-c: #9bd6ff;
+  --color-hub-sheet-from: #1b4775;
+  --color-subject-lc: #93c5fd;
+  --color-subject-math: #86efac;
+  --color-subject-sci: #d8b4fe;
+  --color-subject-soc: #fdba74;
+  --color-subject-eng: #c7d2fe;
+  --color-subject-full: #f9a8d4;
 }
 
-/* Evita gradiente negro→claro→negro si queda algún from-black legacy en claro */
-html:not(.dark) [class*='from-black'][class*='via-surface-'] {
-  --tw-gradient-from: var(--icfes-surface);
-  --tw-gradient-via: var(--icfes-surface-via);
-  --tw-gradient-to: var(--icfes-surface);
+html.dark ::selection {
+  background-color: #315680;
   color: var(--icfes-on-surface);
 }
 
@@ -71,6 +79,7 @@ html:not(.dark) .text-white {
 html:not(.dark)
   :is(
     [class*='from-cta-'],
+    [class*='from-subject-'],
     [class*='from-orange-5'],
     [class*='from-orange-6'],
     [class*='from-green-5'],
@@ -109,6 +118,7 @@ html:not(.dark)
 html:not(.dark)
   :is(
     [class*='from-cta-'],
+    [class*='from-subject-'],
     [class*='from-green-5'],
     [class*='from-green-6'],
     [class*='from-red-5'],
@@ -146,7 +156,7 @@ html:not(.dark) .hover\:text-white:hover {
 
 /* Tarjetas/paneles con sombra sutil en claro */
 html:not(.dark) :where(.rounded-2xl, .rounded-xl, .rounded-lg).border.border-surface-border {
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.1);
+  box-shadow: 0 1px 3px rgb(16 40 70 / 0.05);
 }
 
 /**
@@ -159,45 +169,50 @@ html:not(.dark) :where(.rounded-2xl, .rounded-xl, .rounded-lg).border.border-sur
   --color-surface-elevated: var(--icfes-surface-elevated);
   --color-surface-overlay: var(--icfes-surface-overlay);
   --color-surface-border: var(--icfes-surface-border);
+  --color-control-border: var(--icfes-control-border);
+  --color-theme-focus: var(--icfes-focus-outline);
   --color-on-surface: var(--icfes-on-surface);
   --color-on-surface-muted: var(--icfes-on-surface-muted);
 
-  /* Marca / acento principal (antes cyan-*) */
-  --color-app-accent: var(--color-cyan-400);
-  --color-app-accent-muted: var(--color-cyan-300);
-  --color-app-ring: var(--color-cyan-500);
-  --color-app-accent-strong: var(--color-cyan-600);
-  --color-app-accent-bright: var(--color-cyan-200);
+  --color-brand-navy: #102846;
+  --color-brand-blue: #0769c7;
+  --color-brand-blue-deep: #075aad;
+  --color-brand-orange: #f47a20;
+  --color-brand-gold: #ffc328;
+
+  --color-app-accent: var(--icfes-link);
+  --color-app-accent-muted: var(--icfes-link-hover);
+  --color-app-ring: var(--icfes-focus);
+  --color-app-accent-strong: var(--color-brand-blue);
+  --color-app-accent-bright: var(--icfes-link-hover);
   --color-app-on-accent: #ffffff;
-  --color-app-accent-darker: var(--color-cyan-700);
+  --color-app-accent-darker: var(--color-brand-blue-deep);
 
-  /* Botones / titulares con gradiente (auth, hero, CTA) */
-  --color-cta-from: var(--color-cyan-500);
-  --color-cta-to: var(--color-blue-600);
-  --color-cta-text-start: var(--color-cyan-400);
-  --color-cta-text-via: var(--color-blue-400);
-  --color-cta-text-end: var(--color-purple-400);
-  --color-cta-progress-end: var(--color-blue-500);
+  --color-cta-from: var(--color-brand-blue);
+  --color-cta-to: var(--color-brand-blue-deep);
+  --color-cta-text-start: var(--color-brand-blue-deep);
+  --color-cta-text-via: var(--color-brand-navy);
+  --color-cta-text-end: var(--color-brand-navy);
+  --color-cta-progress-end: #03559f;
 
-  /* Gamificación / logros — cabecera */
-  --color-hub-orb: var(--color-cyan-400);
-  --color-hub-border-from: var(--color-cyan-500);
-  --color-hub-sheet-from: var(--color-cyan-900);
-  --color-hub-title-from: var(--color-cyan-400);
-  --color-ambient-a: var(--color-blue-500);
-  --color-ambient-b: var(--color-purple-500);
-  --color-ambient-c: var(--color-indigo-500);
-  --color-ambient-a-strong: var(--color-blue-600);
-  --color-ambient-b-strong: var(--color-purple-600);
-  --color-ambient-c-muted: var(--color-indigo-600);
+  --color-hub-orb: var(--color-brand-blue-deep);
+  --color-hub-border-from: var(--color-brand-blue);
+  --color-hub-sheet-from: #e6f4ff;
+  --color-hub-title-from: var(--icfes-link);
+  --color-ambient-a: #92ceff;
+  --color-ambient-b: #a0d6ff;
+  --color-ambient-c: #c4e5ff;
+  --color-ambient-a-strong: #268af4;
+  --color-ambient-b-strong: #175aa9;
+  --color-ambient-c-muted: #92ceff;
 
-  /* Áreas ICFES — texto */
-  --color-subject-lc: var(--color-blue-400);
-  --color-subject-math: var(--color-green-400);
-  --color-subject-sci: var(--color-purple-400);
-  --color-subject-soc: var(--color-orange-400);
-  --color-subject-eng: var(--color-indigo-400);
-  --color-subject-full: var(--color-pink-400);
+  /* Las áreas conservan colores propios y un texto legible sobre superficies claras. */
+  --color-subject-lc: #075aad;
+  --color-subject-math: #166534;
+  --color-subject-sci: #6b21a8;
+  --color-subject-soc: #9a3412;
+  --color-subject-eng: #4338ca;
+  --color-subject-full: #9d174d;
 
   /* Áreas — superficie/borde (600) */
   --color-subject-lc-bold: var(--color-blue-600);
@@ -207,18 +222,18 @@ html:not(.dark) :where(.rounded-2xl, .rounded-xl, .rounded-lg).border.border-sur
   --color-subject-eng-bold: var(--color-indigo-600);
 
   /* Áreas — gradientes lineales (from / to) */
-  --color-subject-lc-from: var(--color-blue-400);
-  --color-subject-lc-to: var(--color-blue-600);
-  --color-subject-math-from: var(--color-green-400);
-  --color-subject-math-to: var(--color-green-600);
-  --color-subject-sci-from: var(--color-purple-400);
-  --color-subject-sci-to: var(--color-purple-600);
-  --color-subject-soc-from: var(--color-orange-400);
-  --color-subject-soc-to: var(--color-orange-600);
-  --color-subject-eng-from: var(--color-indigo-400);
-  --color-subject-eng-to: var(--color-indigo-600);
-  --color-subject-full-from: var(--color-pink-400);
-  --color-subject-full-to: var(--color-pink-600);
+  --color-subject-lc-from: #0769c7;
+  --color-subject-lc-to: #075aad;
+  --color-subject-math-from: #168046;
+  --color-subject-math-to: #166534;
+  --color-subject-sci-from: #7e35b5;
+  --color-subject-sci-to: #6b21a8;
+  --color-subject-soc-from: #a84b18;
+  --color-subject-soc-to: #9a3412;
+  --color-subject-eng-from: #504bce;
+  --color-subject-eng-to: #4338ca;
+  --color-subject-full-from: #be185d;
+  --color-subject-full-to: #9d174d;
 
   /* Variantes home (gradientes más largos) */
   --color-subject-lc-grad-from: var(--color-blue-600);
@@ -287,16 +302,16 @@ html:not(.dark) :where(.rounded-2xl, .rounded-xl, .rounded-lg).border.border-sur
 
 /*
  * Botones/enlaces con fondo sólido app-accent en tema oscuro.
- * cyan-400 + texto claro no cumple contraste; fondo más oscuro + blanco sí.
+ * El azul de texto del tema oscuro requiere un fondo sólido distinto en botones.
  */
 html.dark :is(a, button)[class~='bg-app-accent']:not([class*='bg-app-accent/']) {
-  background-color: var(--color-cyan-600);
-  color: #ffffff;
+  background-color: var(--color-cta-from);
+  color: var(--color-app-on-accent);
 }
 
 html.dark :is(a, button)[class~='bg-app-accent']:not([class*='bg-app-accent/']):hover {
   filter: none;
-  background-color: var(--color-cyan-500);
+  background-color: var(--color-cta-to);
 }
 
 /*
@@ -368,16 +383,16 @@ html.dark :is(a, button)[class~='bg-app-accent']:not([class*='bg-app-accent/']):
   font-weight: 600;
   color: white;
   text-decoration: none;
-  background-color: color-mix(in oklab, var(--color-app-ring) 45%, transparent);
+  background-color: var(--color-brand-blue-deep);
   box-shadow:
-    0 0 0 2px #000,
-    0 0 0 4px var(--color-app-accent);
+    0 0 0 2px var(--icfes-surface-elevated),
+    0 0 0 4px var(--icfes-focus-outline);
 }
 
 .skip-to-content:focus:hover,
 .skip-to-content:focus-visible:hover {
   color: white;
-  background-color: color-mix(in oklab, var(--color-app-ring) 55%, transparent);
+  background-color: var(--color-brand-blue);
 }
 
 /* Control “Volver arriba” — solo en la home (desktop), oculto salvo al tabular */
@@ -419,16 +434,16 @@ html.dark :is(a, button)[class~='bg-app-accent']:not([class*='bg-app-accent/']):
   font-weight: 600;
   color: white;
   text-decoration: none;
-  background-color: color-mix(in oklab, var(--color-app-ring) 45%, transparent);
+  background-color: var(--color-brand-blue-deep);
   box-shadow:
-    0 0 0 2px #000,
-    0 0 0 4px var(--color-app-accent);
+    0 0 0 2px var(--icfes-surface-elevated),
+    0 0 0 4px var(--icfes-focus-outline);
 }
 
 .skip-link:focus:hover,
 .skip-link:focus-visible:hover {
   color: white;
-  background-color: color-mix(in oklab, var(--color-app-ring) 55%, transparent);
+  background-color: var(--color-brand-blue);
 }
 
 @keyframes lesson-current-glow {
@@ -464,7 +479,7 @@ select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
 [tabindex]:not([tabindex='-1']):focus-visible {
-  outline: 2px solid var(--color-app-accent);
+  outline: 2px solid var(--icfes-focus-outline);
   outline-offset: 2px;
 }
 

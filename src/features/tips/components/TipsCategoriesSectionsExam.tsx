@@ -126,11 +126,9 @@ export function TipsCategoriesSectionsExam({ previewLimit }: TipsCategoriesSecti
           }
         />
         <TipCard
-          title="Ritmo: unos 2 min 8 s por pregunta"
+          title="Calcula el ritmo para cada sesión"
           description={
-            'Como referencia, apunta a unos 2 minutos y 8 segundos por pregunta. No es' +
-            'regla fija, pero te sirve para detectar si te estás quedando atrás o' +
-            'adelantado en cada bloque.'
+            'Divide los minutos de la sesión entre las preguntas para estimar tu ritmo. Reserva unos minutos para revisar y vuelve a las preguntas que dejaste pendientes.'
           }
         />
         <TipCard

@@ -22,7 +22,7 @@ export type JourneyStep = {
   summary: string;
   /** Marco ICFES (Niveles de desempeño u otro descriptor). */
   performanceLevels: string;
-  /** Rango orientativo; no equivalencia oficial con Saber 11°. */
+  /** Meta de aprendizaje que describe este paso. */
   indicativeScoreLabel: string;
   kind: JourneyStepKind;
   sectionId?: 'facil' | 'intermedio' | 'dificil';
@@ -31,13 +31,12 @@ export type JourneyStep = {
 };
 
 export const ROUTE_TO_500_DISCLAIMER =
-  'Los rangos de puntaje mostrados son una guía de estudio orientativa. Dependen de tu punto de partida, ' +
-  'constancia y del examen real. ICFES Master es una herramienta de práctica, no una predicción oficial del ICFES.';
+  'Tu avance se calcula con las lecciones y prácticas que completas en ICFES Master. El ICFES publica el puntaje oficial después de presentar Saber 11°.';
 
 export const ROUTE_TO_500_CLARITY_ITEMS = [
   {
     title: 'Puntaje Saber 11°',
-    description: 'Escala 0–500 por área y global. Es el resultado del examen oficial.',
+    description: 'El ICFES informa un puntaje global de 0 a 500 y un puntaje de 0 a 100 por prueba.',
   },
   {
     title: 'Nivel de desempeño (ND 1–4)',
@@ -50,9 +49,8 @@ export const ROUTE_TO_500_CLARITY_ITEMS = [
 ] as const;
 
 const LEARNING_STEPS: JourneyStep[] = COMPETENCY_PHASES.map((phase) => {
-  const performanceLevels = phase.order === 1 ? 'ND 1–2' : phase.order === 2 ? 'ND 2–3' : 'ND 3–4';
-  const indicativeScoreLabel =
-    phase.order === 1 ? '~ 0 – 250 pts' : phase.order === 2 ? '~ 250 – 300 pts' : '~ 300 – 350 pts';
+  const performanceLevels = phase.order === 1 ? 'Fundamentos' : phase.order === 2 ? 'Aplicación' : 'Transferencia';
+  const indicativeScoreLabel = phase.order === 1 ? 'Identifica' : phase.order === 2 ? 'Relaciona' : 'Justifica';
 
   return {
     id: phase.id,
@@ -77,7 +75,7 @@ const EXAM_STEPS: JourneyStep[] = [
     subtitle: 'Consolidación por área',
     summary: 'Simulacro completo de cada área para consolidar las tres fases anteriores antes del simulacro integral.',
     performanceLevels: 'Transferencia',
-    indicativeScoreLabel: '~ 350 – 400 pts',
+    indicativeScoreLabel: 'Refuerza por materia',
     kind: 'practice-area',
     accent: 'amber',
   },
@@ -91,7 +89,7 @@ const EXAM_STEPS: JourneyStep[] = [
       '(Importancia, Información, Consejos y esta ruta): contexto del ICFES, estrategia de estudio y el día ' +
       'del Saber 11°. La lectura crítica atraviesa todas las áreas y condiciona tu desempeño global.',
     performanceLevels: 'Consolidación',
-    indicativeScoreLabel: '~ 400 – 500 pts',
+    indicativeScoreLabel: 'Combina las cinco materias',
     kind: 'practice-global',
     accent: 'purple',
   },
@@ -124,11 +122,10 @@ export const SKILL_LEVEL_RECOMMENDED_STEP: Record<SkillLevel, JourneyStepId> = {
 };
 
 export const SKILL_LEVEL_RECOMMENDATION_COPY: Record<SkillLevel, string> = {
-  basics: 'Según tu evaluación, te recomendamos empezar en Cimentación (ND 1–2).',
-  intermediate:
-    'Según tu evaluación, puedes entrar en Relación (ND 2–3). Repasa Cimentación si los simulacros te lo piden.',
+  basics: 'Según tu evaluación, te recomendamos empezar en Cimentación.',
+  intermediate: 'Según tu evaluación, puedes entrar en Relación. Repasa Cimentación si los simulacros te lo piden.',
   advanced:
-    'Según tu evaluación, puedes avanzar a Maestría (ND 3–4) o completar fases con un simulacro si ya dominas el contenido.',
+    'Según tu evaluación, puedes avanzar a Maestría o completar fases con un simulacro si ya dominas el contenido.',
 };
 
 export function getJourneyStepById(stepId: JourneyStepId): JourneyStep | undefined {

@@ -12,7 +12,6 @@ import { cn } from '@/utils/cn';
 import {
   FOCUS_RING,
   isNavOptionActive,
-  isNavPathActive,
   mainNavOptions,
   mobileMenuOptions,
   MOBILE_MENU_ITEM_HOVER,
@@ -46,13 +45,12 @@ export function MobileNav({ menuOpen, onToggleMenu, onCloseMenu }: MobileNavProp
         aria-label="Navegación principal"
         className={cn(
           'custom-scrollbar sticky bottom-0 z-40 order-2 shrink-0 border-t lg:hidden',
-          'border-app-ring/20 bg-linear-to-t',
-          'from-surface-elevated/95 via-surface-elevated/90 to-surface-elevated/80 backdrop-blur-xl'
+          'border-surface-border bg-surface-elevated pb-[env(safe-area-inset-bottom)]'
         )}
       >
-        <div className="flex h-20 items-center justify-around">
+        <div className="flex h-20 items-center justify-around gap-1 px-1">
           {mainNavOptions.map((option) => {
-            const isActive = isNavPathActive(pathname, option.path);
+            const isActive = isNavOptionActive(pathname, option);
             return (
               <Link
                 key={option.path}
@@ -60,21 +58,13 @@ export function MobileNav({ menuOpen, onToggleMenu, onCloseMenu }: MobileNavProp
                 aria-label={option.label}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex h-20 w-16 flex-col items-center justify-center rounded-lg transition-all duration-300',
+                  'flex h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors',
                   FOCUS_RING,
-                  isActive
-                    ? 'border-app-ring text-app-accent bg-app-ring/10 border-t-2'
-                    : cn('text-on-surface-muted', MOBILE_TAB_HOVER)
+                  isActive ? 'text-app-accent bg-surface-overlay' : cn('text-on-surface-muted', MOBILE_TAB_HOVER)
                 )}
               >
-                <Icon
-                  name={option.icon}
-                  size="xl"
-                  className={cn(
-                    'mb-1 transition-all duration-300',
-                    isActive && 'scale-110 drop-shadow-[0_0_8px_currentColor]'
-                  )}
-                />
+                <Icon name={option.icon} size="xl" aria-hidden />
+                <span className="text-[0.625rem] leading-none font-semibold sm:text-xs">{option.label}</span>
               </Link>
             );
           })}
@@ -84,22 +74,16 @@ export function MobileNav({ menuOpen, onToggleMenu, onCloseMenu }: MobileNavProp
             aria-label={menuOpen ? 'Cerrar menú' : 'Más opciones'}
             aria-expanded={menuOpen}
             className={cn(
-              'relative flex h-20 w-16 flex-col items-center justify-center rounded-lg transition-all duration-300',
+              'relative flex h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors',
               'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none',
               'focus-visible:ring-offset-surface focus-visible:ring-offset-2',
               isOverflowRouteActive
-                ? 'border-app-ring text-app-accent bg-app-ring/10 border-t-2'
+                ? 'text-app-accent bg-surface-overlay'
                 : cn('text-on-surface-muted', MOBILE_TAB_HOVER)
             )}
           >
-            <Icon
-              name="ellipsis-vertical"
-              size="xl"
-              className={cn(
-                'mb-1 transition-all duration-300',
-                isOverflowRouteActive && 'scale-110 drop-shadow-[0_0_8px_currentColor]'
-              )}
-            />
+            <Icon name="ellipsis-vertical" size="xl" aria-hidden />
+            <span className="text-[0.625rem] leading-none font-semibold sm:text-xs">Más</span>
           </button>
         </div>
       </nav>
@@ -113,7 +97,7 @@ export function MobileNav({ menuOpen, onToggleMenu, onCloseMenu }: MobileNavProp
             aria-modal="true"
             aria-label="Más opciones de navegación"
             className={cn(
-              'border-app-ring/30 fixed right-0 bottom-20 left-0 z-50 h-fit w-screen border-t',
+              'border-app-ring/30 fixed right-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] left-0 z-50 h-fit w-screen border-t',
               'bg-surface-elevated/98 backdrop-blur-xl lg:hidden'
             )}
           >
@@ -140,9 +124,7 @@ export function MobileNav({ menuOpen, onToggleMenu, onCloseMenu }: MobileNavProp
                     <Icon
                       name={option.icon}
                       size="xl"
-                      className={cn(
-                        isActive ? 'text-app-accent drop-shadow-[0_0_8px_currentColor]' : 'text-on-surface-muted'
-                      )}
+                      className={cn(isActive ? 'text-app-accent' : 'text-on-surface-muted')}
                     />
                     <span className="flex flex-1 items-center justify-between text-lg font-semibold">
                       {option.label}

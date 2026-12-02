@@ -1,0 +1,550 @@
+.roadmap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 43rem;
+  padding: 0 clamp(0.75rem, 3vw, 1.5rem) 1.5rem;
+}
+
+.path,
+.hero {
+  --roadmap-ink: var(--icfes-chart-blue);
+}
+
+.path[data-area='matematicas'],
+.hero[data-area='matematicas'] {
+  --roadmap-ink: var(--icfes-chart-green);
+}
+
+.path[data-area='ciencias-naturales'],
+.hero[data-area='ciencias-naturales'] {
+  --roadmap-ink: var(--icfes-chart-purple);
+}
+
+.path[data-area='sociales-ciudadanas'],
+.hero[data-area='sociales-ciudadanas'] {
+  --roadmap-ink: var(--icfes-chart-orange);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem 0.75rem;
+  align-items: center;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  color: var(--icfes-on-surface);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in oklab, var(--roadmap-ink) 14%, transparent), transparent 70%),
+    var(--icfes-surface-elevated);
+  border: 1px solid color-mix(in oklab, var(--roadmap-ink) 34%, var(--icfes-surface-border));
+  border-radius: 1.5rem 1.5rem 1.5rem 0.45rem;
+}
+
+.hero h1 {
+  margin-block: 0.15rem 0.35rem;
+  font-size: clamp(1.6rem, 4.1vw, 2.5rem);
+  font-weight: 850;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+
+.hero p {
+  max-width: 51ch;
+}
+
+.phaseLabel {
+  color: var(--roadmap-ink);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.heroDescription {
+  color: var(--icfes-on-surface-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.heroSymbol {
+  display: grid;
+  place-items: center;
+  width: clamp(2.75rem, 10vw, 4.25rem);
+  aspect-ratio: 1;
+  background: color-mix(in oklab, var(--roadmap-ink) 13%, var(--icfes-surface-elevated));
+  border: 1px solid color-mix(in oklab, var(--roadmap-ink) 30%, var(--icfes-surface-border));
+  border-radius: 35% 35% 35% 0.7rem;
+  color: var(--roadmap-ink);
+  font-size: clamp(1.2rem, 4.5vw, 1.8rem);
+}
+
+.heroActions,
+.phaseNav {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.heroActions a,
+.phaseNav a {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--icfes-link);
+  background: var(--icfes-surface-elevated);
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--icfes-control-border);
+  border-radius: 0.65rem;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.phaseNav {
+  margin-top: 0.9rem;
+}
+
+.phaseNav a[aria-current='page'] {
+  color: var(--icfes-on-surface);
+  background: var(--icfes-surface-overlay);
+  border-color: var(--icfes-link);
+}
+
+.heroActions a:hover,
+.phaseNav a:hover {
+  background: var(--icfes-surface-overlay);
+}
+
+.sampleStatus {
+  margin-top: 0.9rem;
+  border-inline-start: 3px solid var(--icfes-chart-orange);
+  padding: 0.45rem 0.75rem;
+  color: var(--icfes-on-surface-muted);
+  font-size: 0.81rem;
+  line-height: 1.4;
+}
+
+.heroActions a:focus-visible,
+.phaseNav a:focus-visible,
+.blockDetails summary:focus-visible,
+.stopButton:focus-visible {
+  outline: 2px solid var(--icfes-focus-outline);
+  outline-offset: 4px;
+}
+
+.path {
+  margin-top: 1.5rem;
+}
+
+.pathSection + .pathSection {
+  margin-top: 1.5rem;
+}
+
+.pathGroup + .pathGroup {
+  margin-top: 1.45rem;
+}
+
+.blockHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.6rem 0.7rem;
+  align-items: center;
+  border: 1px solid var(--icfes-surface-border);
+  border-inline-start: 3px solid var(--roadmap-ink);
+  border-radius: 0.7rem 1rem 1rem 0.7rem;
+  padding: 0.75rem;
+  background: var(--icfes-surface-elevated);
+}
+
+.blockHeader[data-locked='true'] {
+  border-inline-start-color: var(--icfes-surface-border);
+}
+
+.blockSymbol {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: color-mix(in oklab, var(--roadmap-ink) 10%, var(--icfes-surface-elevated));
+  color: var(--roadmap-ink);
+  font-size: 1.05rem;
+}
+
+.blockHeading p,
+.blockProgress,
+.blockDetails {
+  color: var(--icfes-on-surface-muted);
+  font-size: 0.75rem;
+}
+
+.blockHeading h2 {
+  color: var(--icfes-on-surface);
+  font-size: clamp(1rem, 3.8vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.blockProgress {
+  text-align: end;
+}
+
+.blockProgress strong {
+  display: block;
+  color: var(--icfes-on-surface);
+  font-size: 0.92rem;
+}
+
+.blockDetails {
+  grid-column: 2 / -1;
+}
+
+.blockDetails summary {
+  width: fit-content;
+  min-height: 1.75rem;
+  border-radius: 0.25rem;
+  color: var(--icfes-link);
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 0.3rem;
+}
+
+.blockDetails summary svg {
+  margin-inline: 0.2rem 0.15rem;
+}
+
+.blockDetails > div {
+  display: grid;
+  gap: 0.35rem;
+  padding-block: 0.25rem;
+  line-height: 1.45;
+}
+
+.trail {
+  margin-block: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stop {
+  --stop-y: 2.85rem;
+  --stop-tone: var(--roadmap-ink);
+  position: relative;
+  min-height: calc(2 * var(--stop-y));
+}
+
+.stop[data-kind='block'],
+.stop[data-kind='phase'] {
+  --stop-tone: var(--icfes-chart-purple);
+}
+
+.stop[data-kind='requirements'],
+.stop[data-kind='cumulative'],
+.stop[data-kind='reward'],
+.stop[data-kind='area'] {
+  --stop-tone: var(--icfes-chart-orange);
+}
+
+.segment {
+  position: absolute;
+  inset-block-start: var(--stop-y);
+  inset-inline: 0;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.segment path {
+  stroke: color-mix(in oklab, var(--roadmap-ink) 36%, var(--icfes-surface-border));
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.stop[data-status='locked'] .segment path {
+  stroke: var(--icfes-surface-border);
+  stroke-dasharray: 2 6;
+  stroke-width: 2;
+}
+
+.stopButton {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: calc(2 * var(--stop-y));
+  text-align: start;
+  border-radius: 0.8rem;
+  color: var(--icfes-on-surface);
+  cursor: pointer;
+}
+
+.stopButton:disabled {
+  cursor: default;
+}
+
+.marker {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--stop-y);
+  inset-inline-start: var(--roadmap-position);
+  display: grid;
+  width: clamp(2.65rem, 10vw, 3.25rem);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid color-mix(in oklab, var(--stop-tone) 37%, var(--icfes-surface-border));
+  border-bottom-width: 4px;
+  border-radius: 38% 38% 38% 0.55rem;
+  background: color-mix(in oklab, var(--stop-tone) 10%, var(--icfes-surface-elevated));
+  color: var(--stop-tone);
+  font-size: clamp(1rem, 3.8vw, 1.3rem);
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.stop[data-kind='reward'] .marker {
+  border-radius: 0.8rem;
+}
+
+.stop[data-kind='block'] .marker,
+.stop[data-kind='phase'] .marker,
+.stop[data-kind='area'] .marker {
+  border-radius: 0.72rem;
+}
+
+.chest {
+  position: relative;
+  display: block;
+  width: 1.52rem;
+  height: 1.05rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.3rem 0.3rem 0.2rem 0.2rem;
+  background: color-mix(in oklab, var(--stop-tone) 24%, var(--icfes-surface-elevated));
+}
+
+.chest::after {
+  position: absolute;
+  inset: 0.26rem 0 auto;
+  border-block-start: 1.5px solid currentColor;
+  content: '';
+}
+
+.chest::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0.17rem auto auto 50%;
+  width: 0.42rem;
+  height: 0.48rem;
+  border: 1px solid currentColor;
+  border-radius: 0.12rem;
+  background: var(--icfes-surface-elevated);
+  transform: translateX(-50%);
+  content: '';
+}
+
+.stop[data-status='completed'] .marker {
+  --stop-tone: var(--icfes-chart-green);
+}
+
+.stop[data-status='locked'] .marker {
+  color: var(--icfes-on-surface-muted);
+  background: var(--icfes-surface-via);
+  border-color: var(--icfes-surface-border);
+}
+
+.stop[data-status='current'] .marker {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--stop-tone) 21%, var(--icfes-surface));
+  border-color: var(--stop-tone);
+  background: color-mix(in oklab, var(--stop-tone) 22%, var(--icfes-surface-elevated));
+}
+
+.stopButton:not(:disabled):hover .marker {
+  border-color: var(--stop-tone);
+  background: color-mix(in oklab, var(--stop-tone) 22%, var(--icfes-surface-elevated));
+}
+
+.stopCopy {
+  display: grid;
+  gap: 0.15rem;
+  width: min(16rem, 56%);
+  margin-inline-start: calc(var(--roadmap-position) + clamp(1.6rem, 5.6vw, 2.15rem));
+  padding: 0.6rem 0.2rem;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.stop[data-side='left'] .stopCopy {
+  margin-inline-start: max(0px, calc(var(--roadmap-position) - clamp(1.6rem, 5.6vw, 2.15rem) - min(16rem, 56%)));
+  text-align: end;
+}
+
+.stopCopy strong {
+  font-size: clamp(0.87rem, 3.3vw, 1rem);
+  font-weight: 790;
+}
+
+.stopType {
+  color: var(--stop-tone);
+  font-size: 0.73rem;
+  font-weight: 750;
+}
+
+.stopNote {
+  color: var(--icfes-on-surface-muted);
+  font-size: 0.69rem;
+}
+
+.stop[data-status='current'] .stopNote {
+  color: var(--stop-tone);
+  font-weight: 750;
+}
+
+.stop[data-status='locked'] .stopType,
+.stop[data-status='locked'] .stopCopy strong {
+  color: var(--icfes-on-surface-muted);
+}
+
+.sampleDialog {
+  margin: auto;
+  width: min(calc(100% - 1.25rem), 38rem);
+  max-height: min(87dvh, 49rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--icfes-on-surface);
+  background: var(--icfes-surface-elevated);
+  border: 1px solid var(--icfes-control-border);
+  border-radius: 1.25rem;
+  padding: 0;
+}
+
+.sampleDialog::backdrop {
+  background: rgb(6 18 33 / 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    transition: none;
+  }
+}
+
+.finalExamLink {
+  display: grid;
+  min-height: 3.5rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+  border: 1px solid var(--icfes-surface-border);
+  border-radius: 0.85rem;
+  background: var(--icfes-surface-elevated);
+  padding: 0.8rem;
+  color: var(--icfes-on-surface);
+  text-decoration: none;
+}
+
+.finalExamLink > svg {
+  color: var(--icfes-chart-orange);
+}
+
+.finalExamLink small {
+  display: block;
+  color: var(--icfes-on-surface-muted);
+}
+
+.finalExamLink:hover {
+  background: var(--icfes-surface-overlay);
+}
+
+.finalExamLink:focus-visible {
+  outline: 2px solid var(--icfes-focus-outline);
+  outline-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .path {
+    padding-inline: clamp(0.25rem, 2vw, 1rem);
+  }
+
+  .trail {
+    max-width: 35rem;
+    margin-inline: auto;
+  }
+}
+
+.areaSelect {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+  color: var(--icfes-on-surface-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.areaSelect select {
+  max-width: 100%;
+  min-height: 2.7rem;
+  border: 1px solid var(--icfes-control-border);
+  border-radius: 0.6rem;
+  background: var(--icfes-surface-elevated);
+  color: var(--icfes-on-surface);
+  padding: 0.4rem 0.55rem;
+}
+
+.areaSelect select:focus-visible {
+  outline: 2px solid var(--icfes-focus-outline);
+  outline-offset: 3px;
+}
+
+.lockMark {
+  position: absolute;
+  inset: -0.25rem -0.3rem auto auto;
+  display: grid;
+  width: 1rem;
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--icfes-on-surface-muted);
+  background: var(--icfes-surface-elevated);
+  border: 1px solid var(--icfes-surface-border);
+  border-radius: 50%;
+  font-size: 0.58rem;
+}
+
+.sampleControls {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.7rem;
+}
+
+.mobilePhaseSelect {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .mobilePhaseSelect {
+    display: inline-flex;
+  }
+
+  .sampleControls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sampleControls .areaSelect {
+    display: grid;
+    min-width: 0;
+  }
+
+  .sampleControls select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .phaseNav {
+    display: none;
+  }
+}

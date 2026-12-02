@@ -1,59 +1,98 @@
+'use client';
+
 import Link from 'next/link';
-import { cn } from '@/utils/cn';
-import { Icon } from '@/shared/components/Icon';
-import { ROUTE_TO_500_PATH, ROUTE_TO_500_STEPS } from '@/features/learning/data/routeTo500';
+import { useState } from 'react';
 import { buildLevelAssessmentUrl } from '@/features/auth/constants/skillLevelRoutes';
+import { ROUTE_TO_500_PATH, ROUTE_TO_500_STEPS } from '@/features/learning/data/routeTo500';
+import { Icon } from '@/shared/components/Icon';
+import { cn } from '@/utils/cn';
+
+import styles from '../pages/HomePage.module.css';
+
+const shorterTitles = ['Cimentación', 'Relación', 'Maestría', 'Simulacro por materia', 'Simulacro global'];
 
 export function RouteTo500TeaserSection() {
+  const [stepIndex, setStepIndex] = useState(0);
+  const active = ROUTE_TO_500_STEPS[stepIndex];
+
   return (
-    <section className="mx-auto max-w-7xl px-6 py-20 md:px-8">
-      <div className="mb-10 text-center">
-        <h2 className="mb-4 text-4xl font-bold md:text-5xl">Tu camino al 500</h2>
-        <p className="text-on-surface-muted mx-auto max-w-2xl text-lg">
-          Preparación por competencias ICFES (ND 1–4), no por memorizar fechas. Cinco pasos: aprendizaje guiado,
-          simulacros por materia y examen global.
-        </p>
-      </div>
+    <section
+      id="ruta-al-500"
+      aria-labelledby="ruta-500-title"
+      className={cn(styles.section, 'border-surface-border bg-surface-via border-y')}
+    >
+      <div className={styles.container}>
+        <div data-home-reveal className="mb-9 sm:mb-12">
+          <span className={styles.sectionMarker} data-home-marker aria-hidden />
+          <h2 id="ruta-500-title" className={styles.sectionTitle}>
+            Tu camino al 500
+          </h2>
+          <p className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
+            Avanza por competencias desde las primeras lecciones hasta el simulacro completo.
+          </p>
+        </div>
 
-      <ol className="mx-auto grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {ROUTE_TO_500_STEPS.map((step) => (
-          <li
-            key={step.id}
-            className={cn(
-              'border-surface-border bg-surface-elevated/60 rounded-xl border p-4 text-center',
-              'from-app-accent/5 bg-linear-to-br to-transparent'
-            )}
+        <div className="border-surface-border bg-surface-elevated grid items-start gap-5 rounded-3xl border p-4 sm:p-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-7">
+          <ol aria-label="Etapas de la ruta al 500" className="grid gap-1.5">
+            {ROUTE_TO_500_STEPS.map((step, index) => (
+              <li key={step.id}>
+                <button
+                  type="button"
+                  aria-pressed={stepIndex === index}
+                  aria-controls="ruta-etapa-activa"
+                  onClick={() => setStepIndex(index)}
+                  className={cn(
+                    'group flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors sm:px-4',
+                    stepIndex === index
+                      ? 'border-app-ring/40 bg-surface-overlay text-on-surface'
+                      : 'text-on-surface-muted hover:bg-surface-via border-transparent'
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold tabular-nums',
+                      stepIndex === index ? 'bg-cta-from text-app-on-accent' : 'bg-surface-via text-on-surface-muted'
+                    )}
+                  >
+                    {step.order}
+                  </span>
+                  <span className="flex-1 text-sm font-bold sm:text-base">{shorterTitles[index]}</span>
+                  <Icon name="chevron-right" size="sm" className={stepIndex === index ? 'text-app-accent' : ''} />
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <article
+            id="ruta-etapa-activa"
+            aria-live="polite"
+            className="border-surface-border bg-surface-overlay/55 flex min-h-65 flex-col justify-center rounded-2xl border p-5 sm:p-8"
           >
-            <span className="bg-app-accent/20 text-app-accent mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold">
-              {step.order}
-            </span>
-            <p className="text-on-surface text-sm font-semibold">{step.title.replace('Fase de ', '')}</p>
-            <p className="text-on-surface-muted mt-1 text-xs">{step.performanceLevels}</p>
-          </li>
-        ))}
-      </ol>
+            <p className="text-app-accent flex items-center gap-2.5 text-sm font-bold">
+              <Icon name={active.kind === 'learning' ? 'book-open' : 'clipboard-list'} size="sm" />
+              {active.performanceLevels}
+            </p>
+            <h3 className="mt-3 text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">{active.title}</h3>
+            <p className="text-on-surface-muted mt-3 max-w-prose leading-relaxed">{active.summary}</p>
+          </article>
+        </div>
 
-      <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <Link
-          href={ROUTE_TO_500_PATH}
-          className={cn(
-            'bg-app-accent inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-bold text-white',
-            'focus-visible:ring-app-accent transition-colors hover:brightness-110 focus-visible:ring-2 focus-visible:outline-none'
-          )}
-        >
-          Conoce la ruta al 500
-        </Link>
-        <Link
-          href={buildLevelAssessmentUrl('demo')}
-          className={cn(
-            'border-surface-border text-on-surface-muted inline-flex items-center justify-center rounded-xl border px-6 py-3',
-            'hover:text-on-surface hover:bg-surface-via text-sm font-semibold transition-colors',
-            'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
-          )}
-        >
-          <Icon name="clipboard-list" className="mr-2" />
-          Evaluación de nivel
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9">
+          <Link
+            href={ROUTE_TO_500_PATH}
+            className="bg-cta-from text-app-on-accent hover:bg-cta-to inline-flex min-h-11 items-center justify-center rounded-xl px-5 py-3 text-sm font-bold transition-colors"
+          >
+            Conoce la ruta al 500
+          </Link>
+          <Link
+            href={buildLevelAssessmentUrl('demo')}
+            prefetch={false}
+            className="border-surface-border text-on-surface hover:bg-surface-overlay inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition-colors"
+          >
+            <Icon name="clipboard-list" size="sm" />
+            Evaluación de nivel
+          </Link>
+        </div>
       </div>
     </section>
   );

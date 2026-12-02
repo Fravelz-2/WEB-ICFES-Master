@@ -1,48 +1,38 @@
-'use client';
-
-import { useEffect } from 'react';
-import { cn } from '@/utils/cn';
-import { Icon } from '@/shared/components/Icon';
 import { FAQS } from '@/features/home/data';
-import { ScrollTrigger } from '@/lib/gsap';
+import { Icon } from '@/shared/components/Icon';
+import { cn } from '@/utils/cn';
 
-export const FAQSection = () => {
-  useEffect(() => {
-    ScrollTrigger.refresh();
-  }, []);
+import styles from '../pages/HomePage.module.css';
 
+export function FAQSection() {
   return (
-    <section className="mx-auto max-w-4xl px-6 py-20 md:px-8">
-      <div className="mb-16 text-center">
-        <h2 className="mb-4 text-4xl font-bold md:text-5xl">Preguntas Frecuentes</h2>
-      </div>
-
-      <div className="space-y-4">
-        {FAQS.map((faq, idx) => (
-          <details
-            key={idx}
-            className="border-surface-border bg-surface-elevated group overflow-hidden rounded-lg border"
-          >
-            <summary
-              className={cn(
-                'hover:bg-surface-border/30 flex w-full cursor-pointer list-none items-center justify-between',
-                'gap-3 p-6 transition-colors',
-                'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset'
-              )}
-            >
-              <p className="text-on-surface text-left text-lg font-bold">{faq.q}</p>
-              <Icon
-                name="chevron-right"
-                className="text-on-surface-muted transition-transform group-open:rotate-90"
-                aria-hidden
-              />
-            </summary>
-            <div className="border-surface-border bg-surface-border/20 text-on-surface-muted border-t px-6 pt-3 pb-6">
-              {faq.a}
-            </div>
-          </details>
-        ))}
+    <section
+      aria-labelledby="faq-title"
+      className={cn(styles.section, 'border-surface-border bg-surface-via border-t')}
+    >
+      <div className={cn(styles.container, 'grid items-start gap-9 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16')}>
+        <div data-home-reveal>
+          <span className={styles.sectionMarker} data-home-marker aria-hidden />
+          <h2 id="faq-title" className={styles.sectionTitle}>
+            Preguntas frecuentes
+          </h2>
+        </div>
+        <div className="border-surface-border bg-surface-elevated divide-surface-border divide-y overflow-hidden rounded-2xl border">
+          {FAQS.map((faq) => (
+            <details key={faq.q} name="preguntas-frecuentes-inicio" className="group">
+              <summary className="hover:bg-surface-overlay/50 flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold transition-colors focus-visible:outline-offset-[-3px] sm:px-6">
+                <span>{faq.q}</span>
+                <Icon
+                  name="chevron-down"
+                  size="sm"
+                  className="text-app-accent group-open:rotate-180 motion-safe:transition-transform"
+                />
+              </summary>
+              <div className="text-on-surface-muted px-5 pt-1 pb-5 leading-relaxed sm:px-6">{faq.a}</div>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
-};
+}

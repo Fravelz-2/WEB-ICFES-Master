@@ -21,7 +21,9 @@ type SignupFormProps = {
 
 function PasswordRule({ met, label }: { met: boolean; label: string }) {
   return (
-    <div className={cn('flex items-center gap-2', met ? 'text-green-400' : 'text-on-surface-muted')}>
+    <div
+      className={cn('flex items-center gap-2', met ? 'text-green-700 dark:text-green-300' : 'text-on-surface-muted')}
+    >
       <Icon name="check-circle" className={met ? 'opacity-100' : 'opacity-50'} />
       {label}
     </div>
@@ -149,7 +151,7 @@ export function SignupForm({
 
       {successMessage ? (
         <div role="status" className="flex items-start gap-3 rounded-lg border border-green-500/50 bg-green-500/20 p-4">
-          <Icon name="check-circle" className="mt-0.5 shrink-0 text-green-400" aria-hidden />
+          <Icon name="check-circle" className="mt-0.5 shrink-0 text-green-700 dark:text-green-300" aria-hidden />
           <p className="text-sm text-green-300">{successMessage}</p>
         </div>
       ) : null}
@@ -160,8 +162,8 @@ export function SignupForm({
           role="alert"
           className="flex items-start gap-3 rounded-lg border border-red-500/50 bg-red-500/20 p-4"
         >
-          <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-400" aria-hidden />
-          <p className="text-sm text-red-400">{error}</p>
+          <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-700 dark:text-red-300" aria-hidden />
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
         </div>
       ) : null}
 

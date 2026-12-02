@@ -15,6 +15,7 @@ export const LECTURA_CONSEJOS_ACCENT = {
 export type LecturaSectionMeta = {
   id: LecturaSectionId;
   path: string;
+  publicPath?: string;
   title: string;
   description: string;
   icon: string;
@@ -28,6 +29,7 @@ export const LECTURA_SECTIONS: LecturaSectionMeta[] = [
   {
     id: 'ruta-al-500',
     path: '/ruta-al-500',
+    publicPath: '/lectura/ruta-al-500/',
     title: 'Ruta al 500',
     description:
       'Cómo avanzar por competencias ICFES: fases de aprendizaje, simulacros y la diferencia entre puntaje, ND y progreso en la app.',

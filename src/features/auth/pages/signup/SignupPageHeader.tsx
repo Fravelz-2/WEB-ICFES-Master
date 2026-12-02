@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { BrandLockup } from '@/shared/components/BrandLockup';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/shared/components/Icon';
 
@@ -16,10 +17,10 @@ export function SignupPageHeader({ hasOnboardingAnswers }: SignupPageHeaderProps
     <>
       <Link
         href="/login"
-        className="text-on-surface-muted hover:text-on-surface-muted mb-6 inline-flex items-center gap-2 transition-colors"
+        className="text-on-surface-muted hover:text-app-accent mb-6 inline-flex items-center gap-2 transition-colors"
       >
         <Icon name="arrow-left" />
-        Volver al login
+        Volver al inicio de sesión
       </Link>
 
       {hasOnboardingAnswers && (
@@ -32,27 +33,13 @@ export function SignupPageHeader({ hasOnboardingAnswers }: SignupPageHeaderProps
           )}
         >
           <Icon name="arrow-left" />
-          Hacer de nuevo el Cuestionario
+          Volver a responder el cuestionario
         </button>
       )}
 
       <div className="mb-8 text-center">
-        <div
-          className={cn(
-            'from-cta-from to-cta-to mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full',
-            'bg-linear-to-r'
-          )}
-        >
-          <Icon name="rocket" size="2xl" className="text-2xl" />
-        </div>
-        <h1
-          className={cn(
-            'from-cta-text-start via-cta-text-via to-cta-text-end mb-2 bg-linear-to-r bg-clip-text text-3xl',
-            'font-black text-transparent md:text-4xl'
-          )}
-        >
-          Únete a ICFES Master
-        </h1>
+        <BrandLockup compact className="mb-3" />
+        <h1 className="text-on-surface mb-2 text-3xl font-extrabold tracking-tight">Únete a ICFES Master</h1>
         <p className="text-on-surface-muted">
           {hasOnboardingAnswers ? 'Completa tu registro con tus datos' : 'Crea tu cuenta y comienza a prepararte'}
         </p>

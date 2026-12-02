@@ -1,9 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BRAND_IMAGES } from '@/assets';
+import { BrandLockup } from '@/shared/components/BrandLockup';
 import { Icon } from '@/shared/components/Icon';
 import { isAccountOnlyPath } from '@/features/auth/constants/accountOnlyRoutes';
 import { useUser } from '@/features/user/hooks/useUser';
@@ -32,15 +31,13 @@ export function DesktopSidebar({ className, sidebarExpanded, onToggleSidebar }: 
       <header
         className={cn(
           'fixed top-0 left-0 z-50 flex h-dvh max-h-dvh min-h-0 flex-col overflow-x-hidden overflow-y-auto',
-          'border-app-ring/20 border-r transition-[width] duration-300 ease-out',
-          sidebarExpanded
-            ? 'bg-surface-elevated/55 shadow-app-ring/10 w-72 shadow-2xl backdrop-blur-xl'
-            : 'bg-surface-elevated w-20'
+          'border-surface-border bg-surface-elevated border-r transition-[width] duration-300 ease-out',
+          sidebarExpanded ? 'shadow-brand-navy/10 w-72 shadow-lg' : 'w-20'
         )}
       >
         <div
           className={cn(
-            'border-app-ring/10 relative flex shrink-0 flex-col items-center justify-center gap-0 border-b',
+            'border-surface-border relative flex shrink-0 flex-col items-center justify-center gap-0 border-b',
             sidebarExpanded ? 'h-24' : 'h-auto py-4'
           )}
         >
@@ -53,27 +50,7 @@ export function DesktopSidebar({ className, sidebarExpanded, onToggleSidebar }: 
               sidebarExpanded ? 'absolute left-[18px] gap-3' : 'justify-center'
             )}
           >
-            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full">
-              <Image
-                src={BRAND_IMAGES.brandMark}
-                alt=""
-                width={44}
-                height={44}
-                className="h-full w-full object-contain select-none"
-                draggable={false}
-                priority
-              />
-            </div>
-            {sidebarExpanded && (
-              <span
-                className={cn(
-                  'from-cta-text-start via-cta-text-via to-cta-text-end bg-linear-to-r bg-clip-text pl-2',
-                  'text-xl font-bold whitespace-nowrap text-transparent'
-                )}
-              >
-                ICFES Master
-              </span>
-            )}
+            <BrandLockup compact={!sidebarExpanded} />
           </Link>
           <button
             type="button"

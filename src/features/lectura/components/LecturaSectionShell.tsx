@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Icon } from '@/shared/components/Icon';
 import { cn } from '@/utils/cn';
@@ -17,17 +16,15 @@ const navButtonClass =
   'text-on-surface-muted hover:text-on-surface inline-flex items-center gap-2 text-sm font-semibold transition-colors focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none focus-visible:ring-offset-surface';
 
 export function LecturaSectionShell({ sectionId, children }: LecturaSectionShellProps) {
-  const router = useRouter();
   const { isRead, markAsRead, unmarkAsRead } = useLecturaRead();
   const read = isRead(sectionId);
 
-  const handleActionAndReturn = () => {
+  const updateReadStatus = () => {
     if (read) {
       unmarkAsRead(sectionId);
     } else {
       markAsRead(sectionId);
     }
-    router.push('/lectura');
   };
 
   return (
@@ -42,7 +39,8 @@ export function LecturaSectionShell({ sectionId, children }: LecturaSectionShell
       <div className="border-surface-border flex flex-col items-center gap-3 border-t pt-8">
         <button
           type="button"
-          onClick={handleActionAndReturn}
+          aria-pressed={read}
+          onClick={updateReadStatus}
           className={cn(
             'inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all',
             'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none',
@@ -56,7 +54,7 @@ export function LecturaSectionShell({ sectionId, children }: LecturaSectionShell
           )}
         >
           <Icon name={read ? 'times' : 'book-open'} className="text-base" />
-          {read ? 'Desmarcar como leído y regresar' : 'Marcar como leído y regresar'}
+          {read ? 'Marcar como pendiente' : 'Marcar como leído'}
         </button>
       </div>
     </div>

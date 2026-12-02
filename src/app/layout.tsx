@@ -9,11 +9,11 @@ import Providers from '@/components/Providers';
 import { VercelMetrics } from '@/components/VercelMetrics';
 import { ogImageOpenGraph, ogImageTwitter } from '@/config/ogImage';
 import { getSiteUrl, getTwitterSite } from '@/config/site';
-import { THEME_STORAGE_KEY } from '@/features/theme/themeStorage';
+import { DEFAULT_APP_THEME, THEME_STORAGE_KEY } from '@/features/theme/themeStorage';
 
 const themeInitScript =
   `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');` +
-  `var d=t!=='light';document.documentElement.classList.toggle('dark',d);` +
+  `var d=(t==='dark'||(t!=='light'&&'${DEFAULT_APP_THEME}'==='dark'));document.documentElement.classList.toggle('dark',d);` +
   `document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`;
 
 export const metadata: Metadata = {
@@ -77,7 +77,7 @@ export default async function RootLayout({
   const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   return (
-    <html lang="es" className="dark" suppressHydrationWarning>
+    <html lang="es-CO" suppressHydrationWarning>
       <body className="bg-surface text-on-surface m-0 box-border min-h-dvh p-0 font-sans antialiased">
         <Script
           id="theme-init"

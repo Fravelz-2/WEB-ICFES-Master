@@ -1,6 +1,8 @@
 'use client';
 
-import { cn } from '@/utils/cn';
+import Image from 'next/image';
+import { BRAND_IMAGES } from '@/assets/brand';
+import { BrandLockup } from '@/shared/components/BrandLockup';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/shared/components/Icon';
@@ -47,39 +49,28 @@ export const LoginPage = () => {
   }
 
   return (
-    <div
-      className={cn(
-        'from-surface via-surface-via to-surface text-on-surface flex min-h-full flex-col',
-        'bg-linear-to-b px-6 py-6'
-      )}
-    >
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden motion-reduce:animate-none">
-        <div className="bg-ambient-a/30 absolute top-1/3 left-1/4 h-96 w-96 animate-pulse rounded-full blur-3xl motion-reduce:animate-none" />
-        <div className="bg-ambient-b/30 absolute right-1/4 bottom-1/3 h-96 w-96 animate-pulse rounded-full blur-3xl motion-reduce:animate-none" />
-      </div>
-
-      <div className="relative z-10">
-        <div className="flex items-center justify-between py-4">
+    <div className="flex flex-1 flex-col">
+      <header className="border-surface-border bg-surface-elevated border-b">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <button
             type="button"
             onClick={() => window.history.back()}
             aria-label="Volver"
-            className={cn(
-              'text-on-surface-muted hover:text-on-surface cursor-pointer transition-colors',
-              'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-              'focus-visible:ring-offset-surface rounded-lg p-1'
-            )}
+            className="text-on-surface-muted hover:bg-surface-overlay hover:text-app-accent grid size-10 cursor-pointer place-items-center rounded-xl transition-colors"
           >
-            <Icon name="times" size="2xl" className="text-2xl" aria-hidden />
+            <Icon name="arrow-left" size="lg" aria-hidden />
           </button>
-          <h1 className="text-lg font-semibold">Ingresa tus datos</h1>
+          <BrandLockup />
           <ThemeToggle compact />
         </div>
-        <div className="via-surface-border h-px bg-linear-to-r from-transparent to-transparent" />
-      </div>
+      </header>
 
-      <div className="relative z-10 flex w-full flex-1 items-center justify-center py-4">
-        <div className="w-full max-w-md">
+      <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-8 sm:px-8 md:py-12 lg:grid-cols-[1fr_0.85fr]">
+        <div className="border-surface-border bg-surface-overlay hidden overflow-hidden rounded-3xl border lg:block">
+          <Image src={BRAND_IMAGES.banner} alt="" className="h-auto w-full" sizes="(min-width: 1280px) 565px, 50vw" />
+        </div>
+
+        <div className="border-surface-border bg-surface-elevated w-full max-w-md justify-self-center rounded-3xl border p-5 shadow-sm sm:p-8">
           <LoginForm
             email={email}
             password={password}

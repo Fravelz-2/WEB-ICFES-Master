@@ -31,13 +31,13 @@ function markRecordedToday(scope: StreakScope): void {
 /**
  * Registers one streak day when the user opens the learning roadmap (demo or account).
  */
-export function useDailyStreakOnLearningRoute(): void {
+export function useDailyStreakOnLearningRoute(enabled = true): void {
   const { user } = useAuth();
   const demoMode = useUiSessionStore((state) => state.demoMode);
   const scope = getStreakScope(user?.uid, demoMode);
 
   useEffect(() => {
-    if (!scope) return;
+    if (!enabled || !scope) return;
     if (hasRecordedToday(scope)) return;
 
     let cancelled = false;
@@ -53,5 +53,5 @@ export function useDailyStreakOnLearningRoute(): void {
     return () => {
       cancelled = true;
     };
-  }, [scope]);
+  }, [enabled, scope]);
 }

@@ -1,169 +1,113 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { cn } from '@/utils/cn';
 import Link from 'next/link';
-import { Icon } from '@/shared/components/Icon';
-import { getSimulacroAreaHref, getSimulacroCompletoHref } from '@/features/exam/utils/simulacroNavigation';
 import { formatPublishedCoverageLabel, isAreaCoverageEmpty } from '@/features/exam/utils/areaCoverage';
+import { getSimulacroAreaHref, getSimulacroCompletoHref } from '@/features/exam/utils/simulacroNavigation';
 import { AREAS } from '@/features/home/data';
+import { Icon } from '@/shared/components/Icon';
+import { cn } from '@/utils/cn';
 
-export const AreasSection = () => {
+import styles from '../pages/HomePage.module.css';
+
+export function AreasSection() {
   const [coverage, setCoverage] = useState<Record<string, number> | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-
-    void fetch('/api/exam/coverage')
+    const abort = new AbortController();
+    void fetch('/api/exam/coverage/', { signal: abort.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('coverage request failed');
         return (await response.json()) as { coverage?: Record<string, number> };
       })
       .then((data) => {
-        if (!cancelled) setCoverage(data.coverage ?? {});
+        if (!abort.signal.aborted) setCoverage(data.coverage ?? {});
       })
       .catch(() => {
-        if (!cancelled) setCoverage({});
+        if (!abort.signal.aborted) setCoverage({});
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => abort.abort();
   }, []);
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-20 md:px-8">
-      <div className="mb-16 text-center">
-        <h2 className="mb-4 text-4xl font-bold md:text-5xl">Domina Cada Área</h2>
+    <section id="areas" aria-labelledby="areas-title" className={cn(styles.section, 'bg-surface')}>
+      <div className={styles.container}>
+        <div data-home-reveal className="mb-9 sm:mb-12">
+          <span className={styles.sectionMarker} data-home-marker aria-hidden />
+          <h2 id="areas-title" className={styles.sectionTitle}>
+            Practica por área
+          </h2>
+          <p className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
+            Elige una de las cinco áreas del Saber 11° para empezar a estudiar.
+          </p>
+        </div>
 
-        <p className="text-on-surface-muted mx-auto max-w-2xl text-lg">
-          Contenido especializado, preguntas ICFES de simulacro y cursos para temas básicos, para las 5 áreas
-          principales del ICFES
-        </p>
-      </div>
+        <ul className="grid gap-4 min-[380px]:grid-cols-2 sm:gap-5 lg:grid-cols-5">
+          {AREAS.map((area) => {
+            const publishedCount = coverage?.[area.id] ?? 0;
+            const hasPractice = coverage !== null && !isAreaCoverageEmpty(publishedCount);
+            const practiceHref = hasPractice ? getSimulacroAreaHref(area.id) : null;
 
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {AREAS.map((area) => {
-          const publishedCount = coverage?.[area.id] ?? 0;
-          const loadingCoverage = coverage === null;
-          const empty = !loadingCoverage && isAreaCoverageEmpty(publishedCount);
-          const coverageLabel = loadingCoverage ? 'Cargando cobertura…' : formatPublishedCoverageLabel(publishedCount);
-
-          const body = (
-            <>
-              <div className="absolute top-6 right-6 text-5xl opacity-20">
-                <Icon name={area.icon} size="xl" className="text-white" />
-              </div>
-
-              <div className="relative z-10">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="text-4xl">
-                    <Icon name={area.icon} size="xl" className="text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-white">{area.name}</h3>
-                </div>
-
-                <p className="mb-6 text-white/80">{area.description}</p>
-
-                <div className={cn('flex flex-wrap gap-3', empty ? 'mb-2' : 'mb-6')}>
-                  <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">{coverageLabel}</span>
-                  {area.dificultad ? (
-                    <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold">{area.dificultad}</span>
-                  ) : null}
-                </div>
-
-                {empty ? (
-                  <p className="text-sm text-white/70">Aún no hay preguntas publicadas en el banco para esta área.</p>
-                ) : loadingCoverage ? null : (
-                  <div
+            return (
+              <li key={area.id} className="min-w-0">
+                <Link
+                  href={practiceHref ?? { pathname: '/prototipo-cursos', query: { materia: area.id } }}
+                  prefetch={false}
+                  className={cn(
+                    'bg-surface-elevated border-surface-border group flex h-full flex-col rounded-2xl border p-5 sm:p-6',
+                    styles.cardAction
+                  )}
+                >
+                  <span
                     className={cn(
-                      'flex items-center gap-2 font-bold text-white transition-all duration-300',
-                      'group-hover:gap-4'
+                      'bg-surface-overlay flex size-11 items-center justify-center rounded-2xl',
+                      area.textColor
                     )}
                   >
-                    Empezar
-                    <Icon name="arrow-right" className="shrink-0 transition-transform group-hover:translate-x-2" />
-                  </div>
-                )}
-              </div>
-            </>
-          );
-
-          if (loadingCoverage || empty) {
-            return (
-              <div key={area.id}>
-                <div
-                  className={cn(
-                    'relative h-full rounded-xl border p-8',
-                    empty ? 'border-dashed border-white/30 opacity-90' : 'border-surface-border',
-                    `bg-linear-to-br ${area.gradient}`
+                    <Icon name={area.icon} size="lg" />
+                  </span>
+                  <h3 className="mt-4 text-base leading-snug font-extrabold sm:text-lg">{area.name}</h3>
+                  <p className="text-on-surface-muted mt-2 flex-1 text-sm leading-relaxed">{area.description}</p>
+                  {practiceHref && (
+                    <p className="text-on-surface-muted mt-4 text-xs font-semibold">
+                      {formatPublishedCoverageLabel(publishedCount)}
+                    </p>
                   )}
-                  aria-label={`${area.name}: ${coverageLabel}`}
-                  aria-busy={loadingCoverage || undefined}
-                >
-                  {body}
-                </div>
-              </div>
+                  <span className="text-app-accent mt-4 flex min-h-5 items-center justify-between gap-2 text-sm font-bold">
+                    {practiceHref ? 'Practicar' : 'Ver lección'}
+                    <Icon
+                      name="arrow-right"
+                      size="sm"
+                      className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </Link>
+              </li>
             );
-          }
+          })}
+        </ul>
 
-          return (
-            <div key={area.id}>
-              <Link
-                href={getSimulacroAreaHref(area.id) ?? '/simulacro'}
-                className={cn(
-                  'group relative block rounded-xl',
-                  'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none',
-                  'focus-visible:ring-offset-surface focus-visible:ring-offset-2'
-                )}
-              >
-                <div
-                  className={cn(
-                    'border-surface-border h-full cursor-pointer rounded-xl border p-8 transition-all duration-300',
-                    'hover:border-on-surface-muted hover:shadow-surface-elevated/50 hover:scale-105 hover:shadow-lg',
-                    `bg-linear-to-br ${area.gradient}`
-                  )}
-                >
-                  {body}
-                </div>
-              </Link>
+        <div className="border-surface-border bg-surface-overlay mt-9 flex flex-wrap items-center justify-between gap-5 rounded-2xl border p-5 sm:mt-12 sm:p-7">
+          <div className="flex items-start gap-4">
+            <span className="bg-brand-gold text-brand-navy flex size-11 shrink-0 items-center justify-center rounded-xl">
+              <Icon name="clipboard-list" size="lg" />
+            </span>
+            <div>
+              <h3 className="text-base font-extrabold sm:text-lg">Simulacro completo</h3>
+              <p className="text-on-surface-muted mt-1 text-sm leading-relaxed">
+                Entrena con tiempo limitado y mide tu desempeño en las cinco áreas.
+              </p>
             </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-16">
-        <div
-          className={cn(
-            'rounded-xl border-2 border-red-500/50 bg-linear-to-r from-red-600/20 to-pink-600/20',
-            'p-8 text-center'
-          )}
-        >
-          <h3 className="mb-4 flex items-center justify-center gap-2 text-3xl font-bold text-white">
-            <Icon name="fire" className="shrink-0 text-red-400" />
-            ¿Listo para el Desafío Real?
-          </h3>
-
-          <p className="text-on-surface-muted mx-auto mb-6 max-w-2xl">
-            Realiza un simulacro completo bajo condiciones reales: tiempo limitado y puntuación según el banco
-            publicado.
-          </p>
-
+          </div>
           <Link
             href={getSimulacroCompletoHref()}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-lg bg-linear-to-r from-red-600 to-pink-600 px-8',
-              'py-4 font-bold text-white transition-all duration-300 hover:scale-105 hover:shadow-lg',
-              'hover:shadow-red-500/50',
-              'focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:outline-none',
-              'focus-visible:ring-offset-surface focus-visible:ring-offset-2'
-            )}
+            className="bg-cta-from text-app-on-accent hover:bg-cta-to inline-flex min-h-11 items-center rounded-xl px-4 py-3 text-sm font-bold transition-colors"
           >
-            <Icon name="bullseye" />
-            Hacer Simulacro Completo
+            Hacer simulacro completo
           </Link>
         </div>
       </div>
     </section>
   );
-};
+}

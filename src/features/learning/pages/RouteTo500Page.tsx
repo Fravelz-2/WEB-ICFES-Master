@@ -52,9 +52,8 @@ export function RouteTo500Page() {
             <div className="min-w-0">
               <h1 className="text-on-surface text-2xl font-bold sm:text-3xl">Ruta al 500</h1>
               <p className="text-on-surface-muted mt-2 leading-relaxed">
-                El puntaje ICFES no sube de golpe: avanzas por etapas de competencias, no por acumular datos de memoria.
-                Cada paso tiene un marco ICFES (Niveles de desempeño), un rango orientativo de puntaje y un módulo
-                concreto en la app.
+                Empieza por las habilidades que necesitas y aplícalas en contextos nuevos. Cada fase tiene lecciones,
+                exámenes y una meta de aprendizaje para orientar tu siguiente práctica.
               </p>
             </div>
           </div>

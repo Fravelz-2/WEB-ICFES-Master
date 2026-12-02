@@ -1,13 +1,16 @@
 export type AppTheme = 'light' | 'dark';
 
+export const DEFAULT_APP_THEME: AppTheme = 'light';
+
 export const THEME_STORAGE_KEY = 'icfes-theme';
 
 export function readStoredTheme(): AppTheme {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return DEFAULT_APP_THEME;
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    const theme = localStorage.getItem(THEME_STORAGE_KEY);
+    return theme === 'dark' || theme === 'light' ? theme : DEFAULT_APP_THEME;
   } catch {
-    return 'dark';
+    return DEFAULT_APP_THEME;
   }
 }
 

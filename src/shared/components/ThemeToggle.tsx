@@ -28,15 +28,18 @@ export function ThemeToggle({ className, compact = false, onToggle }: ThemeToggl
         title={label}
         onClick={handleToggle}
         className={cn(
-          'border-surface-border/60 inline-flex cursor-pointer items-center justify-center rounded-xl border',
-          'bg-surface-elevated/40 text-on-surface-muted p-2 shadow-sm backdrop-blur-sm',
-          'hover:border-app-ring/40 hover:bg-surface-elevated/80 hover:text-app-accent transition-colors',
-          'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-          'focus-visible:ring-offset-surface',
+          'border-control-border bg-surface-elevated text-app-accent dark:text-theme-focus group inline-flex size-11',
+          'shrink-0 cursor-pointer items-center justify-center rounded-xl border',
+          'hover:border-app-ring hover:bg-surface-overlay motion-safe:transition-colors',
           className
         )}
       >
-        <Icon name={isDark ? 'sun' : 'moon'} size="lg" />
+        <Icon
+          name={isDark ? 'sun' : 'moon'}
+          size="lg"
+          className="motion-safe:transition-transform motion-safe:group-hover:rotate-12"
+          aria-hidden
+        />
       </button>
     );
   }
@@ -47,22 +50,19 @@ export function ThemeToggle({ className, compact = false, onToggle }: ThemeToggl
       onClick={handleToggle}
       aria-label={label}
       className={cn(
-        'border-surface-border flex w-full cursor-pointer items-center justify-between rounded-xl border',
-        'bg-surface-elevated/60 px-4 py-3 text-left transition-all duration-200',
-        'hover:border-app-ring/30 hover:bg-surface-elevated',
-        'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
-        'focus-visible:ring-offset-surface',
+        'border-control-border bg-surface-elevated flex w-full cursor-pointer items-center justify-between gap-3',
+        'hover:border-app-ring hover:bg-surface-overlay rounded-xl border px-4 py-3 text-left motion-safe:transition-colors',
         className
       )}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex min-w-0 items-center gap-3">
         <div
           className={cn(
             'bg-surface-elevated text-on-surface-muted flex h-10 w-10 shrink-0',
             'items-center justify-center rounded-full'
           )}
         >
-          <Icon name={isDark ? 'sun' : 'moon'} />
+          <Icon name={isDark ? 'sun' : 'moon'} aria-hidden />
         </div>
         <div>
           <p className="text-on-surface text-base font-medium">Tema de la aplicación</p>
@@ -71,9 +71,9 @@ export function ThemeToggle({ className, compact = false, onToggle }: ThemeToggl
           </p>
         </div>
       </div>
-      <span className="text-app-accent inline-flex items-center gap-2 text-sm font-semibold">
+      <span className="text-app-accent inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
         {isDark ? 'Usar claro' : 'Usar oscuro'}
-        <Icon name="chevron-right" size="sm" />
+        <Icon name="chevron-right" size="sm" aria-hidden />
       </span>
     </button>
   );

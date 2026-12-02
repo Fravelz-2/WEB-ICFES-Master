@@ -38,6 +38,13 @@ describe('injectBlockCheckpoints', () => {
     expect(checkpoints[0]?.difficulty).toBe('intermedio');
   });
 
+  it('conserva lecciones con bloques explícitos de una edición nueva', () => {
+    const input = [lesson('legacy', 1, 'numeros'), lesson('published', 2, 'razones-y-proporciones')];
+    const result = injectBlockCheckpoints('matematicas', input, 1);
+    expect(result.find((item) => item.id === 'published')).toMatchObject({ blockId: 'razones-y-proporciones' });
+    expect(result.map((item) => item.id)).not.toContain(getBlockCheckpointId('matematicas', 'razones-y-proporciones'));
+  });
+
   it('deja intactas lecciones de otras fases', () => {
     const lessons = [lesson('x', 1, undefined, 3)];
     const other = { ...lessons[0], id: 'phase1', phase: 1 as const };

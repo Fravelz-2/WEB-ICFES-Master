@@ -11,7 +11,7 @@ export function RouteTo500ClaritySection() {
       )}
     >
       <h2 id="route-clarity-title" className="text-on-surface text-base font-bold sm:text-lg">
-        Tres cosas que no son lo mismo
+        Cómo leer tus resultados
       </h2>
       <ul className="mt-3 space-y-3">
         {ROUTE_TO_500_CLARITY_ITEMS.map((item) => (

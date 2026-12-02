@@ -1,5 +1,5 @@
 import { cn } from '@/utils/cn';
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 import { LessonMascotBubble } from '../LessonMascotBubble';
 import { LessonQuizFeedback } from './LessonQuizFeedback';
 import { LessonQuizQuestionPanel } from './LessonQuizQuestionPanel';
@@ -54,7 +54,7 @@ export function LessonQuizPanelBody({
           <LessonMascotBubble
             className="mb-6 sm:mb-8"
             text={currentQuestion.question}
-            mascotSrc={MASCOT_IMAGES.logo}
+            mascotSrc={BRAND_IMAGES.brandMark}
             bubbleBorder={bubbleBorder}
           />
 

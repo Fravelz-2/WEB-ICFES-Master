@@ -1,17 +1,17 @@
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 
 // Intro screens (onboarding)
 export const INTRODUCTION_SECTIONS = [
   {
     id: 1,
-    message: '¡Hola!, Yo soy Zeus.',
-    avatar: MASCOT_IMAGES.logo,
-    description: 'Tu asistente de estudio',
+    message: '¡Bienvenido a ICFES Master!',
+    avatar: BRAND_IMAGES.brandMark,
+    description: 'Empieza a prepararte para el Saber 11°.',
   },
   {
     id: 2,
     message: '¡Responde 5 preguntas cortas antes de comenzar!',
-    avatar: MASCOT_IMAGES.logo,
+    avatar: BRAND_IMAGES.brandMark,
     description: 'Personalizaremos tu experiencia.',
   },
 ];

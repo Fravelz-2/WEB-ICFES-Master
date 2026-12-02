@@ -29,7 +29,7 @@ export function FullExamAnswerSheetFab({ isOpen, answeredCount, onOpen }: FullEx
       className={cn(
         'fixed left-4 z-[120] hidden h-14 w-14 items-center justify-center rounded-full sm:flex xl:hidden',
         'bottom-[max(1.25rem,env(safe-area-inset-bottom))]',
-        'bg-linear-to-r from-cyan-500 to-blue-600 text-white shadow-xl shadow-cyan-500/50',
+        'bg-cta-from text-app-on-accent shadow-brand-blue/30 shadow-xl',
         'transition-transform hover:scale-105 active:scale-95',
         'focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none'
       )}

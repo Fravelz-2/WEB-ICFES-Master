@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { StaticImageData } from 'next/image';
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 import { INTRODUCTION_SECTIONS, ONBOARDING_QUESTIONS } from './data';
 import { OnboardingIntroStage } from './OnboardingIntroStage';
 import { OnboardingQuizStage } from './OnboardingQuizStage';
@@ -29,8 +29,8 @@ export const OnboardingQuiz = ({ onComplete, avatarConfig = {} }: OnboardingQuiz
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
 
   const avatarSettings = {
-    intro1: avatarConfig.intro1 ?? MASCOT_IMAGES.logo,
-    intro2: avatarConfig.intro2 ?? MASCOT_IMAGES.logo,
+    intro1: avatarConfig.intro1 ?? BRAND_IMAGES.brandMark,
+    intro2: avatarConfig.intro2 ?? BRAND_IMAGES.brandMark,
   };
 
   const currentQuestion = (ONBOARDING_QUESTIONS as OnboardingQuestion[])[currentQuestionIndex];

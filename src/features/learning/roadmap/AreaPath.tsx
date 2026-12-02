@@ -1,17 +1,16 @@
-import React from 'react';
-import { cn } from '@/utils/cn';
 import { findPhaseBlockDef } from '@/features/learning/data/phaseBlocks';
 import type { LessonPathStatus } from '@/features/learning/utils/lessonPathStatus';
+import { Icon } from '@/shared/components/Icon';
 import type { AreaId } from '@/shared/constants';
-import { PathNode } from './PathNode';
+import { PathNode, type RouteStopKind } from './PathNode';
+import styles from './Roadmap.module.css';
 
-// Area → icon name
-const AREA_ICONS: Record<string, string> = {
+export const ROADMAP_AREA_ICONS: Record<string, string> = {
   matematicas: 'calculator',
   'lectura-critica': 'book',
   'ciencias-naturales': 'flask',
   'sociales-ciudadanas': 'landmark',
-  ingles: 'globe',
+  ingles: 'language',
   'examen-completo': 'brain',
 };
 
@@ -24,6 +23,9 @@ export interface PathNodeData {
   status?: LessonPathStatus;
   blockId?: string;
   lessonIds?: string[];
+  catalogSource?: 'static-fallback';
+  routeKind?: RouteStopKind;
+  routeNote?: string;
   [key: string]: unknown;
 }
 
@@ -32,146 +34,133 @@ export interface PathSection {
   title: string;
   description: string;
   nodes: PathNodeData[];
+  blocks?: ReadonlyMap<string, { title: string; summary: string }>;
 }
 
-export interface AreaPathProps {
+type AreaPathProps = {
   areaId: string;
   onNodeClick: (node: PathNodeData) => void;
-  colorClass: string;
-  sections?: PathSection[];
-  /** Oculta el encabezado inline; la etapa se muestra en el banner secundario. */
-  hideSectionHeader?: boolean;
-}
+  sections: PathSection[];
+};
 
 type BlockGroup = {
   blockId: string | null;
-  title: string;
   nodes: PathNodeData[];
 };
 
-function groupNodesByBlock(areaId: string, nodes: PathNodeData[]): BlockGroup[] {
+const stopPositions = [36, 27, 37, 62, 73, 64];
+
+function groupNodesByBlock(nodes: PathNodeData[]): BlockGroup[] {
   const groups: BlockGroup[] = [];
-  let current: BlockGroup | null = null;
 
   for (const node of nodes) {
-    const blockId = typeof node.blockId === 'string' ? node.blockId : null;
-    const isNewGroup = !current || current.blockId !== blockId;
+    const blockId = node.blockId ?? null;
+    const current = groups.at(-1);
 
-    if (isNewGroup) {
-      const blockDef = blockId ? findPhaseBlockDef(areaId as AreaId, blockId) : undefined;
-      const nextGroup: BlockGroup = {
-        blockId,
-        title: blockDef?.title ?? (blockId ? blockId : 'Inicio'),
-        nodes: [],
-      };
-      current = nextGroup;
-      groups.push(nextGroup);
+    if (current && current.blockId === blockId) {
+      current.nodes.push(node);
+    } else {
+      groups.push({ blockId, nodes: [node] });
     }
-
-    current?.nodes.push(node);
   }
 
   return groups;
 }
 
-function getBlockProgress(nodes: PathNodeData[]): { completed: number; total: number } {
-  const lessons = nodes.filter((node) => node.type !== 'checkpoint');
-  const total = lessons.length;
-  const completed = lessons.filter((node) => node.status === 'completed').length;
-  return { completed, total };
+function getStopKind(node: PathNodeData): RouteStopKind {
+  if (node.routeKind) return node.routeKind;
+  if (node.type === 'minimum-requirements') return 'requirements';
+  if (node.type === 'checkpoint' || node.moduleType === 'block-checkpoint') return 'block';
+  return 'lesson';
 }
 
-export const AreaPath = ({
-  areaId,
-  onNodeClick,
-  colorClass,
-  sections = [],
-  hideSectionHeader = false,
-}: AreaPathProps) => {
-  const areaIcon = AREA_ICONS[areaId] ?? 'book';
+export function AreaPath({ areaId, onNodeClick, sections }: AreaPathProps) {
+  const areaIcon = ROADMAP_AREA_ICONS[areaId] ?? 'book';
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 pb-20">
-      {sections.map((section: PathSection) => (
-        <div key={section.id} className="relative mb-12">
-          <div
-            className={cn('bg-surface-overlay absolute top-12 bottom-0 left-8 -z-10 w-1', hideSectionHeader && 'top-4')}
-          />
-
-          {!hideSectionHeader && (
-            <div className="border-surface-border mb-6 ml-2 border-l-4 pl-4">
-              <h3 className="text-on-surface text-lg font-bold">{section.title}</h3>
-              <p className="text-on-surface-muted text-sm">{section.description}</p>
-            </div>
-          )}
-
-          <div className="space-y-8">
-            {groupNodesByBlock(areaId, section.nodes).map((group) => {
-              const { completed, total } = getBlockProgress(group.nodes);
-              const isLocked = group.nodes.every((node) => node.status === 'locked');
+    <div className={styles.path} data-area={areaId}>
+      {sections.map((section) => {
+        let lessonNumber = 0;
+        let blockNumber = 0;
+        return (
+          <section key={section.id} aria-label={section.title} className={styles.pathSection}>
+            {groupNodesByBlock(section.nodes).map(({ blockId, nodes }) => {
+              const lessons = nodes.filter((node) => getStopKind(node) === 'lesson');
+              const completed = lessons.filter((node) => node.status === 'completed').length;
+              const groupLocked = lessons.length > 0 && lessons.every((node) => node.status === 'locked');
+              const definition = blockId ? findPhaseBlockDef(areaId as AreaId, blockId) : undefined;
+              const block = blockId ? section.blocks?.get(blockId) : undefined;
+              const title = block?.title ?? definition?.title ?? blockId;
+              const summary = block?.summary ?? definition?.description;
+              const hasBlockExam = nodes.some((node) => getStopKind(node) === 'block');
+              const hasCumulative = nodes.some((node) => getStopKind(node) === 'cumulative');
+              if (blockId) blockNumber++;
 
               return (
-                <div key={`${section.id}-${group.blockId ?? 'intro'}`} className="space-y-4">
-                  {group.blockId && (
-                    <div
-                      className={cn(
-                        'border-surface-border ml-2 rounded-xl border px-4 py-3',
-                        isLocked ? 'bg-surface-elevated/30 opacity-70' : 'bg-surface-elevated/50'
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-3">
+                <div key={blockId ?? nodes[0].id} className={styles.pathGroup}>
+                  {blockId && (
+                    <header className={styles.blockHeader} data-locked={groupLocked}>
+                      <div className={styles.blockSymbol} aria-hidden="true">
+                        <Icon name={areaIcon} />
+                      </div>
+                      <div className={styles.blockHeading}>
+                        <p>Bloque {blockNumber}</p>
+                        <h2>{title}</h2>
+                      </div>
+                      <span className={styles.blockProgress}>
+                        <strong>
+                          {completed}/{lessons.length}
+                        </strong>{' '}
+                        lecciones
+                      </span>
+                      <details className={styles.blockDetails}>
+                        <summary>
+                          <Icon name="book-open" /> Detalles del bloque
+                        </summary>
                         <div>
-                          <p className="text-xs font-semibold tracking-wide text-amber-400/90 uppercase">Bloque</p>
-                          <h4 className="text-on-surface text-base font-bold">{group.title}</h4>
+                          {summary && <p>{summary}</p>}
+                          {groupLocked ? (
+                            <p>Completa el requisito anterior para abrir estas lecciones.</p>
+                          ) : (
+                            <p>
+                              {lessons.length} {lessons.length === 1 ? 'lección' : 'lecciones'}
+                              {hasBlockExam ? ' y un examen de bloque' : ''}
+                              {hasCumulative ? ', seguido por el examen acumulado' : ''}.
+                            </p>
+                          )}
                         </div>
-                        <span className="text-on-surface-muted text-sm font-medium">
-                          {completed}/{total}
-                        </span>
-                      </div>
-                      {isLocked && (
-                        <p className="text-on-surface-muted mt-2 text-xs">
-                          Aprueba el examen del bloque anterior para desbloquear estas lecciones.
-                        </p>
-                      )}
-                    </div>
+                      </details>
+                    </header>
                   )}
-
-                  <div className="space-y-6">
-                    {group.nodes.map((node: PathNodeData) => (
-                      <div key={node.id} className="relative pl-2">
-                        <div className="bg-surface-overlay absolute top-1/2 left-2 -z-10 h-1 w-6" />
-
+                  <ol className={styles.trail} aria-label={title ?? 'Hitos del recorrido'}>
+                    {nodes.map((node, index) => {
+                      const kind = getStopKind(node);
+                      if (kind === 'lesson') lessonNumber++;
+                      const detail = node.routeNote ?? (node.status === 'locked' ? 'Bloqueado' : undefined);
+                      return (
                         <PathNode
-                          {...node}
-                          type={
-                            node.type === 'checkpoint'
-                              ? 'checkpoint'
-                              : node.type === 'minimum-requirements'
-                                ? 'minimum-requirements'
-                                : 'lesson'
+                          key={node.id}
+                          title={node.title ?? 'Lección'}
+                          kind={kind}
+                          lessonNumber={lessonNumber}
+                          lessonIcon={areaIcon}
+                          status={node.status}
+                          detail={detail}
+                          position={stopPositions[index % stopPositions.length]}
+                          nextPosition={
+                            index + 1 < nodes.length ? stopPositions[(index + 1) % stopPositions.length] : undefined
                           }
-                          icon={
-                            node.type === 'checkpoint'
-                              ? 'trophy'
-                              : node.type === 'minimum-requirements'
-                                ? 'clipboard-list'
-                                : areaIcon
-                          }
-                          colorClass={colorClass}
-                          onClick={() => {
-                            if (node.status === 'locked') return;
-                            onNodeClick(node);
-                          }}
+                          onClick={() => onNodeClick(node)}
                         />
-                      </div>
-                    ))}
-                  </div>
+                      );
+                    })}
+                  </ol>
                 </div>
               );
             })}
-          </div>
-        </div>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
-};
+}

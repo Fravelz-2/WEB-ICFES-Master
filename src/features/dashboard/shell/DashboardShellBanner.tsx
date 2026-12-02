@@ -22,25 +22,30 @@ type NavSectionBannerProps = {
 function NavSectionBanner({ title, subtitle, gradient, icon, href, className }: NavSectionBannerProps) {
   const inner = (
     <>
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
-        <Icon name={icon} className="text-lg text-white" />
+      <div
+        className={cn(
+          'text-app-on-accent flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br',
+          gradient
+        )}
+      >
+        <Icon name={icon} className="text-lg" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold tracking-wider text-white/80 uppercase">{subtitle}</p>
-        <p className="truncate text-base font-bold text-white sm:text-lg">{title}</p>
+        <p className="text-on-surface-muted text-xs font-semibold">{subtitle}</p>
+        <p className="text-on-surface truncate text-base font-bold sm:text-lg">{title}</p>
       </div>
     </>
   );
 
   return (
-    <div className={cn('bg-linear-to-r px-4 py-3 shadow-md', gradient, className)}>
+    <div className={cn('bg-surface-overlay border-surface-border border-b px-4 py-3 lg:border', className)}>
       <div className="mx-auto flex w-full max-w-xl items-center gap-3">
         {href ? (
           <Link
             href={href}
             className={cn(
               'flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1 py-0.5 transition-colors',
-              'hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none'
+              'hover:bg-surface-elevated focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
             )}
           >
             {inner}
@@ -85,7 +90,7 @@ export function DashboardShellBanner({ className }: { className?: string }) {
       <NavSectionBanner
         title="Fases del recorrido"
         subtitle={currentAreaData.name}
-        gradient={currentAreaData.color ?? 'from-blue-600 to-indigo-700'}
+        gradient={currentAreaData.color ?? 'from-cta-from to-cta-to'}
         icon="book-open"
         href={backHref}
         className={className}
@@ -97,7 +102,7 @@ export function DashboardShellBanner({ className }: { className?: string }) {
     return (
       <SectionStageBanner
         section={currentSection}
-        areaColorClass={currentAreaData.color ?? 'from-blue-500 to-blue-600'}
+        areaColorClass={currentAreaData.color ?? 'from-cta-from to-cta-to'}
         guideHref={getLearningPhasesHref(currentArea)}
         onPrevSection={() => goToAdjacentSection(-1)}
         onNextSection={() => goToAdjacentSection(1)}

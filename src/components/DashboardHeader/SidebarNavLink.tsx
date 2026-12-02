@@ -27,14 +27,8 @@ export function SidebarNavLink({ option, pathname, sidebarExpanded, isLocked }: 
         FOCUS_RING,
         isActive
           ? accent === 'orange'
-            ? cn(
-                'bg-orange-500/15 text-orange-400 shadow-lg shadow-orange-500/10',
-                !sidebarExpanded && 'ring-2 ring-orange-400/45'
-              )
-            : cn(
-                'bg-app-ring/15 text-app-accent shadow-app-ring/25 shadow-lg',
-                !sidebarExpanded && 'ring-app-accent/45 ring-2'
-              )
+            ? cn('bg-brand-orange/12 text-subject-soc', !sidebarExpanded && 'ring-2 ring-orange-400/45')
+            : cn('bg-surface-overlay text-app-accent', !sidebarExpanded && 'ring-app-accent/45 ring-2')
           : cn(SIDEBAR_NAV_HOVER, 'group-hover/item:scale-[1.02]'),
         isLocked && 'opacity-70'
       )}
@@ -45,8 +39,7 @@ export function SidebarNavLink({ option, pathname, sidebarExpanded, isLocked }: 
         className={cn(
           'shrink-0 transition-transform duration-200',
           !isActive && 'group-hover/item:text-app-accent group-hover/item:scale-110',
-          isActive && !sidebarExpanded && 'scale-110',
-          isActive && 'drop-shadow-[0_0_8px_currentColor]'
+          isActive && !sidebarExpanded && 'scale-110'
         )}
       />
       {sidebarExpanded && (
@@ -56,7 +49,7 @@ export function SidebarNavLink({ option, pathname, sidebarExpanded, isLocked }: 
         </span>
       )}
       {isActive && option.showActiveIndicator !== false && sidebarExpanded && (
-        <div className="bg-app-ring absolute top-1/2 right-0 h-6 w-1 -translate-y-1/2 rounded-l-full" />
+        <div className="bg-app-ring absolute top-1/2 right-0 h-5 w-1 -translate-y-1/2 rounded-l-full" />
       )}
       {isActive && !sidebarExpanded && (
         <span

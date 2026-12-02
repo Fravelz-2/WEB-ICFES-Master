@@ -1,4 +1,4 @@
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/shared/components/Icon';
 import { MascotaCircle } from '@/shared/components/MascotaCircle';
@@ -44,13 +44,13 @@ export function LevelAssessmentLevelPickStage({
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
           <div className="shrink-0">
-            <MascotaCircle src={MASCOT_IMAGES.pensativo} size="medium" alt="Zeus" centered={false} />
+            <MascotaCircle src={BRAND_IMAGES.brandMark} size="medium" alt="" centered={false} />
           </div>
           <div className="flex-1 pt-2 text-center sm:text-left">
-            <h2 className="text-xl leading-tight font-bold text-white sm:text-2xl md:text-3xl">
+            <h2 className="text-on-surface text-xl leading-tight font-bold sm:text-2xl md:text-3xl">
               {LEVEL_SELF_ASSESSMENT_QUESTION}
             </h2>
-            <p className="text-app-muted mt-3 text-sm leading-relaxed sm:text-base">
+            <p className="text-on-surface-muted mt-3 text-sm leading-relaxed sm:text-base">
               Selecciona la opción que mejor refleje cómo te sientes hoy con el contenido del ICFES.
             </p>
           </div>
@@ -76,8 +76,8 @@ export function LevelAssessmentLevelPickStage({
                 )}
               >
                 <Icon name={meta.icon} className="text-app-accent mb-3 text-2xl" />
-                <h3 className="text-lg font-bold text-white">{meta.title}</h3>
-                <p className="text-app-muted mt-2 text-sm leading-relaxed">{meta.description}</p>
+                <h3 className="text-on-surface text-lg font-bold">{meta.title}</h3>
+                <p className="text-on-surface-muted mt-2 text-sm leading-relaxed">{meta.description}</p>
               </button>
             );
           })}
@@ -86,7 +86,7 @@ export function LevelAssessmentLevelPickStage({
 
       <div className="z-20 mx-auto w-full max-w-4xl space-y-3 p-6 pt-2">
         {saveError && (
-          <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-center text-sm text-red-300">
+          <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-center text-sm text-red-700 dark:text-red-300">
             {saveError}
           </p>
         )}

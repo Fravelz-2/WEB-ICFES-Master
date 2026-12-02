@@ -35,13 +35,13 @@ Global styles live in **`src/app/globals.css`** (Tailwind 4 + tokens).
 
 Shared images imported in code (not `/public/...` URL paths):
 
-| Path              | Purpose                                                    |
-| ----------------- | ---------------------------------------------------------- |
-| `assets/avatars/` | Zeus mascot (logo, pensativo, celebrando, etc.)            |
-| `assets/images/`  | Brand screenshots (README, Open Graph)                     |
-| `assets/index.ts` | Public API: `MASCOT_IMAGES`, `mascotSrc()`, `BRAND_IMAGES` |
+| Path              | Purpose                        |
+| ----------------- | ------------------------------ |
+| `assets/brand/`   | ICFES Master mark and banner   |
+| `assets/images/`  | Screenshots for the README     |
+| `assets/brand.ts` | Brand images shared by the app |
 
-Favicon: **`src/app/favicon.ico`** (App Router convention). OG metadata in `src/app/layout.tsx` uses `BRAND_IMAGES.screenshot`.
+The favicon is in `src/app/favicon.ico` and the Open Graph image is in `src/app/opengraph-image.jpg`.
 
 ## Feature-based architecture (`src/features/`)
 

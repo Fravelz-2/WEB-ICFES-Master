@@ -1,101 +1,91 @@
 'use client';
 
-import { cn } from '@/utils/cn';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Icon } from '@/shared/components/Icon';
-import { AnimatedReveal } from '@/features/home/components/AnimatedReveal';
-
+import { BRAND_IMAGES } from '@/assets/brand';
 import { useHomePrimaryCta } from '@/features/home/hooks/useHomePrimaryCta';
+import { Icon } from '@/shared/components/Icon';
+import { cn } from '@/utils/cn';
 
-export const HeroSection = () => {
-  const { isContinuing, isPrimaryBusy, primaryLabel, primaryIcon, handlePrimaryCta } = useHomePrimaryCta();
+import styles from '../pages/HomePage.module.css';
+
+export function HeroSection() {
+  const { isContinuing, isPrimaryBusy, primaryLabel, primaryIcon, handlePrimaryCta, entryError } = useHomePrimaryCta();
 
   return (
-    <section
-      className={cn(
-        'flex min-h-dvh scroll-mt-4 items-center justify-center px-6',
-        'pt-[max(1.25rem,env(safe-area-inset-top))] sm:scroll-mt-6 sm:pt-14 md:px-8'
-      )}
-    >
-      <div className="mx-auto max-w-6xl space-y-8 text-center">
-        {/* Badge */}
-        <AnimatedReveal
-          isVisible
-          delay={0}
-          className={cn(
-            'border-app-ring/70 bg-surface-elevated dark:border-app-ring/50 dark:bg-app-ring/20',
-            'inline-flex items-center gap-2 rounded-full border px-4 py-2 shadow-sm dark:shadow-none'
-          )}
-        >
-          <Icon name="star" className="text-app-accent" />
-          <span className="text-app-accent text-sm font-semibold">Saber 11° · práctica por áreas y simulacros</span>
-        </AnimatedReveal>
-
-        {/* Main Title */}
-        <AnimatedReveal isVisible delay={0.15}>
-          <h1
-            className={cn(
-              'hero-title-gradient from-cta-text-start via-cta-text-via to-cta-text-end mb-6 bg-linear-to-r',
-              'bg-clip-text text-5xl leading-tight font-black text-transparent md:text-7xl lg:text-8xl'
-            )}
-          >
-            Practica el ICFES con simulacros reales
+    <section aria-labelledby="inicio-title" className={styles.hero} data-home-hero>
+      <div className={cn(styles.container, styles.heroGrid)}>
+        <div data-home-hero-copy>
+          <h1 id="inicio-title" className={styles.heroTitle}>
+            Aprende desde cero. <span className={styles.heroTitleLine}>Prepárate para el ICFES.</span>
           </h1>
-        </AnimatedReveal>
-
-        {/* Subtitle */}
-        <AnimatedReveal isVisible delay={0.3}>
-          <p className="text-on-surface-muted mx-auto max-w-3xl text-lg leading-relaxed font-medium md:text-xl">
-            Preguntas por materia, temporizador y seguimiento de progreso para Saber 11° en Colombia. Gratis en web; hay
-            app en App Store.
+          <p className="text-on-surface-muted mt-6 max-w-[41ch] text-base leading-relaxed sm:text-lg">
+            Practica con preguntas por materia, haz simulacros cronometrados y sigue tu progreso para el Saber 11°.
           </p>
-        </AnimatedReveal>
+          <div className="mt-8 flex flex-wrap items-center gap-3 max-[360px]:flex-col max-[360px]:items-stretch">
+            <button
+              type="button"
+              onClick={() => void handlePrimaryCta()}
+              disabled={isPrimaryBusy}
+              aria-busy={isPrimaryBusy}
+              className="bg-cta-from hover:bg-cta-to text-app-on-accent inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-colors disabled:cursor-wait disabled:opacity-70 sm:px-6 sm:text-base"
+            >
+              <Icon
+                name={isPrimaryBusy ? 'spinner' : primaryIcon}
+                className={isPrimaryBusy ? 'animate-spin motion-reduce:animate-none' : undefined}
+              />
+              {isPrimaryBusy ? (isContinuing ? 'Continuando…' : 'Cargando…') : primaryLabel}
+            </button>
+            <Link
+              href="/login"
+              className="border-surface-border text-on-surface hover:bg-surface-overlay inline-flex min-h-12 items-center justify-center rounded-xl border px-5 py-3 text-sm font-bold transition-colors sm:px-6 sm:text-base"
+            >
+              Iniciar sesión
+            </Link>
+          </div>
+          {entryError && (
+            <p role="alert" className="mt-4 text-sm text-red-700 dark:text-red-300">
+              {entryError}
+            </p>
+          )}
+          <p className="text-on-surface-muted mt-5 flex max-w-[44ch] items-center gap-2.5 text-sm leading-relaxed">
+            <span className="bg-brand-gold inline-block size-2 shrink-0 rounded-full" aria-hidden />
+            Más de 500 preguntas de recursos oficiales del ICFES.
+          </p>
+        </div>
 
-        {/* CTA Buttons */}
-        <AnimatedReveal isVisible delay={0.45} className="flex flex-col justify-center gap-4 pt-4 md:flex-row">
-          <button
-            type="button"
-            onClick={handlePrimaryCta}
-            disabled={isPrimaryBusy}
-            aria-busy={isPrimaryBusy}
-            className={cn(
-              'flex items-center justify-center gap-2 rounded-lg bg-linear-to-r',
-              'from-cta-from to-cta-to px-8 py-4 text-lg font-bold text-white transition-all',
-              'hover:shadow-app-ring/50 duration-300 hover:scale-105 hover:shadow-lg',
-              'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none',
-              'focus-visible:ring-offset-surface focus-visible:ring-offset-2',
-              'disabled:cursor-wait disabled:opacity-70 disabled:hover:scale-100',
-              'cursor-pointer'
-            )}
-          >
-            <Icon
-              name={isPrimaryBusy ? 'spinner' : primaryIcon}
-              className={isPrimaryBusy ? 'animate-spin' : undefined}
+        <div className={styles.heroArt} data-home-hero-art>
+          <div className={styles.heroPicture}>
+            <Image
+              src={BRAND_IMAGES.banner}
+              alt="ICFES Master. Aprende desde cero. Aula con libros, un tablero y el personaje de birrete naranja."
+              className="h-auto w-full"
+              sizes="(min-width: 1280px) 695px, (min-width: 1024px) 53vw, 100vw"
+              preload
+              data-home-hero-image
             />
-            {isPrimaryBusy ? (isContinuing ? 'Continuando...' : 'Cargando...') : primaryLabel}
-          </button>
-          <Link
-            href="/login"
-            className={cn(
-              'border-app-ring bg-surface-elevated flex items-center justify-center gap-2',
-              'rounded-lg border-2 px-8 py-4',
-              'hover:border-app-accent text-app-accent text-lg font-bold transition-all duration-300',
-              'hover:bg-surface-border/30 hover:shadow-app-ring/30 hover:shadow-lg',
-              'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none',
-              'focus-visible:ring-offset-surface focus-visible:ring-offset-2'
-            )}
-          >
-            <Icon name="rocket" />
-            Iniciar Sesión
+          </div>
+          <Link href="/prototipo-cursos" className={styles.heroArtLink}>
+            Ver cursos de muestra
+            <Icon className="text-app-accent" name="arrow-right" size="sm" />
           </Link>
-        </AnimatedReveal>
-
-        <AnimatedReveal isVisible delay={0.6} className="pt-6">
-          <p className="text-on-surface-muted text-sm font-medium">
-            Más de 500 preguntas sacadas de recursos oficiales del ICFES
-          </p>
-        </AnimatedReveal>
+        </div>
+      </div>
+      <div className={cn(styles.container, styles.heroCue)}>
+        <a
+          href="#areas"
+          className="text-on-surface-muted hover:text-app-accent group inline-flex min-h-11 items-center gap-3 rounded-lg pr-3 text-sm font-bold"
+        >
+          <span className="border-surface-border bg-surface-elevated inline-flex size-9 items-center justify-center rounded-full border">
+            <Icon
+              name="arrow-down"
+              size="sm"
+              className="motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5"
+            />
+          </span>
+          Explorar las áreas
+        </a>
       </div>
     </section>
   );
-};
+}

@@ -1,28 +1,52 @@
 import Link from 'next/link';
 import { PUBLIC_CONTENT_PAGES } from '@/config/publicContentPages';
+import { Icon } from '@/shared/components/Icon';
+import { cn } from '@/utils/cn';
 
-const linkClass =
-  'border-surface-border bg-surface-elevated/60 hover:border-app-ring/40 hover:bg-surface-elevated block rounded-xl border p-4 transition-colors focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none';
+import styles from '../pages/HomePage.module.css';
+
+const resourceIcons = ['book-open', 'lightbulb', 'graduation-cap', 'info-circle'];
 
 export function PublicResourcesSection() {
   return (
-    <section aria-labelledby="public-resources-heading" className="mx-auto max-w-5xl px-4">
-      <h2 id="public-resources-heading" className="text-on-surface mb-2 text-center text-2xl font-bold">
-        Recursos gratuitos sobre el ICFES
-      </h2>
-      <p className="text-on-surface-muted mx-auto mb-8 max-w-2xl text-center text-sm leading-relaxed">
-        Guías de lectura, consejos de estudio e información oficial del Saber 11° — sin necesidad de cuenta.
-      </p>
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {PUBLIC_CONTENT_PAGES.map((page) => (
-          <li key={page.href}>
-            <Link href={page.href} className={linkClass}>
-              <span className="text-on-surface block font-semibold">{page.label}</span>
-              <span className="text-on-surface-muted mt-1 block text-sm leading-relaxed">{page.description}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="public-resources-heading" id="recursos" className={cn(styles.section, 'bg-surface')}>
+      <div className={cn(styles.container, 'grid gap-9 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16')}>
+        <div data-home-reveal>
+          <span className={styles.sectionMarker} data-home-marker aria-hidden />
+          <h2 id="public-resources-heading" className={styles.sectionTitle}>
+            Recursos gratuitos sobre el ICFES
+          </h2>
+          <p className="text-on-surface-muted mt-4 max-w-[38ch] leading-relaxed sm:text-lg">
+            Consulta guías de lectura, consejos de estudio e información oficial del Saber 11° sin crear una cuenta.
+          </p>
+        </div>
+        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+          {PUBLIC_CONTENT_PAGES.map((page, index) => (
+            <li key={page.href}>
+              <Link
+                href={page.href}
+                className={cn(
+                  'border-surface-border bg-surface-elevated group flex h-full flex-col rounded-2xl border p-5 sm:p-6',
+                  styles.cardAction
+                )}
+              >
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <span className="bg-surface-overlay text-app-accent flex size-10 items-center justify-center rounded-xl">
+                    <Icon name={resourceIcons[index]} />
+                  </span>
+                  <Icon
+                    name="arrow-right"
+                    size="sm"
+                    className="text-app-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+                  />
+                </div>
+                <span className="text-on-surface font-extrabold">{page.label}</span>
+                <span className="text-on-surface-muted mt-2 text-sm leading-relaxed">{page.description}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

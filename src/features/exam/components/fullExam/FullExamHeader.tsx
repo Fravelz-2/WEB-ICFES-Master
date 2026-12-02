@@ -70,8 +70,8 @@ export function FullExamHeader({
               onClick={onOpenAnswerSheet}
               aria-label="Abrir hoja de respuestas"
               className={cn(
-                'relative inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-2.5 py-2 text-xs font-semibold text-white xl:hidden',
-                'shadow-md shadow-cyan-500/30 transition-colors hover:bg-cyan-500 sm:px-3 sm:text-sm',
+                'bg-cta-from text-app-on-accent relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold xl:hidden',
+                'shadow-brand-blue/20 hover:bg-cta-to shadow-md transition-colors sm:px-3 sm:text-sm',
                 'focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:outline-none'
               )}
             >

@@ -41,7 +41,9 @@ export function RoadmapStatsBar({
   return (
     <div
       className={cn(
-        layout === 'stacked' ? 'flex flex-col gap-3' : 'flex w-full items-center justify-between gap-3',
+        layout === 'stacked'
+          ? 'flex flex-col gap-3'
+          : 'flex min-w-0 flex-1 items-center justify-between gap-1 sm:gap-3',
         className
       )}
     >
@@ -66,7 +68,7 @@ export function RoadmapStatsBar({
             `bg-linear-to-br ${currentAreaInfo.color}`
           )}
         >
-          <Icon name={currentAreaInfo.icon ?? 'book'} className="text-sm text-white" />
+          <Icon name={currentAreaInfo.icon ?? 'book'} className="text-app-on-accent text-sm" />
         </div>
         {layout === 'stacked' && (
           <div className="flex min-w-0 flex-1 flex-col items-start">
@@ -105,13 +107,13 @@ export function RoadmapStatsBar({
             name="fire"
             className={cn(
               'text-sm transition-colors',
-              currentStreak > 0 ? 'text-orange-500' : 'text-on-surface-muted group-hover:text-orange-500/50'
+              currentStreak > 0 ? 'text-subject-soc' : 'text-on-surface-muted group-hover:text-orange-500/50'
             )}
           />
           <span
             className={cn(
               'text-sm font-bold',
-              currentStreak > 0 ? 'text-orange-500' : 'text-on-surface-muted group-hover:text-orange-500/50',
+              currentStreak > 0 ? 'text-subject-soc' : 'text-on-surface-muted group-hover:text-orange-500/50',
               loading && 'animate-pulse opacity-60'
             )}
           >
@@ -131,8 +133,13 @@ export function RoadmapStatsBar({
           title="Ir a la tienda"
           aria-label={`Ir a la tienda, ${coins} monedas`}
         >
-          <Icon name="coins" className="text-sm text-yellow-500" />
-          <span className={cn('text-sm font-bold text-yellow-500', loading && 'animate-pulse opacity-60')}>
+          <Icon name="coins" className="text-sm text-yellow-700 dark:text-yellow-300" />
+          <span
+            className={cn(
+              'text-sm font-bold text-yellow-700 dark:text-yellow-300',
+              loading && 'animate-pulse opacity-60'
+            )}
+          >
             {coins}
           </span>
         </Link>

@@ -1,5 +1,5 @@
 import { cn } from '@/utils/cn';
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { LessonMascotBubble } from './LessonMascotBubble';
 import { LessonRichContent } from './LessonRichContent';
@@ -32,7 +32,7 @@ export function LessonContentSection({
       <LessonMascotBubble
         className="mb-6 sm:mb-8"
         text={mascotDialogue}
-        mascotSrc={MASCOT_IMAGES.logo}
+        mascotSrc={BRAND_IMAGES.brandMark}
         bubbleBorder={bubbleBorder}
       />
 

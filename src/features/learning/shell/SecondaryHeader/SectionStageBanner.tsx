@@ -28,7 +28,7 @@ export const SectionStageBanner = ({
   className,
 }: SectionStageBannerProps) => {
   return (
-    <div className={cn('bg-linear-to-r px-4 py-3 shadow-md', areaColorClass, className)}>
+    <div className={cn('border-surface-border bg-surface-overlay border-b px-4 py-3 lg:border', className)}>
       <div className="mx-auto flex w-full max-w-xl items-center gap-2">
         {hasPrev && onPrevSection && (
           <button
@@ -36,8 +36,8 @@ export const SectionStageBanner = ({
             onClick={onPrevSection}
             aria-label="Fase anterior"
             className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/90 transition-colors',
-              'hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none'
+              'text-app-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+              'hover:bg-surface-elevated focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
             )}
           >
             <Icon name="chevron-left" />
@@ -48,11 +48,11 @@ export const SectionStageBanner = ({
           href={guideHref}
           className={cn(
             'min-w-0 flex-1 rounded-xl px-2 py-1 transition-colors',
-            'hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none'
+            'hover:bg-surface-elevated focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
           )}
         >
-          <p className="text-xs font-bold tracking-wider text-white/80 uppercase">{getStageLabel(section.id)}</p>
-          <p className="truncate text-base font-bold text-white sm:text-lg">{section.title}</p>
+          <p className="text-on-surface-muted text-xs font-semibold">{getStageLabel(section.id)}</p>
+          <p className="text-on-surface truncate text-base font-bold sm:text-lg">{section.title}</p>
         </Link>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -62,8 +62,8 @@ export const SectionStageBanner = ({
               onClick={onNextSection}
               aria-label="Siguiente fase"
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition-colors',
-                'hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none'
+                'text-app-accent flex h-9 w-9 items-center justify-center rounded-lg transition-colors',
+                'hover:bg-surface-elevated focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
               )}
             >
               <Icon name="chevron-right" />
@@ -75,9 +75,9 @@ export const SectionStageBanner = ({
             aria-label="Ver guía de fases del recorrido"
             title="Guía del recorrido"
             className={cn(
-              'flex h-10 w-10 items-center justify-center rounded-xl border border-white/25',
-              'text-white transition-colors',
-              'hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none'
+              'text-app-on-accent flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br',
+              'focus-visible:ring-app-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:outline-none',
+              areaColorClass
             )}
           >
             <Icon name="book-open" />

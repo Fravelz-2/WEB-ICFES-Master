@@ -1,4 +1,4 @@
-import { MASCOT_IMAGES } from '@/assets';
+import { BRAND_IMAGES } from '@/assets/brand';
 import { cn } from '@/utils/cn';
 import { Icon } from '@/shared/components/Icon';
 import { MascotaCircle } from '@/shared/components/MascotaCircle';
@@ -65,7 +65,7 @@ export function OnboardingQuizStage({
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-8">
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
           <div className="shrink-0">
-            <MascotaCircle src={MASCOT_IMAGES.pensativo} size="medium" alt="Zeus - Tu asistente" centered={false} />
+            <MascotaCircle src={BRAND_IMAGES.brandMark} size="medium" alt="" centered={false} />
           </div>
           <div className="flex-1 pt-2 text-center sm:text-left">
             <h2 className="text-xl leading-tight font-bold text-white sm:text-2xl md:text-3xl">{question}</h2>
@@ -94,11 +94,11 @@ export function OnboardingQuizStage({
                   className={cn(
                     'flex h-6 w-6 shrink-0 items-center justify-center rounded border-2 transition-all',
                     selected
-                      ? 'border-app-ring bg-app-ring scale-110'
+                      ? 'border-cta-from bg-cta-from text-app-on-accent scale-110'
                       : 'border-surface-border group-hover:border-surface-via'
                   )}
                 >
-                  {selected && <Icon name="check" size="sm" className="text-white" />}
+                  {selected && <Icon name="check" size="sm" className="text-app-on-accent" />}
                 </div>
                 <span className="text-base sm:text-lg">{option.label}</span>
               </button>

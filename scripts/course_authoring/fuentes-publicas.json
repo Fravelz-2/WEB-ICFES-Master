@@ -1,0 +1,86 @@
+[
+  {
+    "id": "acerca-saber-11",
+    "title": "Generalidades de Saber 11",
+    "path": "acerca-de-icfes-11-pdfs/15-septiembre-infografia-generalidades-examen-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "orientacion-validacion-2023",
+    "title": "Validación del bachillerato, referencia histórica 2023",
+    "path": "acerca-de-icfes-11-pdfs/02-Febrero_Infografia-Validacion-del-Bachillerato-2023.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/validacion-del-bachillerato/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "marco-matematicas",
+    "title": "Infografía de competencias de Matemáticas",
+    "path": "acerca-de-icfes-11-pdfs/17-septiembre-infografia-prueba-matematicas-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "desempeno-matematicas",
+    "title": "Infografía de niveles de Matemáticas",
+    "path": "acerca-de-icfes-11-pdfs/22-septiembre-nd-prueba-matematicas-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "marco-lectura-critica",
+    "title": "Infografía de competencias de Lectura Crítica",
+    "path": "acerca-de-icfes-11-pdfs/17-septiembre-infografia-prueba-lectura-critica-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "desempeno-lectura-critica",
+    "title": "Infografía de niveles de Lectura Crítica",
+    "path": "acerca-de-icfes-11-pdfs/22-septiembre-nd-prueba-lectura-critica-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "marco-ciencias-naturales",
+    "title": "Infografía de competencias de Ciencias Naturales",
+    "path": "acerca-de-icfes-11-pdfs/17-septiembre-infografia-prueba-ciencias-naturales-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "desempeno-ciencias-naturales",
+    "title": "Infografía de niveles de Ciencias Naturales",
+    "path": "acerca-de-icfes-11-pdfs/22-septiembre-nd-prueba-ciencias-naturales-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "marco-sociales-ciudadanas",
+    "title": "Infografía de competencias de Sociales y Ciudadanas",
+    "path": "acerca-de-icfes-11-pdfs/17-septiembre-infografia-prueba-sociales-y-ciudadanas-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "desempeno-sociales-ciudadanas",
+    "title": "Infografía de niveles de Sociales y Ciudadanas",
+    "path": "acerca-de-icfes-11-pdfs/22-septiembre-nd-prueba-sociales-y-ciudadanas-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "marco-ingles",
+    "title": "Infografía de competencias de Inglés",
+    "path": "acerca-de-icfes-11-pdfs/17-septiembre-infografia-prueba-ingles-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  },
+  {
+    "id": "desempeno-ingles",
+    "title": "Infografía de niveles de Inglés",
+    "path": "acerca-de-icfes-11-pdfs/22-septiembre-nd-prueba-ingles-saber-11.pdf",
+    "url": "https://www.icfes.gov.co/evaluaciones-icfes/saber-11/",
+    "purpose": "referencia-curricular"
+  }
+]

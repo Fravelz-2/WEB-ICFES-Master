@@ -15,6 +15,7 @@ describe('demoMode', () => {
       sidebarExpanded: false,
     });
     vi.restoreAllMocks();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => {
@@ -27,8 +28,8 @@ describe('demoMode', () => {
     });
   });
 
-  it('persiste demoMode y actualiza el store', () => {
-    enterDemoMode();
+  it('persiste demoMode y actualiza el store', async () => {
+    await enterDemoMode();
     expect(storage.get('demoMode')).toBe('true');
     expect(storage.get('icfes_demo_coins')).toBe(String(DEMO_COINS_MIN));
     expect(useUiSessionStore.getState().demoMode).toBe(true);
@@ -51,10 +52,38 @@ describe('demoMode', () => {
 
     const navigate = vi.fn();
 
-    enterDemoModeWithAssessment(navigate);
-    await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
+    await enterDemoModeWithAssessment(navigate);
 
     expect(navigate).toHaveBeenCalledWith('/ruta-aprendizaje?area=lectura-critica&etapa=facil');
+  });
+
+  it('espera la sesión de demo del servidor antes de navegar', async () => {
+    const { promise, resolve } = Promise.withResolvers<{ ok: boolean }>();
+    const fetchSession = vi.fn().mockReturnValue(promise);
+    vi.stubGlobal('fetch', fetchSession);
+    const navigate = vi.fn();
+
+    const result = enterDemoModeWithAssessment(navigate);
+
+    expect(fetchSession).toHaveBeenCalledWith('/api/demo/session/', { method: 'POST' });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(storage.has('demoMode')).toBe(false);
+
+    resolve({ ok: true });
+    await result;
+
+    expect(navigate).toHaveBeenCalledWith('/evaluacion-nivel?context=demo');
+    expect(storage.get('demoMode')).toBe('true');
+  });
+
+  it('no entra al demo si el servidor rechaza la sesión', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+    const navigate = vi.fn();
+
+    await expect(enterDemoModeWithAssessment(navigate)).rejects.toThrow('No se pudo iniciar la sesión de demo.');
+
+    expect(storage.has('demoMode')).toBe(false);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('enterDemoModeWithAssessment usa location.href sin navigate', async () => {
@@ -73,8 +102,7 @@ describe('demoMode', () => {
       },
     });
 
-    enterDemoModeWithAssessment();
-    await vi.waitFor(() => expect(hrefSetter).toHaveBeenCalled());
+    await enterDemoModeWithAssessment();
 
     expect(hrefSetter).toHaveBeenCalledWith('/ruta-aprendizaje?area=lectura-critica&etapa=facil');
   });

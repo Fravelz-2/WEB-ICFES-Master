@@ -32,30 +32,15 @@ export function LoginForm({
 }: LoginFormProps) {
   return (
     <>
-      <div className="mb-8 text-center">
-        <div
-          className={cn(
-            'from-cta-from to-cta-to mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full',
-            'bg-linear-to-r'
-          )}
-        >
-          <Icon name="rocket" size="2xl" className="text-2xl" />
-        </div>
-        <p
-          className={cn(
-            'from-cta-text-start via-cta-text-via to-cta-text-end mb-2 bg-linear-to-r bg-clip-text text-3xl',
-            'font-black text-transparent md:text-4xl'
-          )}
-        >
-          ICFES Master
-        </p>
-        <p className="text-on-surface-muted">Prepárate para dominar el ICFES</p>
+      <div className="mb-7">
+        <h1 className="text-on-surface text-3xl font-extrabold tracking-tight">Inicia sesión</h1>
+        <p className="text-on-surface-muted mt-2 text-sm">Ingresa tus datos para continuar tu preparación.</p>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form onSubmit={onSubmit} className="space-y-5">
         <div>
           <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-            Email
+            Correo electrónico
           </label>
           <div className="relative">
             <Icon name="envelope" className="text-on-surface-muted absolute top-1/2 left-4 -translate-y-1/2" />
@@ -68,7 +53,7 @@ export function LoginForm({
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'login-form-error' : undefined}
               className={cn(
-                'border-surface-border bg-surface-elevated/50 text-on-surface w-full rounded-lg border py-3 pr-4 pl-10',
+                'border-surface-border bg-surface-via text-on-surface w-full rounded-lg border py-3 pr-4 pl-10',
                 'focus-visible:border-app-ring focus-visible:ring-app-ring/30 transition-all focus-visible:ring-2 focus-visible:outline-none'
               )}
               required
@@ -91,7 +76,7 @@ export function LoginForm({
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'login-form-error' : undefined}
               className={cn(
-                'border-surface-border bg-surface-elevated/50 text-on-surface w-full rounded-lg',
+                'border-surface-border bg-surface-via text-on-surface w-full rounded-lg',
                 'border py-3 pr-12 pl-10',
                 'focus-visible:border-app-ring focus-visible:ring-app-ring/30 transition-all focus-visible:ring-2 focus-visible:outline-none'
               )}
@@ -114,8 +99,8 @@ export function LoginForm({
             role="alert"
             className="flex items-start gap-3 rounded-lg border border-red-500/50 bg-red-500/20 p-4"
           >
-            <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-400" aria-hidden />
-            <p className="text-sm text-red-400">{error}</p>
+            <Icon name="exclamation-circle" className="mt-0.5 shrink-0 text-red-700 dark:text-red-300" aria-hidden />
+            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
           </div>
         ) : null}
 
@@ -136,13 +121,15 @@ export function LoginForm({
           ) : (
             <>
               <Icon name="rocket" />
-              Iniciar Sesión
+              Iniciar sesión
             </>
           )}
         </button>
       </form>
 
-      <GoogleSignInButton />
+      <div className="mt-5">
+        <GoogleSignInButton />
+      </div>
 
       <div className="mt-6 space-y-4">
         <p className="text-on-surface-muted text-center text-sm">

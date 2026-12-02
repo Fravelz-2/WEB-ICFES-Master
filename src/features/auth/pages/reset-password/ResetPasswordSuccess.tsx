@@ -15,7 +15,7 @@ export function ResetPasswordSuccess() {
             'border border-green-500/50'
           )}
         >
-          <Icon name="check-circle" size="2xl" className="text-4xl text-green-400" />
+          <Icon name="check-circle" size="2xl" className="text-4xl text-green-700 dark:text-green-300" />
         </div>
       </div>
 

@@ -49,7 +49,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             type="button"
             onClick={this.handleRetry}
             className={cn(
-              'bg-app-ring cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white',
+              'bg-cta-from text-app-on-accent cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold',
               'hover:bg-hub-orb focus-visible:ring-app-accent transition-colors focus-visible:ring-2 focus-visible:outline-none'
             )}
           >

@@ -22,7 +22,7 @@ const INPUT_CLASS =
 
 function RequirementItem({ met, label }: { met: boolean; label: string }) {
   return (
-    <li className={cn('flex items-center gap-1.5', met ? 'text-green-400' : '')}>
+    <li className={cn('flex items-center gap-1.5', met ? 'text-green-700 dark:text-green-300' : '')}>
       <Icon name="check" size="sm" className="shrink-0" />
       {label}
     </li>

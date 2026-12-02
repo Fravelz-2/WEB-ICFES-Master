@@ -1,64 +1,67 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { cn } from '@/utils/cn';
+import { useSearchParams } from 'next/navigation';
 import { Icon } from '@/shared/components/Icon';
 import { PhasesPageSkeleton } from '@/shared/components/PageSkeletons';
-import type { AreaId } from '@/shared/constants';
 import { getPracticaHrefForRoadmapArea } from '@/shared/constants';
 import { useDashboardShell } from '@/features/dashboard/shell';
-import { COMPETENCY_PHASES } from '../data/competencyPhases';
-import {
-  ROUTE_TO_500_PATH,
-  getAreaSimulacroPhaseCopy,
-  getJourneyStepById,
-  getJourneyStepForCompetencyPhase,
-} from '../data/routeTo500';
+import { getSimulacroCompletoSectionHref } from '@/features/exam/utils/simulacroNavigation';
+import { COMPETENCY_PHASES, isPhasesAreaSlug } from '../data/competencyPhases';
+import { ROUTE_TO_500_PATH } from '../data/routeTo500';
 import { getSectionProgress, resolvePhaseStatuses } from '../data/phaseProgressUtils';
 import { PhaseStageCardContainer } from '../components/phases/PhaseStageCardContainer';
 import { usePhaseSkips } from '../hooks/usePhaseSkips';
+import { RoadmapHero } from '../roadmap/RoadmapHero';
+import { getLearningPhasesPreviewHref } from '../roadmap/roadmapPreviewNavigation';
+import styles from '../roadmap/Roadmap.module.css';
 
-const areaExamStep = getJourneyStepById('examen-materia');
+const RoadmapPreviewPhases = dynamic(
+  () => import('../roadmap/RoadmapPreviewPhases').then((module) => module.RoadmapPreviewPhases),
+  {
+    loading: () => <PhasesPageSkeleton />,
+  }
+);
 
 export function LearningPhasesPage() {
+  const sampleParam = useSearchParams().get('muestra');
   const { currentArea, currentAreaData, sections, pathLoading } = useDashboardShell();
   const { skippedSectionIds } = usePhaseSkips(currentArea);
+  const hasPublishedLessons = sections.some((section) =>
+    section.nodes.some((node) => node.type === 'lesson' && node.catalogSource !== 'static-fallback')
+  );
+
+  const sampleAvailable = isPhasesAreaSlug(currentArea);
+  if (sampleAvailable && (sampleParam === '1' || (sampleParam !== '0' && !pathLoading && !hasPublishedLessons))) {
+    return <RoadmapPreviewPhases areaId={currentArea} />;
+  }
+
+  if (pathLoading && sections.length === 0) return <PhasesPageSkeleton />;
 
   const phaseStatuses = resolvePhaseStatuses(COMPETENCY_PHASES, sections, skippedSectionIds);
   const areaExamHref = getPracticaHrefForRoadmapArea(currentArea);
-  const areaSimulacroCopy = getAreaSimulacroPhaseCopy(currentArea as AreaId);
-
-  if (pathLoading && sections.length === 0) {
-    return <PhasesPageSkeleton />;
-  }
 
   return (
-    <div className="space-y-3 max-sm:px-2">
-      <header className="space-y-2">
-        <h1 className="text-on-surface text-xl font-bold sm:text-2xl">Fases de aprendizaje</h1>
-        <p className="text-on-surface-muted text-sm">
-          Recorrido por competencias en <span className="text-on-surface font-medium">{currentAreaData.name}</span>.
-          Cambia el área desde el panel lateral.
-        </p>
-        <Link
-          href={ROUTE_TO_500_PATH}
-          className={cn(
-            'text-app-accent inline-flex items-center gap-1 text-sm font-semibold underline-offset-2 hover:underline',
-            'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
-          )}
-        >
-          <Icon name="map" className="text-xs" />
-          ¿Por qué estas fases? Ver ruta al 500
+    <div className={styles.roadmap}>
+      <RoadmapHero
+        areaId={currentArea}
+        label={currentAreaData.name}
+        title="Fases de aprendizaje"
+        description="Cada fase reúne bloques temáticos. Abre sus detalles para saber qué vas a practicar."
+      >
+        <Link href={ROUTE_TO_500_PATH}>
+          <Icon name="map" /> Guía Ruta al 500
         </Link>
-      </header>
+        {sampleAvailable && <Link href={getLearningPhasesPreviewHref(currentArea)}>Probar ruta de muestra</Link>}
+      </RoadmapHero>
 
-      <ul className="space-y-3">
+      <ol className="mt-5 grid gap-4">
         {COMPETENCY_PHASES.map((phase) => {
-          const section = sections.find((s) => s.id === phase.sectionId);
+          const section = sections.find((item) => item.id === phase.sectionId);
           const { percent } = getSectionProgress(section);
           const status = phaseStatuses.get(phase.id) ?? 'upcoming';
           const skippedByExam = skippedSectionIds.has(phase.sectionId);
-          const journeyStep = getJourneyStepForCompetencyPhase(phase.id);
 
           return (
             <li key={phase.id}>
@@ -68,34 +71,33 @@ export function LearningPhasesPage() {
                 progressPercent={skippedByExam ? 100 : percent}
                 section={section}
                 areaId={currentArea}
-                areaFocus={phase.areaFocus[currentArea as AreaId]}
+                areaFocus={sampleAvailable ? phase.areaFocus[currentArea] : undefined}
                 skippedByExam={skippedByExam}
-                performanceLevels={journeyStep?.performanceLevels}
               />
             </li>
           );
         })}
-      </ul>
+      </ol>
 
-      {areaExamHref && areaExamStep ? (
-        <Link
-          href={areaExamHref}
-          className={cn(
-            'border-surface-border bg-surface-elevated/80 flex items-start justify-between gap-3',
-            'rounded-2xl border p-4',
-            'transition-colors hover:border-amber-500/40 hover:bg-amber-500/5',
-            'focus-visible:ring-app-accent focus-visible:ring-2 focus-visible:outline-none'
-          )}
-        >
-          <div className="min-w-0 space-y-1">
-            <p className="text-on-surface-muted text-xs font-bold tracking-wide uppercase">Fase 4</p>
-            <p className="text-on-surface font-semibold">{areaSimulacroCopy.title}</p>
-            <p className="text-on-surface-muted text-sm">{areaSimulacroCopy.summary}</p>
-            <p className="text-xs font-semibold text-amber-300">{areaExamStep.indicativeScoreLabel}</p>
-          </div>
-          <Icon name="clipboard-list" className="mt-1 shrink-0 text-amber-400" />
+      {areaExamHref && (
+        <Link href={areaExamHref} className={styles.finalExamLink}>
+          <Icon name="trophy" />
+          <span>
+            <strong>Práctica general de {currentAreaData.name}</strong>
+            <small>Repasa las competencias de las tres fases.</small>
+          </span>
+          <Icon name="arrow-right" />
         </Link>
-      ) : null}
+      )}
+
+      <Link href={getSimulacroCompletoSectionHref()} className={styles.finalExamLink}>
+        <Icon name="clipboard-list" />
+        <span>
+          <strong>Simulacro de las cinco materias</strong>
+          <small>Configura una práctica integral.</small>
+        </span>
+        <Icon name="arrow-right" />
+      </Link>
     </div>
   );
 }

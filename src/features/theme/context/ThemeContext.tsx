@@ -12,7 +12,13 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 
-import { applyThemeToDocument, persistTheme, readStoredTheme, type AppTheme } from '@/features/theme/themeStorage';
+import {
+  applyThemeToDocument,
+  DEFAULT_APP_THEME,
+  persistTheme,
+  readStoredTheme,
+  type AppTheme,
+} from '@/features/theme/themeStorage';
 
 type ThemeContextValue = {
   theme: AppTheme;
@@ -22,15 +28,12 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-/** SSR + primer render cliente: mismo valor que el HTML del servidor (evita mismatch de hidratación). */
-const SSR_THEME_DEFAULT: AppTheme = 'dark';
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<AppTheme>(SSR_THEME_DEFAULT);
+  const [theme, setThemeState] = useState<AppTheme>(DEFAULT_APP_THEME);
   const pathname = usePathname();
   const syncedFromStorage = useRef(false);
 
-  // useLayoutEffect + pathname: evita flash oscuro al navegar (Next puede resetear <html>)
+  // useLayoutEffect + pathname: conserva el tema al navegar (Next puede resetear <html>)
   useLayoutEffect(() => {
     if (!syncedFromStorage.current) {
       syncedFromStorage.current = true;
