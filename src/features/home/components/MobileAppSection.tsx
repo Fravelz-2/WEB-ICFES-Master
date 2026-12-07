@@ -1,0 +1,85 @@
+import Image from 'next/image';
+import { mobileApp } from '@/content/mobileApp';
+import { AppDownloadButton } from '@/features/home/components/AppDownloadButton';
+import { Icon } from '@/shared/components/Icon';
+import { cn } from '@/utils/cn';
+
+import styles from '../pages/HomePage.module.css';
+
+export function MobileAppSection() {
+  const { name, title, description, features, screenshots, playStoreUrl, apkUrl, apkNote, iosNote } = mobileApp;
+
+  return (
+    <section
+      id="app"
+      aria-labelledby="app-title"
+      className={cn(styles.section, 'border-surface-border bg-surface-via border-y')}
+    >
+      <div className={styles.container}>
+        <div className="grid gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div data-home-reveal>
+            <span className={styles.sectionMarker} data-home-marker aria-hidden />
+            <p className="text-app-accent mb-3 flex items-center gap-2 text-sm font-bold">
+              <Icon name="device-phone-mobile" size="sm" />
+              App {name} para Android
+            </p>
+            <h2 id="app-title" className={styles.sectionTitle}>
+              {title}
+            </h2>
+            <p className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">{description}</p>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <AppDownloadButton label="Google Play" icon="play" href={playStoreUrl} variant="primary" />
+              <AppDownloadButton label="Descargar APK" icon="arrow-down" href={apkUrl} variant="secondary" download />
+            </div>
+            <p className="text-on-surface-muted mt-4 max-w-prose text-sm leading-relaxed">
+              {apkNote} {iosNote}
+            </p>
+          </div>
+
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4" aria-label={`Funciones de la app ${name}`}>
+            {features.map((feature) => (
+              <li
+                key={feature.title}
+                className="border-surface-border bg-surface-elevated flex gap-3 rounded-2xl border p-4 sm:p-5"
+              >
+                <span className="bg-surface-overlay text-app-accent flex size-10 shrink-0 items-center justify-center rounded-xl">
+                  <Icon name={feature.icon} />
+                </span>
+                <div>
+                  <h3 className="text-on-surface text-sm font-extrabold sm:text-base">{feature.title}</h3>
+                  <p className="text-on-surface-muted mt-1 text-sm leading-relaxed">{feature.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={`Capturas de pantalla de la app ${name}. Desplázate horizontalmente para ver más.`}
+          className={styles.appGallery}
+        >
+          <ul className={styles.appGalleryTrack}>
+            {screenshots.map((shot, index) => (
+              <li key={shot.src} className={styles.appGalleryItem}>
+                <div className={styles.phoneFrame}>
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={720}
+                    height={1600}
+                    sizes="(min-width: 1024px) 176px, 70vw"
+                    className={styles.phoneScreen}
+                    loading={index === 0 ? undefined : 'lazy'}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

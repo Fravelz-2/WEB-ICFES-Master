@@ -3,6 +3,7 @@ import { AreasSection } from '@/features/home/components/AreasSection';
 import { FAQSection } from '@/features/home/components/FAQSection';
 import { HeroSection } from '@/features/home/components/HeroSection';
 import { HomeMotion } from '@/features/home/components/HomeMotion';
+import { MobileAppSection } from '@/features/home/components/MobileAppSection';
 import { PublicResourcesSection } from '@/features/home/components/PublicResourcesSection';
 import { RouteTo500TeaserSection } from '@/features/home/components/RouteTo500TeaserSection';
 import { BrandLockup } from '@/shared/components/BrandLockup';
@@ -35,6 +36,9 @@ export function HomePage() {
             <a href="#recursos" className={cn(navigationLink, 'hidden md:inline')}>
               Recursos
             </a>
+            <a href="#app" className={cn(navigationLink, 'hidden md:inline')}>
+              App
+            </a>
             <Link href="/prototipo-cursos" className="text-app-accent shrink-0 text-sm font-extrabold">
               Cursos
             </Link>
@@ -52,6 +56,7 @@ export function HomePage() {
         <AreasSection />
         <RouteTo500TeaserSection />
         <PublicResourcesSection />
+        <MobileAppSection />
         <FAQSection />
       </main>
 

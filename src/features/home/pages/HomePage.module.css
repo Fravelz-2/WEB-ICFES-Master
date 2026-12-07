@@ -178,3 +178,52 @@
       background-color 0.15s ease;
   }
 }
+
+/* Galería de capturas de la app móvil */
+.appGallery {
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  padding-block: 0.5rem 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--landing-gutter);
+  overscroll-behavior-x: contain;
+  border-radius: 1.25rem;
+}
+
+.appGalleryTrack {
+  display: flex;
+  gap: clamp(0.9rem, 2vw, 1.25rem);
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appGalleryItem {
+  flex: none;
+  width: clamp(10.5rem, 52vw, 11rem);
+  scroll-snap-align: center;
+}
+
+.phoneFrame {
+  padding: 0.4rem;
+  border: 1px solid var(--landing-divider);
+  border-radius: 1.6rem;
+  background: #0f172a;
+  box-shadow: 0 18px 38px -22px color-mix(in srgb, var(--icfes-link) 55%, transparent);
+}
+
+.phoneScreen {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.25rem;
+  background: var(--icfes-surface-overlay);
+}
+
+@media (min-width: 64rem) {
+  .appGalleryTrack {
+    justify-content: center;
+  }
+}
