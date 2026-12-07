@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AppDownloadButton } from '@/features/home/components/AppDownloadButton';
+import { mobileApp } from '@/content/mobileApp';
 import { MobileAppSection } from '@/features/home/components/MobileAppSection';
 
 function parse(html: string): Document {
@@ -8,16 +11,36 @@ function parse(html: string): Document {
 }
 
 describe('MobileAppSection', () => {
-  it('muestra los dos botones de descarga y, sin URL, no son enlaces', () => {
+  it('el APK es un archivo del sitio y Google Play aún no tiene URL', () => {
+    expect(mobileApp.playStoreUrl).toBeUndefined();
+    expect(mobileApp.apkUrl).toBe('/downloads/icfes-master.apk');
+    expect(existsSync(path.join(process.cwd(), 'public', mobileApp.apkUrl!))).toBe(true);
+
+    const doc = parse(renderToStaticMarkup(<MobileAppSection />));
+    const apk = doc.querySelector('a[href="/downloads/icfes-master.apk"]');
+    expect(apk).not.toBeNull();
+    expect(apk?.hasAttribute('download')).toBe(true);
+  });
+
+  it('muestra Google Play como "Próximamente" y el APK como descarga', () => {
     const doc = parse(renderToStaticMarkup(<MobileAppSection />));
 
     expect(doc.querySelector('section#app')).not.toBeNull();
-    expect(doc.querySelector('a')).toBeNull();
+    const disabled = Array.from(doc.querySelectorAll('button[aria-disabled="true"]')).map(
+      (button) => button.textContent ?? ''
+    );
+    expect(disabled.some((text) => text.includes('Google Play') && text.includes('Próximamente'))).toBe(true);
+    expect(doc.querySelector('a[href="https://play.google.com"]')).toBeNull();
+    expect(doc.querySelectorAll('a')).toHaveLength(1);
+  });
 
-    const buttons = Array.from(doc.querySelectorAll('button[aria-disabled="true"]'));
-    const labels = buttons.map((button) => button.textContent ?? '');
-    expect(labels.some((text) => text.includes('Google Play') && text.includes('Próximamente'))).toBe(true);
-    expect(labels.some((text) => text.includes('Descargar APK') && text.includes('Próximamente'))).toBe(true);
+  it('un botón sin URL no es un enlace', () => {
+    const doc = parse(
+      renderToStaticMarkup(<AppDownloadButton label="Descargar APK" icon="arrow-down" variant="secondary" download />)
+    );
+    expect(doc.querySelector('a')).toBeNull();
+    const button = doc.querySelector('button[aria-disabled="true"]');
+    expect(button?.textContent).toContain('Próximamente');
   });
 
   it('la galería es una región enfocable con capturas con alt', () => {

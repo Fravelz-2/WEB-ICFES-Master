@@ -1,11 +1,11 @@
 /**
  * Contenido de la sección "App móvil" de la home (`#app`).
  *
- * URLs de descarga: hoy NO existe ninguna publicada, por eso están sin definir.
- * Mientras falten, la sección muestra los botones en estado "Próximamente".
+ * Descargas:
  * - `playStoreUrl`: se rellena con el enlace de la ficha cuando la app se publique en Google Play.
- * - `apkUrl`: se rellena con la URL donde se aloje el APK (el archivo pesa ~58 MB y NO vive en este repo;
- *   el APK local está en el repo de la app, `app-icfes-master/app-release.apk`).
+ *   Mientras sea `undefined`, su botón se muestra como "Próximamente".
+ * - `apkUrl`: APK servido por este mismo sitio (`public/downloads/`, ~43 MB, firmado con la clave de
+ *   depuración). Al compilar otra versión (`flutter build apk --release`), reemplaza el archivo y conserva el nombre.
  */
 export const mobileApp: {
   name: string;
@@ -81,7 +81,7 @@ export const mobileApp: {
     },
   ],
   playStoreUrl: undefined,
-  apkUrl: undefined,
+  apkUrl: '/downloads/icfes-master.apk',
   apkNote:
     'Para instalar el APK, descárgalo y permite instalar apps desde esta fuente cuando Android te lo pida. Requiere Android 7.0 o superior.',
   iosNote: 'iOS próximamente.',
