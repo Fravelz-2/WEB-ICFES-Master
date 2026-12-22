@@ -3,6 +3,8 @@
 from hashlib import sha256
 
 PHASE_ORDER = ('cimentacion', 'relacion', 'maestria')
+PHASE_GRADES = dict(zip(PHASE_ORDER, ((6, 7), (8, 9), (10, 11)), strict=True))
+GRADES = tuple(grade for group in PHASE_GRADES.values() for grade in group)
 LEVELS = ('base', 'aplicacion', 'transferencia')
 
 

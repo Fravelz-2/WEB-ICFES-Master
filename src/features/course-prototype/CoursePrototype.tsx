@@ -430,12 +430,20 @@ export function CoursePrototype({ initialSubject }: { initialSubject?: string })
       <main className="mx-auto max-w-6xl px-4 pt-4 pb-12 sm:px-8 sm:pt-9">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">Cursos Saber 11</h1>
-          <Link
-            href={`/prototipo-cursos/ruta/?area=${selected.id}`}
-            className="text-app-accent hover:bg-surface-elevated focus-visible:outline-app-ring inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <Icon name="map" /> Explorar la ruta de estudio
-          </Link>
+          <div className="flex flex-wrap gap-1.5">
+            <Link
+              href={`/prototipo-cursos/ruta/?area=${selected.id}`}
+              className="text-app-accent hover:bg-surface-elevated focus-visible:outline-app-ring inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <Icon name="map" /> Explorar la ruta de estudio
+            </Link>
+            <Link
+              href={`/prototipo-cursos/grados/?materia=${selected.id}`}
+              className="text-app-accent hover:bg-surface-elevated focus-visible:outline-app-ring inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <Icon name="book-open" /> Grados 6.º a 11.º
+            </Link>
+          </div>
         </div>
         <div className="grid min-w-0 items-start gap-3 sm:gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <SubjectNav current={selected} progress={progress} onPick={pickSubject} />

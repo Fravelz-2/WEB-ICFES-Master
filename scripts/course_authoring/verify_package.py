@@ -12,6 +12,7 @@ import unicodedata
 
 AREAS = ('matematicas', 'lectura-critica', 'ciencias-naturales', 'sociales-ciudadanas', 'ingles')
 PHASES = ('cimentacion', 'relacion', 'maestria')
+PHASE_GRADES = dict(zip(PHASES, ((6, 7), (8, 9), (10, 11)), strict=True))
 DIFFICULTIES = {'base', 'aplicacion', 'transferencia'}
 SCOPES = {'lesson', 'block', 'cumulative', 'phase', 'area', 'global'}
 LEAK_KEYS = {
@@ -267,6 +268,34 @@ def question_bank(questions, lesson_ids, context):
     return normalized
 
 
+def grade_coverage(nodes, questions, area):
+    """Recompute coverage from the tree, independently of declared manifest totals."""
+    by_id = {node['id']: node for node in nodes}
+    counts = {str(grade): {'lessons': 0, 'questions': 0} for grade in range(6, 12)}
+    grades = {}
+    for phase, pair in PHASE_GRADES.items():
+        metadata = by_id[f'{area}-{phase}']['body']
+        check(canonical(metadata.get('grades')) == canonical(pair) and
+              metadata.get('gradeBand') == '–'.join(map(str, pair)),
+              f'Grados de fase incorrectos: {area}-{phase}')
+    for lesson in nodes:
+        if lesson['kind'] != 'lesson':
+            continue
+        block = by_id[lesson['parent_id']]
+        phase = by_id[block['parent_id']]['body']
+        grade = lesson['body'].get('grade')
+        check(type(grade) is int and grade in phase['grades'] and
+              lesson['body'].get('gradeBand') == phase['gradeBand'],
+              f'Grado fuera de su fase: {lesson["id"]}')
+        grades[lesson['id']] = str(grade)
+        counts[str(grade)]['lessons'] += 1
+    for question in questions.values():
+        counts[grades[question['lesson_id']]]['questions'] += 1
+    check(all(min(row.values()) > 0 for row in counts.values()),
+          f'Faltan lecciones o preguntas por grado en {area}.')
+    return counts
+
+
 def relations_by_exam(relations, exams, target, target_ids):
     result = defaultdict(list)
     for relation in relations:
@@ -284,6 +313,8 @@ def exam_scopes(data, expected, question_by_id, block_ids):
     lesson_links = relations_by_exam(data['exam_lessons'], exams, 'lesson_id', lesson_ids)
     question_links = relations_by_exam(data['exam_questions'], exams, 'question_id', question_by_id)
     owners = {}
+    nodes = keyed(data['nodes'], 'id', 'catálogo completo')
+    graded = any('grade' in node['body'] for node in data['nodes'] if node['kind'] == 'lesson')
     for exam_id, exam in exams.items():
         scope, owner = exam['scope'], exam['owner_id']
         check(isinstance(scope, str) and scope in SCOPES and
@@ -302,8 +333,16 @@ def exam_scopes(data, expected, question_by_id, block_ids):
         allowed = set(actual)
         check(all(question_by_id[item]['lesson_id'] in allowed for item in items),
               f'Pregunta fuera del alcance de {exam_id}.')
+        if graded and scope in ('area', 'global'):
+            def area_grade(lesson_id):
+                lesson = nodes[lesson_id]
+                block = nodes[lesson['parent_id']]
+                return nodes[block['parent_id']]['parent_id'], lesson['body']['grade']
+
+            expected_pairs = {area_grade(lesson_id) for lesson_id in actual}
+            tested_pairs = {area_grade(question_by_id[item]['lesson_id']) for item in items}
+            check(tested_pairs == expected_pairs, f'Faltan materias o grados en el examen {exam_id}.')
     check(owners.keys() == expected.keys(), 'Faltan uno o más exámenes de la jerarquía.')
-    nodes = keyed(data['nodes'], 'id', 'catálogo completo')
     for block_id in block_ids:
         reward = nodes[block_id]['body'].get('reward')
         check(isinstance(reward, dict) and nonempty(reward.get('title')) and
@@ -369,6 +408,11 @@ def verify_package(directory):
         block_ids.update(blocks)
         expected.update(scopes)
         area_counts[area] = {'lessons': len(lesson_ids), 'questions': len(questions)}
+        if 'grades' in manifest:
+            area_counts[area]['grades'] = grade_coverage(shard['nodes'], questions, area)
+        else:
+            check(not any('grade' in node['body'] or 'grades' in node['body'] for node in shard['nodes']),
+                  f'Falta la cobertura de grados en el manifiesto: {area}')
         for table, entries in shard.items():
             data[table].extend(entries)
 
@@ -388,6 +432,13 @@ def verify_package(directory):
         'questions': len(questions),
         'questionFamilies': len({q['family'] for q in questions.values()}),
     }
+    if 'grades' in manifest:
+        summary['grades'] = {
+            str(grade): {
+                key: sum(area['grades'][str(grade)][key] for area in area_counts.values())
+                for key in ('lessons', 'questions')
+            } for grade in range(6, 12)
+        }
     for column, value in summary.items():
         check(canonical(manifest.get(column)) == canonical(value), f'Recuento incorrecto: {column}')
     verify_sql_payload(root / 'privado/02-importar-edicion.sql', data, manifest)

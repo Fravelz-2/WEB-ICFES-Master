@@ -12,6 +12,7 @@ import sys
 import unicodedata
 
 from preview import PHASES
+from authoring import GRADES, PHASE_GRADES
 
 AREAS = {
     'matematicas': 'Matemáticas',
@@ -20,7 +21,6 @@ AREAS = {
     'sociales-ciudadanas': 'Sociales y Ciudadanas',
     'ingles': 'Inglés',
 }
-GRADE_BANDS = ['6–7', '8–9', '10–11']
 DIFFICULTIES = {'base', 'aplicacion', 'transferencia'}
 SCOPES = {'lesson', 'block', 'cumulative', 'phase', 'area', 'global'}
 SLUG = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
@@ -65,6 +65,30 @@ def pick(bank, lesson_ids, slots, limit):
     return interleave(streams)[:limit]
 
 
+def coverage_by_grade(nodes, questions):
+    lesson_grades = {node['id']: node['body']['grade'] for node in nodes if node['kind'] == 'lesson'}
+    lesson_counts = Counter(lesson_grades.values())
+    question_counts = Counter(lesson_grades[question['lesson_id']] for question in questions)
+    return {str(grade): {'lessons': lesson_counts[grade], 'questions': question_counts[grade]} for grade in GRADES}
+
+
+def append_grade_lessons(source, editorial):
+    """Append one original grade lesson to each existing block, keeping the prior identities."""
+    extended = []
+    for phase, grades in PHASE_GRADES.items():
+        blocks = defaultdict(list)
+        for lesson in source:
+            if lesson['phase'] == phase:
+                blocks[lesson['blockId']].append(lesson)
+        insist(len(blocks) == len(grades), f'Se esperan dos bloques en la fase {phase}.')
+        for grade, lessons in zip(grades, blocks.values(), strict=True):
+            block = lessons[0]
+            metadata = {key: block[key] for key in ('phase', 'blockId', 'blockTitle', 'blockSummary')}
+            extended.extend(lessons)
+            extended.append({**editorial[grade], **metadata, 'grade': grade})
+    return extended
+
+
 def compile_edition(edition_id, lesson_sources):
     insist(EDITION.fullmatch(edition_id), 'ID de edición inválido.')
     data = {table: [] for table in TABLES}
@@ -97,10 +121,13 @@ def compile_edition(edition_id, lesson_sources):
         node(area_id, None, 'area', area_order, area_title, CURRICULUM[area_id])
         previous_blocks = []
         all_lessons = []
+        grade_lessons = {grade: [] for grade in GRADES}
         for phase_order, (phase_id, phase_title, phase_summary) in enumerate(PHASES, 1):
             phase_key = f'{area_id}-{phase_id}'
+            grades = PHASE_GRADES[phase_id]
+            grade_band = '–'.join(map(str, grades))
             node(phase_key, area_id, 'phase', phase_order, phase_title, phase_summary,
-                 {'gradeBand': GRADE_BANDS[phase_order - 1]})
+                 {'gradeBand': grade_band, 'grades': list(grades)})
             blocks = defaultdict(list)
             for source_item in source:
                 if source_item['phase'] == phase_id:
@@ -119,6 +146,8 @@ def compile_edition(edition_id, lesson_sources):
                 block_lessons = []
                 for lesson_order, lesson in enumerate(lessons, 1):
                     lesson_key = f'{block_key}-{lesson["id"]}'
+                    grade = lesson.get('grade', grades[min(block_order - 1, len(grades) - 1)])
+                    insist(type(grade) is int and grade in grades, f'Grado fuera de la fase: {lesson_key}')
                     explanation = lesson['explanation'].strip()
                     example = lesson['example'].strip()
                     objective = lesson['objective'].strip()
@@ -129,7 +158,8 @@ def compile_edition(edition_id, lesson_sources):
                     ), f'Referencias inválidas: {lesson_key}')
                     body = {
                         'objective': objective,
-                        'gradeBand': GRADE_BANDS[phase_order - 1],
+                        'gradeBand': grade_band,
+                        'grade': grade,
                         'minutes': lesson.get('minutes', 7),
                         'sources': source_refs,
                         'blocks': [
@@ -140,6 +170,7 @@ def compile_edition(edition_id, lesson_sources):
                     }
                     node(lesson_key, block_key, 'lesson', lesson_order, lesson['title'], objective, body)
                     block_lessons.append(lesson_key)
+                    grade_lessons[grade].append(lesson_key)
                     bank[lesson_key] = []
                     insist(len(lesson['questions']) >= 9, f'La lección necesita un mínimo de 9 preguntas: {lesson_key}')
                     for number, question in enumerate(lesson['questions'], 1):
@@ -175,15 +206,17 @@ def compile_edition(edition_id, lesson_sources):
             exam(f'{phase_key}-phase', phase_key, 'phase', 'Examen de fase', phase_lessons,
                  pick(bank, phase_lessons, [8], 20))
 
+        insist(all(grade_lessons.values()), f'Faltan grados en {area_title}.')
+        lessons_in_exam_order = interleave([list(reversed(group)) for group in grade_lessons.values()])
         exam(f'{area_id}-area', area_id, 'area', f'Examen final de {area_title}', all_lessons,
-             pick(bank, all_lessons, [6], 30))
-        global_lessons[area_id] = all_lessons
+             pick(bank, lessons_in_exam_order, [6], 30))
+        global_lessons[area_id] = (all_lessons, lessons_in_exam_order)
 
     global_questions = interleave([
-        pick(bank, lessons[::3], [7], 10) for lessons in global_lessons.values()
+        pick(bank, lessons_in_exam_order, [7], 10) for _, lessons_in_exam_order in global_lessons.values()
     ])
     exam('saber-11-global-corto', None, 'global', 'Simulacro global corto',
-         [lesson for lessons in global_lessons.values() for lesson in lessons], global_questions)
+         [lesson for lessons, _ in global_lessons.values() for lesson in lessons], global_questions)
     exact = Counter(fingerprint(question['prompt']) for question in data['questions'])
     insist(all(count == 1 for count in exact.values()), f'Enunciados duplicados: {[key for key, v in exact.items() if v > 1][:5]}')
     return data
@@ -238,11 +271,17 @@ def write_package(output, edition_id, data, migration, source_registry=None, han
             'questions': sum(question['lesson_id'].startswith(f'{area}-') for question in data['questions']),
         } for area in AREAS
     }
+    for area, counts_for_area in counts_by_area.items():
+        counts_for_area['grades'] = coverage_by_grade(
+            [node for node in data['nodes'] if node['id'].startswith(f'{area}-')],
+            [question for question in data['questions'] if question['lesson_id'].startswith(f'{area}-')],
+        )
     manifest = {
         'schemaVersion': 1, 'editionId': edition_id, 'dataSha256': digest,
         'status': status, 'nodes': counts, 'questions': len(data['questions']),
         'questionFamilies': len({question['family'] for question in data['questions']}),
         'exams': scopes, 'areas': counts_by_area,
+        'grades': coverage_by_grade(data['nodes'], data['questions']),
     }
     public = output / 'catalogo'
     private = output / 'privado'
@@ -297,8 +336,10 @@ def main():
     from science_items import build as build_science
     from social_items import build as build_social
     from english_items import build as build_english
+    from grade_items import build as build_grade_lessons
 
     sources = dict(zip(AREAS, [build_math(), build_reading(), build_science(), build_social(), build_english()], strict=True))
+    sources = {area: append_grade_lessons(lessons, build_grade_lessons(area)) for area, lessons in sources.items()}
     if args.manuscripts:
         files = sorted(args.manuscripts.glob('*.json'))
         insist(bool(files), 'El directorio de manuscritos está vacío.')

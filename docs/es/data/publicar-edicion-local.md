@@ -16,6 +16,22 @@ Cada materia se recorre por Cimentación, Relación y Maestría. Las bandas 6–
 
 Después del último bloque llega el examen de fase. Después de Maestría llega el examen final de la materia. El simulacro global corto tiene preguntas de las cinco materias y se identifica como práctica. El ensamblador reserva preguntas distintas para el examen del bloque, el acumulativo, el cierre de fase, el final de materia y el global. Los acumulativos pueden retomar preguntas de acumulativos anteriores para repasar. Cada examen persiste la lista ordenada de IDs de lecciones y preguntas, independiente de reordenamientos futuros de la ruta. Se usa un 70 % como umbral inicial de producto.
 
+## Guía de 6.º a 11.º
+
+Desde `icfes-local-002`, cada lección lleva un grado entero de referencia en `body.grade`. Cada fase conserva `body.gradeBand` y enumera el par de grados en `body.grades`. El grado orienta la práctica y no impide consultar otras lecciones. La distribución es una propuesta editorial de ICFES Master pendiente de revisión docente. Las cinco materias tienen contenido en los seis grados. El manifiesto permite comprobarlo en `grades` y `areas[area].grades`.
+
+En la edición 002 cada combinación de materia y grado reúne seis lecciones con nueve preguntas por lección. Los finales de materia y el simulacro corto incluyen preguntas de los seis grados. Los 261 exámenes se construyen con las 1.620 preguntas del banco. La guía de lectura usa únicamente la parte pública de las 180 lecciones. La ruta interactiva sigue empleando su conjunto de muestra.
+
+Para regenerar la misma guía en ambos clientes, desde la raíz web ejecuta lo siguiente con la carpeta de edición ya generada.
+
+```bash
+python3 scripts/course_authoring/export_study_guide.py /ruta/a/la/edicion \
+  src/features/course-prototype/grade-guide.json \
+  ../app-icfes-master/assets/course_prototype/grade-guide.json
+```
+
+En la web abre `/prototipo-cursos/grados/?grado=9&materia=matematicas`. En Android elige **Explorar cursos de muestra → Grados 6.º a 11.º**. El APK contiene los textos y visualizaciones locales. Las preguntas y las claves de esta edición se mantienen en el paquete editorial, separado de los archivos públicos de descarga.
+
 ## Probar la edición en local
 
 Desde el repositorio web, verifica el paquete con Python 3.11 o posterior.

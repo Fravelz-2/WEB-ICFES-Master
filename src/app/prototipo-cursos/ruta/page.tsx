@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BrandLockup } from '@/shared/components/BrandLockup';
 import { Icon } from '@/shared/components/Icon';
-import { isPhasesAreaSlug } from '@/features/learning/data/competencyPhases';
+import { getCompetencyPhaseBySectionId, isPhasesAreaSlug } from '@/features/learning/data/competencyPhases';
 import { RoadmapPreview } from '@/features/learning/roadmap/RoadmapPreview';
 import { RoadmapPreviewPhases } from '@/features/learning/roadmap/RoadmapPreviewPhases';
 
@@ -15,11 +15,19 @@ export const metadata: Metadata = {
 export default async function PublicRoadmapPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ area?: string | string[]; etapa?: string | string[]; vista?: string | string[] }>;
+  searchParams: Promise<{
+    area?: string | string[];
+    etapa?: string | string[];
+    vista?: string | string[];
+    grado?: string | string[];
+  }>;
 }) {
-  const { area, etapa, vista } = await searchParams;
+  const { area, etapa, vista, grado } = await searchParams;
   const areaId = typeof area === 'string' && isPhasesAreaSlug(area) ? area : 'matematicas';
   const sectionId = typeof etapa === 'string' ? etapa : undefined;
+  const phase = sectionId ? getCompetencyPhaseBySectionId(sectionId) : undefined;
+  const firstGrade = 6 + 2 * ((phase?.order ?? 1) - 1);
+  const guideGrade = grado === String(firstGrade + 1) ? firstGrade + 1 : firstGrade;
 
   return (
     <div className="bg-surface min-h-dvh">
@@ -28,13 +36,21 @@ export default async function PublicRoadmapPreviewPage({
           <Link href="/" aria-label="Inicio de ICFES Master" className="rounded-xl">
             <BrandLockup className="gap-2" />
           </Link>
-          <Link
-            href="/prototipo-cursos/"
-            aria-label="Prototipo de cursos"
-            className="text-app-accent flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold"
-          >
-            <Icon name="arrow-left" /> Cursos
-          </Link>
+          <nav aria-label="Cursos" className="flex flex-wrap items-center gap-1">
+            <Link
+              href={`/prototipo-cursos/grados/?materia=${areaId}&grado=${guideGrade}`}
+              className="text-app-accent flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold"
+            >
+              <Icon name="book-open" /> Grados 6.º a 11.º
+            </Link>
+            <Link
+              href={`/prototipo-cursos/?materia=${areaId}`}
+              aria-label="Prototipo de cursos"
+              className="text-app-accent flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold"
+            >
+              <Icon name="arrow-left" /> Cursos
+            </Link>
+          </nav>
         </div>
       </header>
       <main>
