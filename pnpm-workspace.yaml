@@ -16,5 +16,5 @@ allowBuilds:
   esbuild: true
   puppeteer: false
   sharp: true
-  unrs-resolver: set this to true or false
+  unrs-resolver: false
   vue-demi: false
