@@ -1,6 +1,7 @@
 import { findPhaseBlockDef } from '@/features/learning/data/phaseBlocks';
 import type { LessonPathStatus } from '@/features/learning/utils/lessonPathStatus';
 import { Icon } from '@/shared/components/Icon';
+import { ScrollScenes } from '@/shared/components/ScrollScenes';
 import type { AreaId } from '@/shared/constants';
 import { PathNode, type RouteStopKind } from './PathNode';
 import styles from './Roadmap.module.css';
@@ -76,9 +77,10 @@ function getStopKind(node: PathNodeData): RouteStopKind {
 
 export function AreaPath({ areaId, onNodeClick, sections }: AreaPathProps) {
   const areaIcon = ROADMAP_AREA_ICONS[areaId] ?? 'book';
+  const layoutKey = [areaId, ...sections.flatMap(({ id, nodes }) => [id, ...nodes.map((node) => node.id)])].join('|');
 
   return (
-    <div className={styles.path} data-area={areaId}>
+    <ScrollScenes className={styles.path} data-area={areaId} layoutKey={layoutKey}>
       {sections.map((section) => {
         let lessonNumber = 0;
         let blockNumber = 0;
@@ -99,38 +101,40 @@ export function AreaPath({ areaId, onNodeClick, sections }: AreaPathProps) {
               return (
                 <div key={blockId ?? nodes[0].id} className={styles.pathGroup}>
                   {blockId && (
-                    <header className={styles.blockHeader} data-locked={groupLocked}>
-                      <div className={styles.blockSymbol} aria-hidden="true">
-                        <Icon name={areaIcon} />
-                      </div>
-                      <div className={styles.blockHeading}>
-                        <p>Bloque {blockNumber}</p>
-                        <h2>{title}</h2>
-                      </div>
-                      <span className={styles.blockProgress}>
-                        <strong>
-                          {completed}/{lessons.length}
-                        </strong>{' '}
-                        lecciones
-                      </span>
-                      <details className={styles.blockDetails}>
-                        <summary>
-                          <Icon name="book-open" /> Detalles del bloque
-                        </summary>
-                        <div>
-                          {summary && <p>{summary}</p>}
-                          {groupLocked ? (
-                            <p>Completa el requisito anterior para abrir estas lecciones.</p>
-                          ) : (
-                            <p>
-                              {lessons.length} {lessons.length === 1 ? 'lección' : 'lecciones'}
-                              {hasBlockExam ? ' y un examen de bloque' : ''}
-                              {hasCumulative ? ', seguido por el examen acumulado' : ''}.
-                            </p>
-                          )}
+                    <div data-scroll-scene>
+                      <header className={styles.blockHeader} data-scroll-layer data-locked={groupLocked}>
+                        <div className={styles.blockSymbol} aria-hidden="true">
+                          <Icon name={areaIcon} />
                         </div>
-                      </details>
-                    </header>
+                        <div className={styles.blockHeading}>
+                          <p>Bloque {blockNumber}</p>
+                          <h2>{title}</h2>
+                        </div>
+                        <span className={styles.blockProgress}>
+                          <strong>
+                            {completed}/{lessons.length}
+                          </strong>{' '}
+                          lecciones
+                        </span>
+                        <details className={styles.blockDetails}>
+                          <summary>
+                            <Icon name="book-open" /> Detalles del bloque
+                          </summary>
+                          <div>
+                            {summary && <p>{summary}</p>}
+                            {groupLocked ? (
+                              <p>Completa el requisito anterior para abrir estas lecciones.</p>
+                            ) : (
+                              <p>
+                                {lessons.length} {lessons.length === 1 ? 'lección' : 'lecciones'}
+                                {hasBlockExam ? ' y un examen de bloque' : ''}
+                                {hasCumulative ? ', seguido por el examen acumulado' : ''}.
+                              </p>
+                            )}
+                          </div>
+                        </details>
+                      </header>
+                    </div>
                   )}
                   <ol className={styles.trail} aria-label={title ?? 'Hitos del recorrido'}>
                     {nodes.map((node, index) => {
@@ -161,6 +165,6 @@ export function AreaPath({ areaId, onNodeClick, sections }: AreaPathProps) {
           </section>
         );
       })}
-    </div>
+    </ScrollScenes>
   );
 }

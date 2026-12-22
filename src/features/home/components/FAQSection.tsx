@@ -11,15 +11,18 @@ export function FAQSection() {
       className={cn(styles.section, 'border-surface-border bg-surface-via border-t')}
     >
       <div className={cn(styles.container, 'grid items-start gap-9 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16')}>
-        <div data-home-reveal>
-          <span className={styles.sectionMarker} data-home-marker aria-hidden />
-          <h2 id="faq-title" className={styles.sectionTitle}>
+        <div data-scroll-scene>
+          <span className={styles.sectionMarker} data-scroll-marker aria-hidden />
+          <h2 data-scroll-layer id="faq-title" className={styles.sectionTitle}>
             Preguntas frecuentes
           </h2>
         </div>
-        <div className="border-surface-border bg-surface-elevated divide-surface-border divide-y overflow-hidden rounded-2xl border">
+        <div
+          data-scroll-scene
+          className="border-surface-border bg-surface-elevated divide-surface-border divide-y overflow-hidden rounded-2xl border"
+        >
           {FAQS.map((faq) => (
-            <details key={faq.q} name="preguntas-frecuentes-inicio" className="group">
+            <details key={faq.q} data-scroll-layer name="preguntas-frecuentes-inicio" className="group">
               <summary className="hover:bg-surface-overlay/50 flex min-h-15 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold transition-colors focus-visible:outline-offset-[-3px] sm:px-6">
                 <span>{faq.q}</span>
                 <Icon

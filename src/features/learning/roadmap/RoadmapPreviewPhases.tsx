@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Icon } from '@/shared/components/Icon';
+import { ScrollScenes } from '@/shared/components/ScrollScenes';
 import { PhaseStageCard } from '@/features/learning/components/phases/PhaseStageCard';
 import { COMPETENCY_PHASES, getLearningPhasesHref } from '@/features/learning/data/competencyPhases';
 import { RoadmapHero } from './RoadmapHero';
@@ -21,7 +22,7 @@ export function RoadmapPreviewPhases({ areaId, publicSample = false }: { areaId:
   const lastPhase = COMPETENCY_PHASES[COMPETENCY_PHASES.length - 1];
 
   return (
-    <div className={styles.roadmap}>
+    <ScrollScenes className={styles.roadmap} layoutKey={areaId}>
       <RoadmapHero
         areaId={areaId}
         label={area.name}
@@ -57,17 +58,19 @@ export function RoadmapPreviewPhases({ areaId, publicSample = false }: { areaId:
           const completedCount = phaseStops.filter((id) => completed.has(id)).length;
           const lessonCount = previewPhase.blocks.reduce((total, block) => total + block.lessons.length, 0);
           return (
-            <li key={phase.id}>
-              <PhaseStageCard
-                phase={phase}
-                status={status}
-                progressPercent={Math.round((completedCount / phaseStops.length) * 100)}
-                lessonCount={lessonCount}
-                areaFocus={previewPhase.summary}
-                blocks={previewPhase.blocks}
-                sectionId={phase.sectionId}
-                roadmapHref={getRoadmapPreviewHref(areaId, phase.sectionId, mode)}
-              />
+            <li key={phase.id} data-scroll-scene>
+              <div data-scroll-layer>
+                <PhaseStageCard
+                  phase={phase}
+                  status={status}
+                  progressPercent={Math.round((completedCount / phaseStops.length) * 100)}
+                  lessonCount={lessonCount}
+                  areaFocus={previewPhase.summary}
+                  blocks={previewPhase.blocks}
+                  sectionId={phase.sectionId}
+                  roadmapHref={getRoadmapPreviewHref(areaId, phase.sectionId, mode)}
+                />
+              </div>
             </li>
           );
         })}
@@ -81,6 +84,6 @@ export function RoadmapPreviewPhases({ areaId, publicSample = false }: { areaId:
         </span>
         <Icon name="arrow-right" />
       </Link>
-    </div>
+    </ScrollScenes>
   );
 }

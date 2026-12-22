@@ -1,0 +1,17 @@
+.scope :global([data-scroll-layer]) {
+  opacity: var(--scroll-scene-opacity, 1);
+  translate: 0 var(--scroll-scene-y, 0px);
+}
+
+.scope :global([data-scroll-layer]:focus-within),
+.scope :global([data-scroll-scene]:focus-within > [data-scroll-layer]) {
+  opacity: 1;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope :global([data-scroll-layer]) {
+    opacity: 1;
+    translate: none;
+  }
+}

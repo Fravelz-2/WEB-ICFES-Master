@@ -33,14 +33,21 @@ export function AreasSection() {
   return (
     <section id="areas" aria-labelledby="areas-title" className={cn(styles.section, 'bg-surface')}>
       <div className={styles.container}>
-        <div data-home-reveal className="mb-9 sm:mb-12">
-          <span className={styles.sectionMarker} data-home-marker aria-hidden />
-          <h2 id="areas-title" className={styles.sectionTitle}>
+        <div data-scroll-scene className="mb-9 sm:mb-12">
+          <span className={styles.sectionMarker} data-scroll-marker aria-hidden />
+          <h2 data-scroll-layer id="areas-title" className={styles.sectionTitle}>
             Practica por área
           </h2>
-          <p className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
+          <p data-scroll-layer className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
             Elige una de las cinco áreas del Saber 11° para empezar a estudiar.
           </p>
+          <Link
+            href="/prototipo-cursos/grados/"
+            data-scroll-layer
+            className="text-app-accent mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold hover:underline"
+          >
+            <Icon name="book-open" /> Explorar lecciones de 6.º a 11.º <Icon name="arrow-right" size="sm" />
+          </Link>
         </div>
 
         <ul className="grid gap-4 min-[380px]:grid-cols-2 sm:gap-5 lg:grid-cols-5">
@@ -50,8 +57,9 @@ export function AreasSection() {
             const practiceHref = hasPractice ? getSimulacroAreaHref(area.id) : null;
 
             return (
-              <li key={area.id} className="min-w-0">
+              <li key={area.id} data-scroll-scene className="min-w-0">
                 <Link
+                  data-scroll-layer
                   href={practiceHref ?? { pathname: '/prototipo-cursos', query: { materia: area.id } }}
                   prefetch={false}
                   className={cn(
@@ -88,8 +96,11 @@ export function AreasSection() {
           })}
         </ul>
 
-        <div className="border-surface-border bg-surface-overlay mt-9 flex flex-wrap items-center justify-between gap-5 rounded-2xl border p-5 sm:mt-12 sm:p-7">
-          <div className="flex items-start gap-4">
+        <div
+          data-scroll-scene
+          className="border-surface-border bg-surface-overlay mt-9 flex flex-wrap items-center justify-between gap-5 rounded-2xl border p-5 sm:mt-12 sm:p-7"
+        >
+          <div data-scroll-layer className="flex items-start gap-4">
             <span className="bg-brand-gold text-brand-navy flex size-11 shrink-0 items-center justify-center rounded-xl">
               <Icon name="clipboard-list" size="lg" />
             </span>
@@ -101,6 +112,7 @@ export function AreasSection() {
             </div>
           </div>
           <Link
+            data-scroll-layer
             href={getSimulacroCompletoHref()}
             className="bg-cta-from text-app-on-accent hover:bg-cta-to inline-flex min-h-11 items-center rounded-xl px-4 py-3 text-sm font-bold transition-colors"
           >

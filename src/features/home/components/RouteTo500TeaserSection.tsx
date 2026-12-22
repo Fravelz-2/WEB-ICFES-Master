@@ -22,18 +22,21 @@ export function RouteTo500TeaserSection() {
       className={cn(styles.section, 'border-surface-border bg-surface-via border-y')}
     >
       <div className={styles.container}>
-        <div data-home-reveal className="mb-9 sm:mb-12">
-          <span className={styles.sectionMarker} data-home-marker aria-hidden />
-          <h2 id="ruta-500-title" className={styles.sectionTitle}>
+        <div data-scroll-scene className="mb-9 sm:mb-12">
+          <span className={styles.sectionMarker} data-scroll-marker aria-hidden />
+          <h2 data-scroll-layer id="ruta-500-title" className={styles.sectionTitle}>
             Tu camino al 500
           </h2>
-          <p className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
+          <p data-scroll-layer className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
             Avanza por competencias desde las primeras lecciones hasta el simulacro completo.
           </p>
         </div>
 
-        <div className="border-surface-border bg-surface-elevated grid items-start gap-5 rounded-3xl border p-4 sm:p-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-7">
-          <ol aria-label="Etapas de la ruta al 500" className="grid gap-1.5">
+        <div
+          data-scroll-scene
+          className="border-surface-border bg-surface-elevated grid items-start gap-5 rounded-3xl border p-4 sm:p-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-7"
+        >
+          <ol data-scroll-layer aria-label="Etapas de la ruta al 500" className="grid gap-1.5">
             {ROUTE_TO_500_STEPS.map((step, index) => (
               <li key={step.id}>
                 <button
@@ -64,6 +67,7 @@ export function RouteTo500TeaserSection() {
           </ol>
 
           <article
+            data-scroll-layer
             id="ruta-etapa-activa"
             aria-live="polite"
             className="border-surface-border bg-surface-overlay/55 flex min-h-65 flex-col justify-center rounded-2xl border p-5 sm:p-8"

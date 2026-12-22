@@ -46,7 +46,14 @@ export function PathNode({
   const markerPosition = { '--roadmap-position': `${position}%` } as CSSProperties;
 
   return (
-    <li className={styles.stop} data-status={status} data-kind={kind} data-side={side} style={markerPosition}>
+    <li
+      className={styles.stop}
+      data-scroll-scene
+      data-status={status}
+      data-kind={kind}
+      data-side={side}
+      style={markerPosition}
+    >
       {nextPosition !== undefined && (
         <svg
           viewBox="0 0 100 100"
@@ -62,6 +69,7 @@ export function PathNode({
         </svg>
       )}
       <button
+        data-scroll-layer
         type="button"
         onClick={onClick}
         disabled={locked}

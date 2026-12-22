@@ -17,16 +17,18 @@ export function MobileAppSection() {
     >
       <div className={styles.container}>
         <div className="grid gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div data-home-reveal>
-            <span className={styles.sectionMarker} data-home-marker aria-hidden />
-            <p className="text-app-accent mb-3 flex items-center gap-2 text-sm font-bold">
+          <div data-scroll-scene>
+            <span className={styles.sectionMarker} data-scroll-marker aria-hidden />
+            <p data-scroll-layer className="text-app-accent mb-3 flex items-center gap-2 text-sm font-bold">
               <Icon name="device-phone-mobile" size="sm" />
               App {name} para Android
             </p>
-            <h2 id="app-title" className={styles.sectionTitle}>
+            <h2 data-scroll-layer id="app-title" className={styles.sectionTitle}>
               {title}
             </h2>
-            <p className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">{description}</p>
+            <p data-scroll-layer className="text-on-surface-muted mt-4 max-w-prose leading-relaxed sm:text-lg">
+              {description}
+            </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <AppDownloadButton label="Google Play" icon="play" href={playStoreUrl} variant="primary" />
@@ -37,10 +39,15 @@ export function MobileAppSection() {
             </p>
           </div>
 
-          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4" aria-label={`Funciones de la app ${name}`}>
+          <ul
+            data-scroll-scene
+            className="grid gap-3 sm:grid-cols-2 sm:gap-4"
+            aria-label={`Funciones de la app ${name}`}
+          >
             {features.map((feature) => (
               <li
                 key={feature.title}
+                data-scroll-layer
                 className="border-surface-border bg-surface-elevated flex gap-3 rounded-2xl border p-4 sm:p-5"
               >
                 <span className="bg-surface-overlay text-app-accent flex size-10 shrink-0 items-center justify-center rounded-xl">
@@ -63,8 +70,8 @@ export function MobileAppSection() {
         >
           <ul className={styles.appGalleryTrack}>
             {screenshots.map((shot, index) => (
-              <li key={shot.src} className={styles.appGalleryItem}>
-                <div className={styles.phoneFrame}>
+              <li key={shot.src} data-scroll-scene className={styles.appGalleryItem}>
+                <div data-scroll-layer className={styles.phoneFrame}>
                   <Image
                     src={shot.src}
                     alt={shot.alt}

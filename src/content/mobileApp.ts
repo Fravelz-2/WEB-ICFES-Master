@@ -4,7 +4,7 @@
  * Descargas:
  * - `playStoreUrl`: se rellena con el enlace de la ficha cuando la app se publique en Google Play.
  *   Mientras sea `undefined`, su botón se muestra como "Próximamente".
- * - `apkUrl`: APK servido por este mismo sitio (`public/downloads/`, ~43 MB, firmado con la clave de
+ * - `apkUrl`: APK servido por este mismo sitio (`public/downloads/`, firmado con la clave de
  *   depuración). Al compilar otra versión (`flutter build apk --release`), reemplaza el archivo y conserva el nombre.
  */
 export const mobileApp: {
@@ -21,7 +21,7 @@ export const mobileApp: {
   name: 'ICFES Master',
   title: 'Lleva tu preparación Saber 11° en el celular',
   description:
-    'La app ICFES Master te ayuda a preparar el examen de Estado con una experiencia gamificada y clara, con la misma paridad de funciones que esta web.',
+    'Explora lecciones de 6.º a 11.º en las cinco áreas del Saber 11°. Abre la guía por grado sin conexión y repasa a tu ritmo con ejemplos resueltos.',
   features: [
     {
       icon: 'map',
@@ -83,6 +83,6 @@ export const mobileApp: {
   playStoreUrl: undefined,
   apkUrl: '/downloads/icfes-master.apk',
   apkNote:
-    'Para instalar el APK, descárgalo y permite instalar apps desde esta fuente cuando Android te lo pida. Requiere Android 7.0 o superior.',
+    'Versión 1.0.1 para Android. Descarga el APK y permite la instalación desde esta fuente cuando Android te lo pida. Requiere Android 7.0 o superior.',
   iosNote: 'iOS próximamente.',
 };
