@@ -13,6 +13,7 @@ import {
   type ProgressData,
   type AttemptWithQuestions,
 } from '@/storage/progressStorage';
+import { bumpAttemptHistoryEpoch } from '@/storage/attemptOrigin';
 import { isSupabaseConfigured } from './supabaseConfigured';
 import { getMergedAttemptHistory } from './examPersistence';
 
@@ -68,6 +69,9 @@ export async function loadProgressViewState(userId: string): Promise<ProgressVie
 }
 
 export async function resetProgressData(userId: string): Promise<void> {
+  // Drop pending late saves now; the local history is only cleared after the remote reset.
+  bumpAttemptHistoryEpoch('full-exam');
+  bumpAttemptHistoryEpoch('practice');
   if (isSupabaseConfigured() && !isDemoUserId(userId)) {
     await ProgressSupabaseService.upsert(userId, {
       totalAttempts: 0,

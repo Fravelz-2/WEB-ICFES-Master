@@ -16,6 +16,7 @@ import {
   clearExamsOnly,
   type AttemptWithQuestions,
 } from '@/storage/progressStorage';
+import { bumpAttemptHistoryEpoch } from '@/storage/attemptOrigin';
 import { isSupabaseConfigured } from './supabaseConfigured';
 
 function shouldSyncExamsWithSupabase(userId: string | undefined): userId is string {
@@ -35,6 +36,9 @@ export async function getExamById(examId: string, userId: string | undefined): P
 }
 
 export async function resetUserExams(userId: string | undefined): Promise<void> {
+  // exam_results holds both kinds; drop pending late saves before the remote delete, not after it.
+  bumpAttemptHistoryEpoch('full-exam');
+  bumpAttemptHistoryEpoch('practice');
   if (shouldSyncExamsWithSupabase(userId)) {
     await ExamSupabaseService.resetUserExams(userId);
     await rebuildUserProgress(userId);
