@@ -1,12 +1,14 @@
 /**
  * ExamQuestionsSupabaseService — banco de preguntas ICFES desde Supabase
  */
-import { routeAreaToDbArea, type ExamQuestionDbArea } from '@/features/exam/data/examAreas';
+import { dbAreaToRouteArea, routeAreaToDbArea, type ExamQuestionDbArea } from '@/features/exam/data/examAreas';
 import type { ExamQuestionDifficulty } from '@/features/exam/data/phaseSkipDifficulty';
 import type { ExamQuestion, QuestionOption } from '@/features/exam/types/question';
 import { supabase } from '@/config/supabase';
+import { readPages, withReadTimeout } from './readPages';
 
 const PUBLIC_VIEW = 'exam_questions_public';
+const QUERY_TIMEOUT_MS = 5000;
 
 /** Columnas expuestas al cliente (sin respuesta correcta). */
 const PUBLIC_COLUMNS = 'id, area, text, options, explanation, difficulty, published, order_index' as const;
@@ -34,6 +36,7 @@ function rowToPublicExamQuestion(row: ExamQuestionPublicRow): ExamQuestion {
 
   return {
     id: row.id,
+    area: dbAreaToRouteArea(row.area),
     text: row.text,
     options,
     correctAnswer: '',
@@ -43,83 +46,56 @@ function rowToPublicExamQuestion(row: ExamQuestionPublicRow): ExamQuestion {
   };
 }
 
+async function readPublishedQuestions(filters: {
+  areas?: ExamQuestionDbArea[];
+  difficulty?: ExamQuestionDifficulty | null;
+  ids?: string[];
+  limit?: number;
+}): Promise<ExamQuestion[]> {
+  const sb = getSupabase();
+  if (!sb || filters.areas?.length === 0 || filters.ids?.length === 0) return [];
+
+  const rows = await readPages<ExamQuestionPublicRow>(
+    PUBLIC_VIEW,
+    ({ from, to, count, signal }) => {
+      let query = sb.from(PUBLIC_VIEW).select(PUBLIC_COLUMNS, { count }).eq('published', true);
+      if (filters.areas?.length === 1) query = query.eq('area', filters.areas[0]);
+      else if (filters.areas) query = query.in('area', filters.areas);
+      if (filters.difficulty) query = query.eq('difficulty', filters.difficulty);
+      if (filters.ids) query = query.in('id', filters.ids);
+      return query.order('area').order('order_index').order('id').range(from, to).retry(false).abortSignal(signal);
+    },
+    filters.limit,
+    QUERY_TIMEOUT_MS
+  );
+
+  return rows.map(rowToPublicExamQuestion);
+}
+
 const ExamQuestionsSupabaseService = {
   async getByRouteArea(
     routeArea: string,
     limit?: number,
     difficulty?: ExamQuestionDifficulty | null
   ): Promise<ExamQuestion[]> {
-    const sb = getSupabase();
-    if (!sb) return [];
-
-    const dbArea = routeAreaToDbArea(routeArea);
-    if (!dbArea) return [];
-
-    let query = sb
-      .from(PUBLIC_VIEW)
-      .select(PUBLIC_COLUMNS)
-      .eq('area', dbArea)
-      .eq('published', true)
-      .order('order_index', { ascending: true });
-
-    if (difficulty) {
-      query = query.eq('difficulty', difficulty);
-    }
-
-    if (limit != null && limit > 0) {
-      query = query.limit(limit);
-    }
-
-    const { data, error } = await query;
-
-    if (error) throw new Error(`Error leyendo exam_questions: ${error.message}`);
-    return ((data ?? []) as ExamQuestionPublicRow[]).map(rowToPublicExamQuestion);
+    const area = routeAreaToDbArea(routeArea);
+    if (!area) return [];
+    return readPublishedQuestions({ areas: [area], limit, difficulty });
   },
 
-  async getByRouteAreas(routeAreas: string[]): Promise<ExamQuestion[]> {
-    const sb = getSupabase();
-    if (!sb || routeAreas.length === 0) return [];
-
-    const dbAreas = [
+  async getByRouteAreas(routeAreas: string[], limit: number): Promise<ExamQuestion[]> {
+    const areas = [
       ...new Set(routeAreas.map(routeAreaToDbArea).filter((area): area is ExamQuestionDbArea => area != null)),
     ];
-    if (dbAreas.length === 0) return [];
-
-    const { data, error } = await sb
-      .from(PUBLIC_VIEW)
-      .select(PUBLIC_COLUMNS)
-      .in('area', dbAreas)
-      .eq('published', true)
-      .order('area', { ascending: true })
-      .order('order_index', { ascending: true });
-
-    if (error) throw new Error(`Error leyendo exam_questions: ${error.message}`);
-    return ((data ?? []) as ExamQuestionPublicRow[]).map(rowToPublicExamQuestion);
+    return readPublishedQuestions({ areas, limit });
   },
 
   async getByIds(ids: string[]): Promise<ExamQuestion[]> {
-    const sb = getSupabase();
-    if (!sb || ids.length === 0) return [];
-
-    const { data, error } = await sb.from(PUBLIC_VIEW).select(PUBLIC_COLUMNS).in('id', ids).eq('published', true);
-
-    if (error) throw new Error(`Error leyendo exam_questions: ${error.message}`);
-    return ((data ?? []) as ExamQuestionPublicRow[]).map(rowToPublicExamQuestion);
+    return readPublishedQuestions({ ids });
   },
 
   async getAllPublished(): Promise<ExamQuestion[]> {
-    const sb = getSupabase();
-    if (!sb) return [];
-
-    const { data, error } = await sb
-      .from(PUBLIC_VIEW)
-      .select(PUBLIC_COLUMNS)
-      .eq('published', true)
-      .order('area', { ascending: true })
-      .order('order_index', { ascending: true });
-
-    if (error) throw new Error(`Error leyendo exam_questions: ${error.message}`);
-    return ((data ?? []) as ExamQuestionPublicRow[]).map(rowToPublicExamQuestion);
+    return readPublishedQuestions({});
   },
 
   /** Conteos live de preguntas publicadas por slug de ruta (`HOME_AREA_IDS`). */
@@ -137,11 +113,17 @@ const ExamQuestionsSupabaseService = {
 
     await Promise.all(
       pairs.map(async ({ routeArea, dbArea }) => {
-        const { count, error } = await sb
-          .from(PUBLIC_VIEW)
-          .select('id', { count: 'exact', head: true })
-          .eq('area', dbArea)
-          .eq('published', true);
+        const { count, error } = await withReadTimeout(
+          (signal) =>
+            sb
+              .from(PUBLIC_VIEW)
+              .select('id', { count: 'exact', head: true })
+              .eq('area', dbArea)
+              .eq('published', true)
+              .retry(false)
+              .abortSignal(signal),
+          QUERY_TIMEOUT_MS
+        );
 
         if (error) throw new Error(`Error contando exam_questions: ${error.message}`);
         counts[routeArea] = count ?? 0;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { FULL_EXAM_MAX_QUESTIONS, PRACTICE_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
 import { gradeExamAnswers } from '@/features/exam/services/examGradingServer';
 import { sanitizeGradedResultsForDemo } from '@/features/exam/utils/sanitizeGradedResults';
 import { isPlausibleExamElapsed, verifyExamTimer } from '@/features/exam/utils/examTimerToken';
@@ -79,7 +80,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Se requieren respuestas para calificar' }, { status: 400 });
     }
 
-    if (Object.keys(answers).length > 200) {
+    const activityAward = parseActivityAward(body.awardActivity);
+    // Demo and offline clients submit only answers, including for full exams.
+    const maxAnswers = activityAward?.attemptType === 'practice' ? PRACTICE_MAX_QUESTIONS : FULL_EXAM_MAX_QUESTIONS;
+    const answerCount = Object.keys(answers).length;
+    if (answerCount > maxAnswers) {
       return NextResponse.json({ error: 'Demasiadas respuestas en una sola petición' }, { status: 400 });
     }
 
@@ -90,13 +95,15 @@ export async function POST(request: NextRequest) {
     }
 
     const results = await gradeExamAnswers(answers);
+    if (results.length !== answerCount) {
+      return NextResponse.json({ error: 'No se pudieron calificar todas las respuestas. Reintenta.' }, { status: 503 });
+    }
     const payload = isDemoOnlyAccess(request, user) ? sanitizeGradedResultsForDemo(results) : results;
 
     let activityXp: { awarded: boolean; xp: number; points: number; skippedReason?: string } | undefined;
-    const activityAward = parseActivityAward(body.awardActivity);
 
     if (user && activityAward && !isDemoOnlyAccess(request, user)) {
-      const eligibility = canAwardLeagueXp(activityAward, Object.keys(answers).length);
+      const eligibility = canAwardLeagueXp(activityAward, answerCount);
       if (!eligibility.ok) {
         activityXp = { awarded: false, xp: 0, points: 0, skippedReason: eligibility.reason };
       } else {

@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/context/AuthContext';
 import { isDemoUserId } from '@/services/demo/demoCoins';
 import { saveFullExam } from '@/services/persistence';
 import { fetchQuestionsForFullExam } from '@/features/exam/services/QuestionService';
-import { FULL_EXAM_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
+import { examDurationSeconds, FULL_EXAM_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
 import { fetchGradedExamResults, gradedToExamQuestion } from '@/features/exam/services/examGradingClient';
 import { fetchSignedExamTimer } from '@/features/exam/services/examTimerClient';
 import { computeTimeRemainingFromEndsAt } from '@/features/exam/utils/practiceSessionStorage';
@@ -65,7 +65,7 @@ export function useFullExam() {
     async (config: ExamConfig) => {
       const questionCount = Math.min(config.numQuestions, FULL_EXAM_MAX_QUESTIONS, allQuestions.length);
       const selectedQuestions = allQuestions.slice(0, questionCount);
-      const durationSec = config.useTimer ? questionCount * (config.timePerQuestion ?? 2) * 60 : null;
+      const durationSec = config.useTimer ? examDurationSeconds(questionCount, config.timePerQuestion) : null;
 
       const issued = await fetchSignedExamTimer({
         durationSec,

@@ -1,6 +1,8 @@
 /**
  * LearningSupabaseService - Obtener contenido de aprendizaje desde Supabase
  */
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { readPages, withReadTimeout } from './readPages';
 import { supabase } from '@/config/supabase';
 import {
   normalizeLessonPhase,
@@ -63,52 +65,36 @@ function mapFullLessonRow(row: Record<string, unknown>) {
   };
 }
 
+export function readPublishedRoadmapRows(sb: SupabaseClient, phase?: LearningPhaseNumber, area?: string) {
+  return readPages<Record<string, unknown>>(TABLE, ({ from, to, count, signal }) => {
+    let query = sb.from(TABLE).select(LEARNING_ROADMAP_COLUMNS, { count }).eq('published', true);
+    if (phase !== undefined) query = query.eq('phase', phase);
+    if (area !== undefined) query = query.eq('area', area);
+    return query.order('order_index').order('id').range(from, to).abortSignal(signal).retry(false);
+  });
+}
+
 const LearningSupabaseService = {
-  /** Catálogo ligero (sin body/quiz) — 1 query; opcional filtro por fase. */
+  /** Catálogo ligero paginado (sin body/quiz); opcional filtro por fase. */
   async fetchPublishedRoadmapCatalog(
     phase?: LearningPhaseNumber
   ): Promise<Partial<Record<AreaId, LearningPathLesson[]>>> {
     const sb = getSupabase();
     if (!sb) return {};
 
-    let query = sb.from(TABLE).select(LEARNING_ROADMAP_COLUMNS).eq('published', true);
-
-    if (phase !== undefined) {
-      query = query.eq('phase', phase);
-    }
-
-    const { data, error } = await query.order('order_index', { ascending: true });
-
-    if (error) throw new Error(`Error leyendo learning_content: ${error.message}`);
-
-    const rows = (data ?? []) as Record<string, unknown>[];
-
-    return groupRoadmapRowsByArea(rows);
+    return groupRoadmapRowsByArea(await readPublishedRoadmapRows(sb, phase));
   },
 
-  /**
-   * Lecciones por área con contenido completo (vista de lección).
-   * Preferir `fetchPublishedRoadmapCatalog` para roadmap/perfil/logros.
-   */
+  /** Resumen de las lecciones de un área. Para el detalle usar getLesson. */
   async getLessonsByArea(area: string, phase?: LearningPhaseNumber): Promise<Record<string, unknown>[]> {
     const sb = getSupabase();
     if (!sb) return [];
     const normalizedArea = (AREA_MAP as Record<string, string>)[area] ?? area.replace(/-/g, '_');
 
-    let query = sb.from(TABLE).select(LEARNING_ROADMAP_COLUMNS).eq('area', normalizedArea).eq('published', true);
-
-    if (phase !== undefined) {
-      query = query.eq('phase', phase);
-    }
-
-    const { data, error } = await query.order('order_index', { ascending: true });
-
-    if (error) throw new Error(`Error leyendo learning_content: ${error.message}`);
-
-    if (!data || data.length === 0) return [];
+    const data = await readPublishedRoadmapRows(sb, phase, normalizedArea);
 
     return data
-      .map((row, index) => mapRoadmapRowToLesson(row as Record<string, unknown>, index))
+      .map((row, index) => mapRoadmapRowToLesson(row, index))
       .filter((lesson): lesson is NonNullable<typeof lesson> => lesson != null)
       .map((lesson) => ({
         id: lesson.id,
@@ -125,12 +111,16 @@ const LearningSupabaseService = {
   async getLesson(lessonId: string) {
     const sb = getSupabase();
     if (!sb) return null;
-    const { data, error } = await sb
-      .from(TABLE)
-      .select('id, area, phase, order_index, content')
-      .eq('id', lessonId)
-      .eq('published', true)
-      .maybeSingle();
+    const { data, error } = await withReadTimeout((signal) =>
+      sb
+        .from(TABLE)
+        .select('id, area, phase, order_index, content')
+        .eq('id', lessonId)
+        .eq('published', true)
+        .abortSignal(signal)
+        .retry(false)
+        .maybeSingle()
+    );
     if (error) throw new Error(`Error leyendo lección: ${error.message}`);
     if (!data) return null;
     return mapFullLessonRow(data as Record<string, unknown>);

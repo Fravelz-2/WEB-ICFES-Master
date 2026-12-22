@@ -2,6 +2,7 @@
 
 import { cn } from '@/utils/cn';
 import { useState } from 'react';
+import { examDurationSeconds } from '@/features/exam/constants/fullExamLimits';
 import type { ExamConfig } from '@/features/exam/types';
 
 type ExamConfigFormProps = {
@@ -36,6 +37,8 @@ export function ExamConfigForm({
   };
 
   const isPage = variant === 'page';
+  const totalMinutes = examDurationSeconds(numQuestions, timePerQuestion) / 60;
+  const capped = totalMinutes < numQuestions * timePerQuestion;
 
   return (
     <div className={cn(isPage ? 'space-y-8' : 'space-y-6')}>
@@ -144,7 +147,7 @@ export function ExamConfigForm({
           <p className="text-on-surface-muted text-sm">
             Tiempo total estimado:{' '}
             <span className="text-app-accent-strong font-semibold">
-              {useTimer ? `${numQuestions * timePerQuestion}` : 'Sin límite'} minutos
+              {useTimer ? `${totalMinutes} minutos${capped ? ' (máximo de 4 horas)' : ''}` : 'Sin límite'}
             </span>
           </p>
         </div>

@@ -5,7 +5,7 @@ import type { LearningPhaseNumber } from '@/features/learning/constants/learning
 import type { AreaId } from '@/shared/constants';
 import LearningSupabaseService from '@/services/supabase/LearningSupabaseService';
 
-const CACHE_STORAGE_KEY = 'icfes_learning_catalog_v2';
+const CACHE_STORAGE_KEY = 'icfes_learning_catalog_v3';
 const CACHE_TTL_MS = 20 * 60 * 1000;
 
 type CatalogCachePayload = {
@@ -14,7 +14,8 @@ type CatalogCachePayload = {
   lessonsByArea: Partial<Record<AreaId, LearningPathLesson[]>>;
 };
 
-let memoryCache: CatalogCachePayload | null = null;
+const memoryCache = new Map<LearningPhaseNumber | undefined, CatalogCachePayload>();
+const inFlight = new Map<LearningPhaseNumber | undefined, Promise<CatalogCachePayload['lessonsByArea']>>();
 
 function readSessionCache(): CatalogCachePayload | null {
   if (typeof window === 'undefined') return null;
@@ -43,9 +44,6 @@ function isCacheFresh(cache: CatalogCachePayload | null, phase?: LearningPhaseNu
   return Boolean(cache && Date.now() - cache.fetchedAt <= CACHE_TTL_MS && cache.phase === phase);
 }
 
-let fetchInFlight: Promise<Partial<Record<AreaId, LearningPathLesson[]>>> | null = null;
-let fetchPhaseInFlight: LearningPhaseNumber | undefined;
-
 async function fetchCatalogFromSupabase(
   phase?: LearningPhaseNumber
 ): Promise<Partial<Record<AreaId, LearningPathLesson[]>>> {
@@ -55,8 +53,8 @@ async function fetchCatalogFromSupabase(
 
 /** Invalida cache en memoria y sessionStorage (p. ej. tras publicar contenido en admin). */
 export function invalidateLearningCatalogCache(): void {
-  memoryCache = null;
-  fetchInFlight = null;
+  memoryCache.clear();
+  inFlight.clear();
   if (typeof window !== 'undefined') {
     try {
       sessionStorage.removeItem(CACHE_STORAGE_KEY);
@@ -66,36 +64,37 @@ export function invalidateLearningCatalogCache(): void {
   }
 }
 
-/** Catálogo de lecciones agrupado por área — 1 query Supabase, cache 20 min. */
+/** Catálogo paginado y agrupado por área, con caché por fase durante 20 min. */
 export async function fetchLearningCatalog(
   options: { phase?: LearningPhaseNumber } = {}
 ): Promise<Partial<Record<AreaId, LearningPathLesson[]>>> {
   const { phase } = options;
 
-  if (isCacheFresh(memoryCache, phase)) return memoryCache.lessonsByArea;
+  const cached = memoryCache.get(phase) ?? null;
+  if (isCacheFresh(cached, phase)) return cached.lessonsByArea;
 
   const session = readSessionCache();
   if (isCacheFresh(session, phase)) {
-    memoryCache = session;
+    memoryCache.set(phase, session);
     return session.lessonsByArea;
   }
 
-  if (fetchInFlight && fetchPhaseInFlight === phase) return fetchInFlight;
+  const pending = inFlight.get(phase);
+  if (pending) return pending;
 
-  fetchPhaseInFlight = phase;
-  fetchInFlight = fetchCatalogFromSupabase(phase)
-    .then((lessonsByArea) => {
-      const payload: CatalogCachePayload = { fetchedAt: Date.now(), phase, lessonsByArea };
-      memoryCache = payload;
+  const request = fetchCatalogFromSupabase(phase);
+  inFlight.set(phase, request);
+  try {
+    const lessonsByArea = await request;
+    if (inFlight.get(phase) === request) {
+      const payload = { fetchedAt: Date.now(), phase, lessonsByArea };
+      memoryCache.set(phase, payload);
       writeSessionCache(payload);
-      return lessonsByArea;
-    })
-    .finally(() => {
-      fetchInFlight = null;
-      fetchPhaseInFlight = undefined;
-    });
-
-  return fetchInFlight;
+    }
+    return lessonsByArea;
+  } finally {
+    if (inFlight.get(phase) === request) inFlight.delete(phase);
+  }
 }
 
 export async function getLearningPathFromCatalog(

@@ -6,7 +6,7 @@ import { HOME_AREA_IDS, type AreaId } from '@/shared/constants';
 
 /** Proyección ligera del JSONB — sin body ni preguntas del quiz. */
 export const LEARNING_ROADMAP_COLUMNS =
-  'id, area, phase, order_index, title:content->>title, summary:content->>summary, block:content->>block, duration:content->>duration, quiz_rewards:content->quiz->rewards' as const;
+  'id, area, phase, order_index, title:content->>title, summary:content->>summary, block:content->>block' as const;
 
 function readRoadmapContent(row: Record<string, unknown>): Record<string, unknown> {
   const nested = row.content;
@@ -14,27 +14,7 @@ function readRoadmapContent(row: Record<string, unknown>): Record<string, unknow
     return nested as Record<string, unknown>;
   }
 
-  const rewards = row.quiz_rewards;
-  return {
-    title: row.title,
-    summary: row.summary,
-    block: row.block,
-    duration: row.duration,
-    quiz:
-      rewards && typeof rewards === 'object'
-        ? { rewards }
-        : typeof rewards === 'string'
-          ? { rewards: safeJsonParse(rewards) }
-          : undefined,
-  };
-}
-
-function safeJsonParse(value: string): unknown {
-  try {
-    return JSON.parse(value);
-  } catch {
-    return undefined;
-  }
+  return row;
 }
 
 const DB_AREA_TO_SLUG: Record<string, AreaId> = {

@@ -4,6 +4,7 @@
 import { routeAreaToDbArea } from '@/features/exam/data/examAreas';
 import type { ExamQuestion } from '@/features/exam/types/question';
 import type { QuestionOption } from '@/features/exam/types/question';
+import { readPages } from './readPages';
 import { createServiceRoleClient } from '@/config/supabaseServiceRole';
 
 const TABLE = 'exam_questions';
@@ -44,10 +45,28 @@ export async function getExamQuestionsByIdsForGrading(ids: string[]): Promise<Ex
   if (!sb || ids.length === 0) return [];
 
   const uniqueIds = [...new Set(ids)];
-  const { data, error } = await sb.from(TABLE).select(GRADING_COLUMNS).in('id', uniqueIds).eq('published', true);
-
-  if (error) throw new Error(`Error leyendo exam_questions (grading): ${error.message}`);
-  return ((data ?? []) as ExamQuestionRow[]).map(rowToExamQuestion);
+  // Limit URL size when a full exam contains hundreds of question IDs.
+  const batches = [];
+  for (let i = 0; i < uniqueIds.length; i += 100) {
+    const batch = uniqueIds.slice(i, i + 100);
+    batches.push(
+      readPages<ExamQuestionRow>(
+        TABLE,
+        ({ from, to, count, signal }) =>
+          sb
+            .from(TABLE)
+            .select(GRADING_COLUMNS, { count })
+            .in('id', batch)
+            .eq('published', true)
+            .order('id')
+            .range(from, to)
+            .retry(false)
+            .abortSignal(signal),
+        batch.length
+      )
+    );
+  }
+  return (await Promise.all(batches)).flat().map(rowToExamQuestion);
 }
 
 async function getExamQuestionsByRouteAreaForGrading(routeArea: string): Promise<ExamQuestion[]> {

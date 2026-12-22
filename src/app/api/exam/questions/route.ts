@@ -3,6 +3,7 @@ import {
   fetchPublicQuestionsByRouteArea,
   fetchPublicQuestionsForFullExam,
 } from '@/features/exam/services/examQuestionsServer';
+import { FULL_EXAM_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
 import { normalizeExamDifficulty } from '@/features/exam/data/phaseSkipDifficulty';
 import { getAuthUserFromRequest, hasApiAccess } from '@/utils/apiAuth';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
       : area
         ? await fetchPublicQuestionsByRouteArea(
             area,
-            Number.isFinite(limit) && limit! > 0 ? limit : undefined,
+            limit && limit > 0 ? Math.min(limit, FULL_EXAM_MAX_QUESTIONS) : FULL_EXAM_MAX_QUESTIONS,
             difficulty
           )
         : [];

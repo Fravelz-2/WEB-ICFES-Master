@@ -31,7 +31,7 @@ export function useProfileCourseProgress(userId: string | undefined) {
     try {
       const [lessonsByArea, attempts, learningProgress] = await Promise.all([
         fetchLearningCatalog(),
-        getMergedAttemptHistory(userId) as Promise<LocalAttemptRecord[]>,
+        getMergedAttemptHistory(userId, 'all') as Promise<LocalAttemptRecord[]>,
         ensureLearningProgressSynced(userId),
       ]);
 

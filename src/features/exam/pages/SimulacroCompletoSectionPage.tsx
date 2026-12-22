@@ -6,67 +6,23 @@ import { cn } from '@/utils/cn';
 import { Icon } from '@/shared/components/Icon';
 import { AREA_INFO } from '@/shared/constants';
 import { ExamConfigForm } from '@/features/exam/components/ExamConfigForm';
-import { ExamPageSkeleton } from '@/shared/components/PageSkeletons';
-import { EmptyState } from '@/shared/components/EmptyState';
 import { RouteTo500ContextBanner } from '@/features/learning/components/routeTo500/RouteTo500ContextBanner';
 import { getLearningPhasesHref } from '@/features/learning/data/competencyPhases';
-import { fetchQuestionsForFullExam } from '@/features/exam/services/QuestionService';
-import { capFullExamQuestionCount } from '@/features/exam/constants/fullExamLimits';
 import { savePendingFullExamConfig } from '@/features/exam/utils/fullExamConfigStorage';
 import {
   getSimulacroCompletoExamHref,
   SIMULACRO_COMPLETO_SECTION_PATH,
 } from '@/features/exam/utils/simulacroNavigation';
 import type { ExamConfig } from '@/features/exam/types';
-import { useCallback, useEffect, useState } from 'react';
 
-export function SimulacroCompletoSectionPage() {
+export function SimulacroCompletoSectionPage({ totalQuestions }: { totalQuestions: number }) {
   const router = useRouter();
   const areaInfo = AREA_INFO['examen-completo'];
-  const [totalQuestions, setTotalQuestions] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadQuestions = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const loaded = await fetchQuestionsForFullExam();
-      setTotalQuestions(capFullExamQuestionCount(loaded.length));
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'No se pudieron cargar las preguntas.');
-      setTotalQuestions(0);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadQuestions();
-  }, [loadQuestions]);
 
   const handleStart = (config: ExamConfig) => {
     savePendingFullExamConfig(config);
     router.push(getSimulacroCompletoExamHref(SIMULACRO_COMPLETO_SECTION_PATH));
   };
-
-  if (loading) {
-    return <ExamPageSkeleton questionCount={4} />;
-  }
-
-  if (error || totalQuestions === 0) {
-    return (
-      <EmptyState
-        icon="exclamation-triangle"
-        title="No se pudieron cargar las preguntas"
-        description={error ?? 'No hay preguntas disponibles para el simulacro.'}
-        actionLabel="Reintentar"
-        onAction={() => void loadQuestions()}
-        className="mx-auto max-w-lg"
-      />
-    );
-  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 pb-8 sm:px-0">

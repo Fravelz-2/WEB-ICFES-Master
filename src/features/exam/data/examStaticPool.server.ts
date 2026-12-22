@@ -23,5 +23,7 @@ export function getStaticQuestionsByRouteArea(routeArea: string): ExamQuestion[]
 }
 
 export function getStaticQuestionsForFullExam(): ExamQuestion[] {
-  return FULL_EXAM_ROUTE_AREAS.flatMap((area) => getStaticQuestionsByRouteArea(area));
+  return FULL_EXAM_ROUTE_AREAS.flatMap((area) =>
+    getStaticQuestionsByRouteArea(area).map((question) => ({ ...question, area }))
+  );
 }

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  EXAM_MAX_DURATION_SEC,
+  FULL_EXAM_MAX_QUESTIONS,
+  PRACTICE_MAX_QUESTIONS,
+} from '@/features/exam/constants/fullExamLimits';
 import { signExamTimer } from '@/features/exam/utils/examTimerToken';
 import { getAuthUserFromRequest, hasApiAccess } from '@/utils/apiAuth';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
-
-const MAX_DURATION_SEC = 4 * 60 * 60; // 4h hard cap (full simulacro ~3h)
-const MAX_QUESTIONS = 200;
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,15 +29,16 @@ export async function POST(request: NextRequest) {
     };
 
     const attemptType = body.attemptType === 'full-exam' ? 'full-exam' : 'practice';
-    const questionCount = Math.floor(Number(body.questionCount));
-    if (!Number.isFinite(questionCount) || questionCount < 1 || questionCount > MAX_QUESTIONS) {
+    const maxQuestions = attemptType === 'full-exam' ? FULL_EXAM_MAX_QUESTIONS : PRACTICE_MAX_QUESTIONS;
+    const questionCount = Number(body.questionCount);
+    if (!Number.isInteger(questionCount) || questionCount < 1 || questionCount > maxQuestions) {
       return NextResponse.json({ error: 'questionCount inválido' }, { status: 400 });
     }
 
     let durationSec: number | null = null;
     if (body.durationSec != null) {
       const raw = Number(body.durationSec);
-      if (!Number.isFinite(raw) || raw < 1 || raw > MAX_DURATION_SEC) {
+      if (!Number.isFinite(raw) || raw < 1 || raw > EXAM_MAX_DURATION_SEC) {
         return NextResponse.json({ error: 'durationSec inválido' }, { status: 400 });
       }
       durationSec = Math.floor(raw);

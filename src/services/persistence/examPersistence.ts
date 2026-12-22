@@ -52,18 +52,22 @@ export async function getUserExamsList(userId: string | undefined): Promise<unkn
   return mergeAttemptHistories(userId, local, remote).filter((a) => (a as { type?: string }).type === 'full-exam');
 }
 
-export async function getMergedAttemptHistory(userId: string): Promise<AttemptWithQuestions[]> {
+export async function getMergedAttemptHistory(
+  userId: string,
+  scope: 'recent' | 'all' = 'recent'
+): Promise<AttemptWithQuestions[]> {
+  const limit = scope === 'all' ? Infinity : 50;
   if (!shouldSyncExamsWithSupabase(userId)) {
     const exams = getStoredExams();
     const practices = getStoredPractices();
     return [...exams, ...practices]
       .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
-      .slice(0, 50);
+      .slice(0, limit);
   }
 
-  const remote = await fetchRemoteAttempts(userId);
+  const remote = await fetchRemoteAttempts(userId, limit);
   const local = [...getStoredExams(), ...getStoredPractices()];
-  return mergeAttemptHistories(userId, local, remote);
+  return mergeAttemptHistories(userId, local, remote, limit);
 }
 
 export async function syncSavedAttempt(userId: string | undefined, attempt: LocalAttemptRecord): Promise<void> {

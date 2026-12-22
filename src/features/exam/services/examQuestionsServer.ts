@@ -7,7 +7,7 @@ import {
   getStaticQuestionsForFullExam,
 } from '@/features/exam/data/examStaticPool.server';
 import { FULL_EXAM_ROUTE_AREAS } from '@/features/exam/data/examAreas';
-import { FULL_EXAM_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
+import { FULL_EXAM_MAX_QUESTIONS, capFullExamQuestionCount } from '@/features/exam/constants/fullExamLimits';
 import { zeroCoverageForAreas } from '@/features/exam/utils/areaCoverage';
 import { toPublicExamQuestion, type ExamQuestion, type ExamQuestionPublic } from '@/features/exam/types/question';
 import { HOME_AREA_IDS } from '@/shared/constants/areaInfo';
@@ -29,9 +29,35 @@ async function loadFromDbByRouteArea(
   return fromDb.length > 0 ? toPublicList(fromDb) : [];
 }
 
-async function loadFromDbForFullExam(): Promise<ExamQuestionPublic[]> {
-  const fromDb = await ExamQuestionsSupabaseService.getByRouteAreas([...FULL_EXAM_ROUTE_AREAS]);
-  return fromDb.length > 0 ? toPublicList(fromDb) : [];
+function fullExamTotal(coverage: Record<string, number>): number {
+  return FULL_EXAM_ROUTE_AREAS.reduce((sum, area) => sum + (coverage[area] ?? 0), 0);
+}
+
+async function loadFromDbForFullExam(coverage: Record<string, number>): Promise<ExamQuestionPublic[]> {
+  const total = fullExamTotal(coverage);
+  if (total === 0) return [];
+  if (total <= FULL_EXAM_MAX_QUESTIONS) {
+    return toPublicList(
+      await ExamQuestionsSupabaseService.getByRouteAreas(FULL_EXAM_ROUTE_AREAS, FULL_EXAM_MAX_QUESTIONS)
+    );
+  }
+
+  // Un LIMIT global por orden alfabético dejaría materias fuera. Repartir el cupo antes de leer los textos.
+  const limits = FULL_EXAM_ROUTE_AREAS.map(() => 0);
+  let remaining = FULL_EXAM_MAX_QUESTIONS;
+  for (let round = 0; remaining > 0; round++) {
+    for (const [index, area] of FULL_EXAM_ROUTE_AREAS.entries()) {
+      if (round >= (coverage[area] ?? 0)) continue;
+      limits[index]++;
+      if (--remaining === 0) break;
+    }
+  }
+  const groups = await Promise.all(
+    FULL_EXAM_ROUTE_AREAS.map((area, i) =>
+      limits[i] > 0 ? ExamQuestionsSupabaseService.getByRouteArea(area, limits[i]) : []
+    )
+  );
+  return toPublicList(groups.flat());
 }
 
 const getCachedDbQuestionsByRouteArea = (
@@ -45,7 +71,7 @@ const getCachedDbQuestionsByRouteArea = (
     { revalidate: CACHE_REVALIDATE_SECONDS }
   );
 
-const getCachedDbQuestionsForFullExam = unstable_cache(loadFromDbForFullExam, ['exam-questions-full-exam'], {
+const getCachedDbQuestionsForFullExam = unstable_cache(loadFromDbForFullExam, ['exam-questions-full-exam-v2'], {
   revalidate: CACHE_REVALIDATE_SECONDS,
 });
 
@@ -69,21 +95,33 @@ export async function fetchPublicQuestionsByRouteArea(
   return toPublicList(cappedFallback);
 }
 
-function capFullExamQuestions(questions: ExamQuestionPublic[]): ExamQuestionPublic[] {
-  return questions.slice(0, FULL_EXAM_MAX_QUESTIONS);
+export async function fetchFullExamQuestionCount(): Promise<number> {
+  const published = fullExamTotal(await fetchPublishedCoverageByArea());
+  return capFullExamQuestionCount(published || getStaticQuestionsForFullExam().length);
+}
+
+function interleaveAreas(questions: ExamQuestionPublic[]): ExamQuestionPublic[] {
+  const groups = FULL_EXAM_ROUTE_AREAS.map((area) => questions.filter((q) => q.area === area));
+  const selected: ExamQuestionPublic[] = [];
+  for (let round = 0; groups.some((group) => group.length > round); round++) {
+    for (const group of groups) {
+      if (group[round]) selected.push(group[round]);
+      if (selected.length === FULL_EXAM_MAX_QUESTIONS) return selected;
+    }
+  }
+  return selected;
 }
 
 export async function fetchPublicQuestionsForFullExam(): Promise<ExamQuestionPublic[]> {
-  const fallback = getStaticQuestionsForFullExam();
-
   try {
-    const fromDb = await getCachedDbQuestionsForFullExam();
-    if (fromDb.length > 0) return capFullExamQuestions(fromDb);
+    const coverage = await getCachedPublishedCoverageByArea();
+    const fromDb = await getCachedDbQuestionsForFullExam(coverage);
+    if (fromDb.length > 0) return interleaveAreas(fromDb);
   } catch (error) {
     console.warn('[examQuestionsServer] Supabase fallback for full exam', error);
   }
 
-  return capFullExamQuestions(toPublicList(fallback));
+  return interleaveAreas(toPublicList(getStaticQuestionsForFullExam()));
 }
 
 export async function loadQuestionsByIdsForGrading(ids: string[]): Promise<ExamQuestion[]> {

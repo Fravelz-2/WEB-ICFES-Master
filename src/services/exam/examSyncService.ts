@@ -73,7 +73,7 @@ export function mapExamResultRowToAttempt(
   let answers: Record<string, string> = {};
   let areaName: string | undefined;
   let config: unknown;
-  let examMode: string | undefined;
+  let examMode = typeof row.exam_mode === 'string' ? row.exam_mode : undefined;
   let phaseSkipSectionId: string | undefined;
 
   if (questionsPayload && typeof questionsPayload === 'object' && !Array.isArray(questionsPayload)) {
@@ -116,7 +116,8 @@ export function mapExamResultRowToAttempt(
 export function mergeAttemptHistories(
   userId: string,
   localAttempts: AttemptWithQuestions[],
-  remoteAttempts: AttemptWithQuestions[]
+  remoteAttempts: AttemptWithQuestions[],
+  limit = 50
 ): AttemptWithQuestions[] {
   const remoteIds = new Set(remoteAttempts.map((attempt) => String(attempt.id ?? '')));
   const localOnly = localAttempts.filter((attempt) => {
@@ -126,7 +127,7 @@ export function mergeAttemptHistories(
 
   return [...remoteAttempts, ...localOnly]
     .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
-    .slice(0, 50);
+    .slice(0, limit);
 }
 
 export async function syncAttemptToSupabase(userId: string, attempt: LocalAttemptRecord): Promise<boolean> {
@@ -195,8 +196,8 @@ export async function rebuildUserProgress(userId: string): Promise<void> {
   });
 }
 
-export async function fetchRemoteAttempts(userId: string): Promise<AttemptWithQuestions[]> {
+export async function fetchRemoteAttempts(userId: string, limit = 50): Promise<AttemptWithQuestions[]> {
   if (!isSupabaseConfigured() || isDemoUserId(userId)) return [];
-  const rows = await ExamSupabaseService.getByUserId(userId, { limit: 50 });
+  const rows = await ExamSupabaseService.getByUserId(userId, { limit });
   return rows.map((row) => mapExamResultRowToAttempt(row));
 }

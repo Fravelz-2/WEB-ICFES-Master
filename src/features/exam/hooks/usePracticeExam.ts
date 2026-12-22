@@ -10,6 +10,7 @@ import {
   hydratePracticeSessionFromStorage,
   savePracticeSession,
 } from '@/features/exam/utils/practiceSessionStorage';
+import { examDurationSeconds } from '@/features/exam/constants/fullExamLimits';
 import { fetchSignedExamTimer } from '@/features/exam/services/examTimerClient';
 import type { ExamConfig } from '@/features/exam/types';
 import type { ExamQuestionPublic } from '@/features/exam/types/question';
@@ -158,7 +159,9 @@ export function usePracticeExam() {
   const handleExamStart = useCallback(
     async (config: ExamConfig) => {
       const selectedQuestions = allQuestions.slice(0, config.numQuestions);
-      const durationSec = config.useTimer ? config.numQuestions * (config.timePerQuestion ?? 2) * 60 : null;
+      const durationSec = config.useTimer
+        ? examDurationSeconds(selectedQuestions.length, config.timePerQuestion)
+        : null;
       setStartError(null);
 
       try {

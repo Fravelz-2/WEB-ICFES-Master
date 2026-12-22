@@ -6,6 +6,8 @@ export interface QuestionOption {
 
 export interface ExamQuestion {
   id: string;
+  /** Slug de la materia para agrupar el simulacro integral en web y móvil. */
+  area?: string;
   text: string;
   options: QuestionOption[];
   correctAnswer: string;
