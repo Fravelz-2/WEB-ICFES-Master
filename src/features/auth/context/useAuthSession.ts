@@ -45,6 +45,8 @@ export function useAuthSession({ setUser, setLoading, clearDemoMode, migrateDemo
       const nextUser = resolveAuthUser(session?.user ?? null);
       setUser((prev) => (isSameAuthUser(prev, nextUser) ? prev : nextUser));
       setLoading(false);
+      // Expired or remote sign-out: end the active session so pending attempt writes are dropped.
+      if (event === 'SIGNED_OUT') setActiveStreakUserId(null);
 
       if (event === 'SIGNED_IN' && session?.user) {
         await migrateDemoOnAuth(session.user.id);

@@ -21,6 +21,7 @@ import { AREA_INFO } from '@/shared/constants';
 import { getFullExamExitHref } from '@/features/exam/utils/getPracticeExitHref';
 import { consumePendingFullExamConfig } from '@/features/exam/utils/fullExamConfigStorage';
 import { getSimulacroCompletoSectionHref } from '@/features/exam/utils/simulacroNavigation';
+import { captureAttemptOrigin, isAttemptSessionCurrent } from '@/storage/attemptOrigin';
 
 export function useFullExam() {
   const router = useRouter();
@@ -147,7 +148,9 @@ export function useFullExam() {
 
     gradingStartedRef.current = true;
     const run = gradingRunRef.current;
-    const isCurrent = () => gradingRunRef.current === run;
+    // Late responses never reach another account or a closed session, even after unmount.
+    const origin = captureAttemptOrigin('full-exam');
+    const isCurrent = () => gradingRunRef.current === run && isAttemptSessionCurrent(origin);
 
     const attemptId = Date.now();
 
@@ -167,17 +170,20 @@ export function useFullExam() {
         const correctCount = results.filter((r) => r.correct).length;
         const percentage = Math.round((correctCount / results.length) * 100);
 
-        saveFullExam({
-          id: attemptId,
-          examType: 'full-exam',
-          questions: fullQuestions,
-          answers,
-          correctCount,
-          percentage,
-          totalQuestions: results.length,
-          config: examConfig,
-          completedAt: new Date().toISOString(),
-        });
+        saveFullExam(
+          {
+            id: attemptId,
+            examType: 'full-exam',
+            questions: fullQuestions,
+            answers,
+            correctCount,
+            percentage,
+            totalQuestions: results.length,
+            config: examConfig,
+            completedAt: new Date().toISOString(),
+          },
+          origin
+        );
       })
       .catch((error: unknown) => {
         if (!isCurrent()) return;

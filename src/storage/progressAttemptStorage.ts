@@ -1,5 +1,6 @@
 import type { LocalAttemptRecord } from '@/services/demo/mapLocalAttemptToExamResult';
 import { resolveStreakScopeFromStorage, recordStreakToday } from '@/services/streak/streakService';
+import { isAttemptOriginCurrent, type AttemptOrigin } from './attemptOrigin';
 import { syncAchievementsAfterGameplay } from './progressAchievementSync';
 import { updateProgress } from './progressCompute';
 import { getStoredExams, getStoredPractices } from './progressAttemptRead';
@@ -18,8 +19,12 @@ async function syncAttemptToServer(scope: string, attempt: SavedAttempt): Promis
 function persistAttempt(
   storageKey: string,
   type: 'full-exam' | 'practice',
-  data: Record<string, unknown>
-): SavedAttempt {
+  data: Record<string, unknown>,
+  origin?: AttemptOrigin
+): SavedAttempt | null {
+  // A late grading response from another account, a closed session or a cleared history is dropped.
+  if (origin && !isAttemptOriginCurrent(origin)) return null;
+
   const stored = storageKey === STORAGE_KEYS.EXAMS ? getStoredExams() : getStoredPractices();
   const newAttempt: SavedAttempt = {
     id: Date.now(),
@@ -30,7 +35,7 @@ function persistAttempt(
   stored.push(newAttempt);
   localStorage.setItem(storageKey, JSON.stringify(stored));
 
-  const scope = resolveStreakScopeFromStorage();
+  const scope = origin?.scope ?? resolveStreakScopeFromStorage();
   void recordStreakToday(scope).then(() => {
     updateProgress();
     syncAchievementsAfterGameplay();
@@ -41,10 +46,10 @@ function persistAttempt(
   return newAttempt;
 }
 
-export const saveFullExam = (examData: Record<string, unknown>): SavedAttempt => {
-  return persistAttempt(STORAGE_KEYS.EXAMS, 'full-exam', examData);
+export const saveFullExam = (examData: Record<string, unknown>, origin?: AttemptOrigin): SavedAttempt | null => {
+  return persistAttempt(STORAGE_KEYS.EXAMS, 'full-exam', examData, origin);
 };
 
-export const savePractice = (practiceData: Record<string, unknown>): SavedAttempt => {
-  return persistAttempt(STORAGE_KEYS.PRACTICE, 'practice', practiceData);
+export const savePractice = (practiceData: Record<string, unknown>, origin?: AttemptOrigin): SavedAttempt | null => {
+  return persistAttempt(STORAGE_KEYS.PRACTICE, 'practice', practiceData, origin);
 };

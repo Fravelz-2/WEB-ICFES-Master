@@ -1,3 +1,4 @@
+import { bumpAttemptHistoryEpoch } from './attemptOrigin';
 import { updateProgress } from './progressCompute';
 import { getDefaultProgress } from './progressDefaults';
 import type { ProgressData } from './progressStorageTypes';
@@ -14,11 +15,14 @@ export const clearAllData = (): void => {
   localStorage.removeItem(STORAGE_KEYS.EXAMS);
   localStorage.removeItem(STORAGE_KEYS.PRACTICE);
   localStorage.removeItem(STORAGE_KEYS.PROGRESS);
+  bumpAttemptHistoryEpoch('full-exam');
+  bumpAttemptHistoryEpoch('practice');
 };
 
 /** Clear full exams only (recomputes progress) */
 export const clearExamsOnly = (): void => {
   localStorage.removeItem(STORAGE_KEYS.EXAMS);
+  bumpAttemptHistoryEpoch('full-exam');
   updateProgress();
 };
 
