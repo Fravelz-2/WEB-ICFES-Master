@@ -49,7 +49,8 @@ export function usePracticeExam() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAnswerSheetMobile, setShowAnswerSheetMobile] = useState(false);
   const [referrerPath, setReferrerPath] = useState<string | null>(null);
-  const [sessionHydrated, setSessionHydrated] = useState(false);
+  /** Area and difficulty whose stored session the current state belongs to. */
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
 
   const liveRef = useRef({
@@ -63,6 +64,13 @@ export function usePracticeExam() {
   });
   liveRef.current = { examConfig, questions, answers, timerEndsAt, timerToken, isFinished, showResults };
 
+  // Until hydration catches up with a new area or difficulty, the state still holds the previous
+  // attempt: no effect may grade, autosave or clear with it under the new key.
+  const practiceKey = `${areaStr}:${practiceDifficulty ?? 'all'}`;
+  const sessionHydrated = hydratedKey === practiceKey;
+  const practiceKeyRef = useRef(practiceKey);
+  practiceKeyRef.current = practiceKey;
+
   useEffect(() => {
     if (!document.referrer) return;
     try {
@@ -75,9 +83,24 @@ export function usePracticeExam() {
     }
   }, []);
 
+  const { gradingError, gradingErrorStatus, results, correctCount, percentage, resetGrading, detachGrading } =
+    usePracticeExamGrading({
+      enabled: sessionHydrated,
+      isFinished,
+      showResults,
+      questions,
+      answers,
+      examConfig,
+      areaStr,
+      areaName: areaInfo.name,
+      difficulty: practiceDifficulty,
+      timerToken,
+    });
+
   // Restore in_progress practice session after refresh (D1: práctica por área).
   useEffect(() => {
-    setSessionHydrated(false);
+    // A request still pending for the previous key keeps its own save but no longer drives this view.
+    detachGrading();
 
     const hydrated = hydratePracticeSessionFromStorage(areaStr, practiceDifficulty);
     if (hydrated) {
@@ -113,8 +136,8 @@ export function usePracticeExam() {
       setStartError(null);
     }
 
-    setSessionHydrated(true);
-  }, [areaStr, practiceDifficulty]);
+    setHydratedKey(`${areaStr}:${practiceDifficulty ?? 'all'}`);
+  }, [areaStr, practiceDifficulty, detachGrading]);
 
   const exitHref = useMemo(
     () =>
@@ -125,17 +148,6 @@ export function usePracticeExam() {
       }),
     [areaStr, searchParams, referrerPath]
   );
-
-  const { gradingError, gradingErrorStatus, results, correctCount, percentage, resetGrading } = usePracticeExamGrading({
-    isFinished,
-    showResults,
-    questions,
-    answers,
-    examConfig,
-    areaStr,
-    areaName: areaInfo.name,
-    timerToken,
-  });
 
   const persistInProgress = useCallback(
     (
@@ -161,6 +173,7 @@ export function usePracticeExam() {
 
   const handleExamStart = useCallback(
     async (config: ExamConfig) => {
+      const startKey = practiceKeyRef.current;
       const selectedQuestions = allQuestions.slice(0, config.numQuestions);
       const durationSec = config.useTimer
         ? examDurationSeconds(selectedQuestions.length, config.timePerQuestion)
@@ -173,6 +186,8 @@ export function usePracticeExam() {
           questionCount: selectedQuestions.length,
           attemptType: 'practice',
         });
+        // The area or difficulty changed while the timer was issued: do not start under the new key.
+        if (practiceKeyRef.current !== startKey) return;
         const endsAt = issued.endsAt;
         const remainingSec = endsAt != null ? computeTimeRemainingFromEndsAt(endsAt) : null;
 

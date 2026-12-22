@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { isDemoUserId } from '@/services/demo/demoCoins';
 import { savePractice } from '@/services/persistence';
@@ -10,11 +10,16 @@ import {
   gradedToExamQuestion,
 } from '@/features/exam/services/examGradingClient';
 import type { GradedExamAnswer } from '@/features/exam/services/examGradingServer';
+import { invalidateQuestionsByRouteArea } from '@/features/exam/services/QuestionService';
+import type { ExamQuestionDifficulty } from '@/features/exam/data/phaseSkipDifficulty';
 import type { ExamConfig } from '@/features/exam/types';
 import type { ExamQuestion, ExamQuestionPublic } from '@/features/exam/types/question';
 import { captureExamRunnerError } from '@/lib/monitoring/examSentry';
+import { captureAttemptOrigin, isAttemptSessionCurrent } from '@/storage/attemptOrigin';
 
 type GradingParams = {
+  /** False while the hook still holds the state of another area or difficulty. */
+  enabled: boolean;
   isFinished: boolean;
   showResults: boolean;
   questions: ExamQuestionPublic[];
@@ -22,10 +27,15 @@ type GradingParams = {
   examConfig: ExamConfig | null;
   areaStr: string;
   areaName: string;
+  difficulty: ExamQuestionDifficulty | null;
   timerToken: string | null;
 };
 
+/** One POST in flight; `showInView` and `save` are switched off independently. */
+type PendingGrading = { showInView: boolean; save: boolean };
+
 export function usePracticeExamGrading({
+  enabled,
   isFinished,
   showResults,
   questions,
@@ -33,6 +43,7 @@ export function usePracticeExamGrading({
   examConfig,
   areaStr,
   areaName,
+  difficulty,
   timerToken,
 }: GradingParams) {
   const { user } = useAuth();
@@ -40,18 +51,23 @@ export function usePracticeExamGrading({
   const [gradingError, setGradingError] = useState<string | null>(null);
   const [gradingErrorStatus, setGradingErrorStatus] = useState<number | null>(null);
   const gradingStartedRef = useRef(false);
-  /** Bumped only by resetGrading; a stale request never touches state. */
-  const gradingRunRef = useRef(0);
+  const pendingRef = useRef<PendingGrading | null>(null);
 
   // Manual submit (showResults) and timer expiry (isFinished) share one grading per attempt.
   // No cleanup: the clock expiring mid-request must not orphan the in-flight POST.
   useEffect(() => {
+    if (!enabled) return;
     if (!(isFinished || showResults) || questions.length === 0) return;
     if (gradingStartedRef.current) return;
 
     gradingStartedRef.current = true;
-    const run = gradingRunRef.current;
-    const isCurrent = () => gradingRunRef.current === run;
+    const pending: PendingGrading = { showInView: true, save: true };
+    pendingRef.current = pending;
+    // Late responses never reach another account or a closed session, even after unmount.
+    const origin = captureAttemptOrigin('practice');
+    const sameSession = () => isAttemptSessionCurrent(origin);
+    const originArea = areaStr;
+    const originDifficulty = difficulty;
 
     const attemptId = Date.now();
 
@@ -62,45 +78,77 @@ export function usePracticeExamGrading({
           : undefined,
     })
       .then(({ results }) => {
-        if (!isCurrent()) return;
-        setGradedResults(results);
-        setGradingError(null);
-        setGradingErrorStatus(null);
+        if (!sameSession()) return;
+        if (pending.showInView) {
+          setGradedResults(results);
+          setGradingError(null);
+          setGradingErrorStatus(null);
+        }
+        if (!pending.save) return;
 
         const fullQuestions: ExamQuestion[] = results.map(gradedToExamQuestion);
         const correctCount = results.filter((r) => r.correct).length;
         const percentage = Math.round((correctCount / results.length) * 100);
 
-        savePractice({
-          id: attemptId,
-          practiceArea: areaStr,
-          areaName,
-          examMode: 'area-general',
-          questions: fullQuestions,
-          answers,
-          correctCount,
-          percentage,
-          totalQuestions: results.length,
-          config: examConfig,
-          completedAt: new Date().toISOString(),
-        });
+        savePractice(
+          {
+            id: attemptId,
+            practiceArea: originArea,
+            areaName,
+            examMode: 'area-general',
+            questions: fullQuestions,
+            answers,
+            correctCount,
+            percentage,
+            totalQuestions: results.length,
+            config: examConfig,
+            completedAt: new Date().toISOString(),
+          },
+          origin
+        );
       })
       .catch((error: unknown) => {
-        if (!isCurrent()) return;
+        // 409: an answered question was retired. Drop the cached list of the origin key right away,
+        // so leaving without pressing the button cannot bring the retired question back.
+        if (error instanceof ExamGradingError && error.status === 409) {
+          invalidateQuestionsByRouteArea(originArea, undefined, originDifficulty);
+        }
+        if (!pending.showInView || !sameSession()) return;
         // gradingStartedRef stays set: only resetGrading (a new attempt) may grade again.
-        captureExamRunnerError(error, { phase: 'submit', area: areaStr });
+        captureExamRunnerError(error, { phase: 'submit', area: originArea });
         setGradingError(error instanceof Error ? error.message : 'Error al calificar el examen');
         setGradingErrorStatus(error instanceof ExamGradingError ? error.status : null);
       });
-  }, [isFinished, showResults, questions, answers, examConfig, areaStr, areaName, user?.uid, timerToken]);
+  }, [enabled, isFinished, showResults, questions, answers, examConfig, areaStr, areaName, difficulty, user?.uid, timerToken]);
 
-  const resetGrading = () => {
+  const clearGradingView = useCallback(() => {
     setGradedResults(null);
     setGradingError(null);
     setGradingErrorStatus(null);
     gradingStartedRef.current = false;
-    gradingRunRef.current += 1;
-  };
+  }, []);
+
+  /** New attempt or abandon: the pending request neither shows nor saves. */
+  const resetGrading = useCallback(() => {
+    if (pendingRef.current) {
+      pendingRef.current.showInView = false;
+      pendingRef.current.save = false;
+      pendingRef.current = null;
+    }
+    clearGradingView();
+  }, [clearGradingView]);
+
+  /**
+   * Switching to another area or difficulty: the pending request stops touching this view but
+   * still saves its own attempt, as if the page had been left.
+   */
+  const detachGrading = useCallback(() => {
+    if (pendingRef.current) {
+      pendingRef.current.showInView = false;
+      pendingRef.current = null;
+    }
+    clearGradingView();
+  }, [clearGradingView]);
 
   const results =
     gradedResults?.map((graded) => ({
@@ -120,5 +168,6 @@ export function usePracticeExamGrading({
     correctCount,
     percentage,
     resetGrading,
+    detachGrading,
   };
 }
