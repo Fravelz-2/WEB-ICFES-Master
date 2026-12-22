@@ -5,6 +5,7 @@ import { POST as timer } from './timer/route';
 import { POST as grade } from './grade/route';
 import { examDurationSeconds } from '@/features/exam/constants/fullExamLimits';
 import { gradeExamAnswers } from '@/features/exam/services/examGradingServer';
+import { GradingSourceUnavailableError } from '@/features/exam/services/gradingErrors';
 import { getAuthUserFromRequest, hasApiAccess, isDemoOnlyAccess } from '@/utils/apiAuth';
 import { awardActivityXpServer } from '@/services/exam/activityXpServer';
 
@@ -90,7 +91,7 @@ describe('exam API limits', () => {
     expect(gradeExamAnswers).not.toHaveBeenCalled();
   });
 
-  it('does not award XP without a signed timer or accept a partial grade', async () => {
+  it('does not award XP without a signed timer or grade when the question bank is unreadable', async () => {
     vi.mocked(isDemoOnlyAccess).mockReturnValue(false);
     vi.mocked(getAuthUserFromRequest).mockResolvedValue({ id: 'user' } as NonNullable<
       Awaited<ReturnType<typeof getAuthUserFromRequest>>
@@ -98,8 +99,38 @@ describe('exam API limits', () => {
     const body = { answers: answers(278), awardActivity: { attemptType: 'full-exam', attemptId: 1 } };
     const response = await grade(post(body));
     expect((await response.json()).activityXp.skippedReason).toBe('missing_timer_token');
-    vi.mocked(gradeExamAnswers).mockResolvedValueOnce([]);
-    expect((await grade(post(body))).status).toBe(503);
+    vi.mocked(gradeExamAnswers).mockRejectedValueOnce(new GradingSourceUnavailableError(new Error('timeout')));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect((await grade(post(body))).status).toBe(503);
+    } finally {
+      warn.mockRestore();
+    }
     expect(awardActivityXpServer).not.toHaveBeenCalled();
+  });
+
+  it('grades the remaining answers when some questions were unpublished during the attempt', async () => {
+    vi.mocked(gradeExamAnswers).mockImplementationOnce(async (values) =>
+      Object.keys(values)
+        .slice(1)
+        .map((questionId) => ({
+          questionId,
+          text: 'Test',
+          options: [],
+          userAnswer: 'a',
+          correctAnswer: 'a',
+          correct: true,
+        }))
+    );
+    const response = await grade(post({ answers: answers(10) }));
+    expect(response.status).toBe(200);
+    expect((await response.json()).results).toHaveLength(9);
+  });
+
+  it('returns a clear conflict instead of a retry when no submitted question is still published', async () => {
+    vi.mocked(gradeExamAnswers).mockResolvedValueOnce([]);
+    const response = await grade(post({ answers: answers(10) }));
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).not.toMatch(/Reintenta/);
   });
 });

@@ -13,6 +13,7 @@ import { toPublicExamQuestion, type ExamQuestion, type ExamQuestionPublic } from
 import { HOME_AREA_IDS } from '@/shared/constants/areaInfo';
 import ExamQuestionsSupabaseService from '@/services/supabase/ExamQuestionsSupabaseService';
 import { getExamQuestionsByIdsForGrading } from '@/services/supabase/ExamQuestionsServerService';
+import { GradingSourceUnavailableError } from '@/features/exam/services/gradingErrors';
 
 const CACHE_REVALIDATE_SECONDS = 20 * 60;
 
@@ -135,9 +136,11 @@ export async function loadQuestionsByIdsForGrading(ids: string[]): Promise<ExamQ
     for (const question of [...staticMatches, ...fromDb]) {
       merged.set(question.id, question);
     }
+    // IDs missing here were read successfully but are no longer published.
     return uniqueIds.map((id) => merged.get(id)).filter((q): q is ExamQuestion => Boolean(q));
-  } catch {
-    return staticMatches;
+  } catch (error) {
+    if (staticMatches.length === uniqueIds.length) return staticMatches;
+    throw new GradingSourceUnavailableError(error);
   }
 }
 

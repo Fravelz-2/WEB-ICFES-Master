@@ -41,8 +41,9 @@ function rowToExamQuestion(row: ExamQuestionRow): ExamQuestion {
 }
 
 export async function getExamQuestionsByIdsForGrading(ids: string[]): Promise<ExamQuestion[]> {
+  if (ids.length === 0) return [];
   const sb = createServiceRoleClient();
-  if (!sb || ids.length === 0) return [];
+  if (!sb) throw new Error('Supabase service role is not configured');
 
   const uniqueIds = [...new Set(ids)];
   // Limit URL size when a full exam contains hundreds of question IDs.

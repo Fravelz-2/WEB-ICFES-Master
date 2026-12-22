@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { FULL_EXAM_MAX_QUESTIONS, PRACTICE_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
 import { gradeExamAnswers } from '@/features/exam/services/examGradingServer';
+import { GradingSourceUnavailableError } from '@/features/exam/services/gradingErrors';
 import { sanitizeGradedResultsForDemo } from '@/features/exam/utils/sanitizeGradedResults';
 import { isPlausibleExamElapsed, verifyExamTimer } from '@/features/exam/utils/examTimerToken';
 import { awardActivityXpServer, type ActivityAttemptType } from '@/services/exam/activityXpServer';
@@ -94,9 +95,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const results = await gradeExamAnswers(answers);
-    if (results.length !== answerCount) {
+    let results: Awaited<ReturnType<typeof gradeExamAnswers>>;
+    try {
+      results = await gradeExamAnswers(answers);
+    } catch (error) {
+      if (!(error instanceof GradingSourceUnavailableError)) throw error;
+      console.warn('[api/exam/grade] question bank unavailable', error.cause);
       return NextResponse.json({ error: 'No se pudieron calificar todas las respuestas. Reintenta.' }, { status: 503 });
+    }
+    // The bank was read; missing IDs were unpublished during the attempt. Grade the rest.
+    if (results.length === 0) {
+      return NextResponse.json(
+        { error: 'Las preguntas de este intento ya no están publicadas. Inicia un intento nuevo.' },
+        { status: 409 }
+      );
     }
     const payload = isDemoOnlyAccess(request, user) ? sanitizeGradedResultsForDemo(results) : results;
 

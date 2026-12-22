@@ -11,9 +11,16 @@ const db = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock('@/services/supabase/ExamQuestionsSupabaseService', () => ({ default: db }));
-vi.mock('@/services/supabase/ExamQuestionsServerService', () => ({ getExamQuestionsByIdsForGrading: vi.fn() }));
+const grading = vi.hoisted(() => ({ getExamQuestionsByIdsForGrading: vi.fn() }));
+vi.mock('@/services/supabase/ExamQuestionsServerService', () => grading);
 
-import { fetchFullExamQuestionCount, fetchPublicQuestionsForFullExam } from './examQuestionsServer';
+import { getStaticQuestionsForFullExam } from '../data/examStaticPool.server';
+import { GradingSourceUnavailableError } from './gradingErrors';
+import {
+  fetchFullExamQuestionCount,
+  fetchPublicQuestionsForFullExam,
+  loadQuestionsByIdsForGrading,
+} from './examQuestionsServer';
 
 const areas = ['lectura-critica', 'matematicas', 'ciencias-naturales', 'sociales-ciudadanas', 'ingles'];
 
@@ -73,5 +80,32 @@ describe('full exam data', () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('loading questions for grading', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('skips IDs that are no longer published when the bank read succeeds', async () => {
+    grading.getExamQuestionsByIdsForGrading.mockResolvedValue(questions('matematicas', 1));
+    const result = await loadQuestionsByIdsForGrading(['matematicas-0', 'unpublished-id']);
+    expect(result.map((q) => q.id)).toEqual(['matematicas-0']);
+  });
+
+  it('fails as unavailable when the bank read fails and only static matches remain', async () => {
+    const staticId = getStaticQuestionsForFullExam()[0].id;
+    grading.getExamQuestionsByIdsForGrading.mockRejectedValue(new Error('timeout'));
+    await expect(loadQuestionsByIdsForGrading([staticId, 'db-only-id'])).rejects.toBeInstanceOf(
+      GradingSourceUnavailableError
+    );
+  });
+
+  it('still grades fully static attempts when the bank read fails', async () => {
+    const staticId = getStaticQuestionsForFullExam()[0].id;
+    grading.getExamQuestionsByIdsForGrading.mockRejectedValue(new Error('timeout'));
+    const result = await loadQuestionsByIdsForGrading([staticId]);
+    expect(result.map((q) => q.id)).toEqual([staticId]);
   });
 });
