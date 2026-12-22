@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { isDemoUserId } from '@/services/demo/demoCoins';
 import { savePractice } from '@/services/persistence';
-import { fetchGradedExamResults, gradedToExamQuestion } from '@/features/exam/services/examGradingClient';
+import {
+  ExamGradingError,
+  fetchGradedExamResults,
+  gradedToExamQuestion,
+} from '@/features/exam/services/examGradingClient';
 import type { GradedExamAnswer } from '@/features/exam/services/examGradingServer';
 import type { ExamConfig } from '@/features/exam/types';
 import type { ExamQuestion, ExamQuestionPublic } from '@/features/exam/types/question';
@@ -34,14 +38,20 @@ export function usePracticeExamGrading({
   const { user } = useAuth();
   const [gradedResults, setGradedResults] = useState<GradedExamAnswer[] | null>(null);
   const [gradingError, setGradingError] = useState<string | null>(null);
+  const [gradingErrorStatus, setGradingErrorStatus] = useState<number | null>(null);
   const gradingStartedRef = useRef(false);
+  /** Bumped only by resetGrading; a stale request never touches state. */
+  const gradingRunRef = useRef(0);
 
+  // Manual submit (showResults) and timer expiry (isFinished) share one grading per attempt.
+  // No cleanup: the clock expiring mid-request must not orphan the in-flight POST.
   useEffect(() => {
     if (!(isFinished || showResults) || questions.length === 0) return;
     if (gradingStartedRef.current) return;
 
     gradingStartedRef.current = true;
-    let active = true;
+    const run = gradingRunRef.current;
+    const isCurrent = () => gradingRunRef.current === run;
 
     const attemptId = Date.now();
 
@@ -52,9 +62,10 @@ export function usePracticeExamGrading({
           : undefined,
     })
       .then(({ results }) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setGradedResults(results);
         setGradingError(null);
+        setGradingErrorStatus(null);
 
         const fullQuestions: ExamQuestion[] = results.map(gradedToExamQuestion);
         const correctCount = results.filter((r) => r.correct).length;
@@ -75,21 +86,20 @@ export function usePracticeExamGrading({
         });
       })
       .catch((error: unknown) => {
-        if (!active) return;
-        gradingStartedRef.current = false;
+        if (!isCurrent()) return;
+        // gradingStartedRef stays set: only resetGrading (a new attempt) may grade again.
         captureExamRunnerError(error, { phase: 'submit', area: areaStr });
         setGradingError(error instanceof Error ? error.message : 'Error al calificar el examen');
+        setGradingErrorStatus(error instanceof ExamGradingError ? error.status : null);
       });
-
-    return () => {
-      active = false;
-    };
   }, [isFinished, showResults, questions, answers, examConfig, areaStr, areaName, user?.uid, timerToken]);
 
   const resetGrading = () => {
     setGradedResults(null);
     setGradingError(null);
+    setGradingErrorStatus(null);
     gradingStartedRef.current = false;
+    gradingRunRef.current += 1;
   };
 
   const results =
@@ -105,6 +115,7 @@ export function usePracticeExamGrading({
   return {
     gradedResults,
     gradingError,
+    gradingErrorStatus,
     results,
     correctCount,
     percentage,

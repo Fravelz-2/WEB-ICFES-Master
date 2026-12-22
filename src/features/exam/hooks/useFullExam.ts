@@ -45,6 +45,8 @@ export function useFullExam() {
   const [gradingAttempt, setGradingAttempt] = useState(0);
   const { user } = useAuth();
   const gradingStartedRef = useRef(false);
+  /** Bumped only by an explicit retry or a new attempt; a stale request never touches state. */
+  const gradingRunRef = useRef(0);
 
   const loadQuestions = useCallback(async () => {
     setLoadingQuestions(true);
@@ -86,6 +88,7 @@ export function useFullExam() {
       setGradingError(null);
       setGradingErrorStatus(null);
       gradingStartedRef.current = false;
+      gradingRunRef.current += 1;
       setTimerEndsAt(issued.endsAt);
       setTimerToken(issued.timerToken);
       setTimeRemaining(issued.endsAt != null ? computeTimeRemainingFromEndsAt(issued.endsAt) : null);
@@ -136,12 +139,15 @@ export function useFullExam() {
     document.getElementById(`question-${index}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Manual submit (showResults) and timer expiry (isFinished) share one grading per attempt.
+  // No cleanup: the clock expiring mid-request must not orphan the in-flight POST.
   useEffect(() => {
     if (!(isFinished || showResults) || questions.length === 0) return;
     if (gradingStartedRef.current) return;
 
     gradingStartedRef.current = true;
-    let active = true;
+    const run = gradingRunRef.current;
+    const isCurrent = () => gradingRunRef.current === run;
 
     const attemptId = Date.now();
 
@@ -152,7 +158,7 @@ export function useFullExam() {
           : undefined,
     })
       .then(({ results }) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setGradedResults(results);
         setGradingError(null);
         setGradingErrorStatus(null);
@@ -174,21 +180,18 @@ export function useFullExam() {
         });
       })
       .catch((error: unknown) => {
-        if (!active) return;
-        gradingStartedRef.current = false;
+        if (!isCurrent()) return;
+        // gradingStartedRef stays set: only retryGrading may resend these answers.
         setGradingError(error instanceof Error ? error.message : 'Error al calificar el examen');
         setGradingErrorStatus(error instanceof ExamGradingError ? error.status : null);
       });
-
-    return () => {
-      active = false;
-    };
   }, [isFinished, showResults, questions, answers, examConfig, gradingAttempt, user?.uid, timerToken]);
 
   const reloadQuestions = loadQuestions;
 
   const retryGrading = useCallback(() => {
     gradingStartedRef.current = false;
+    gradingRunRef.current += 1;
     setGradingError(null);
     setGradingErrorStatus(null);
     setGradedResults(null);
