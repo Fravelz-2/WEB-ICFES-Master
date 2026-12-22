@@ -16,6 +16,17 @@ export type ExamGradeResponse = {
   activityXp?: { awarded: boolean; xp: number; points: number };
 };
 
+/** Keeps the HTTP status so callers can tell a stale attempt (409) from a transient failure. */
+export class ExamGradingError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = 'ExamGradingError';
+  }
+}
+
 async function getAuthHeaders(): Promise<HeadersInit> {
   const headers: HeadersInit = { 'Content-Type': 'application/json' };
   const session = (await supabase?.auth.getSession())?.data?.session;
@@ -40,7 +51,7 @@ export async function fetchGradedExamResults(
   const data = (await response.json()) as ExamGradeResponse & { error?: string };
 
   if (!response.ok) {
-    throw new Error(data.error ?? 'No se pudo calificar el examen');
+    throw new ExamGradingError(data.error ?? 'No se pudo calificar el examen', response.status);
   }
 
   return {

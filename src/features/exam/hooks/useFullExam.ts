@@ -7,7 +7,11 @@ import { isDemoUserId } from '@/services/demo/demoCoins';
 import { saveFullExam } from '@/services/persistence';
 import { fetchQuestionsForFullExam } from '@/features/exam/services/QuestionService';
 import { examDurationSeconds, FULL_EXAM_MAX_QUESTIONS } from '@/features/exam/constants/fullExamLimits';
-import { fetchGradedExamResults, gradedToExamQuestion } from '@/features/exam/services/examGradingClient';
+import {
+  ExamGradingError,
+  fetchGradedExamResults,
+  gradedToExamQuestion,
+} from '@/features/exam/services/examGradingClient';
 import { fetchSignedExamTimer } from '@/features/exam/services/examTimerClient';
 import { computeTimeRemainingFromEndsAt } from '@/features/exam/utils/practiceSessionStorage';
 import type { GradedExamAnswer } from '@/features/exam/services/examGradingServer';
@@ -37,6 +41,7 @@ export function useFullExam() {
   const [isFinished, setIsFinished] = useState(false);
   const [gradedResults, setGradedResults] = useState<GradedExamAnswer[] | null>(null);
   const [gradingError, setGradingError] = useState<string | null>(null);
+  const [gradingErrorStatus, setGradingErrorStatus] = useState<number | null>(null);
   const [gradingAttempt, setGradingAttempt] = useState(0);
   const { user } = useAuth();
   const gradingStartedRef = useRef(false);
@@ -79,6 +84,7 @@ export function useFullExam() {
       setExamConfig({ ...config, numQuestions: questionCount });
       setGradedResults(null);
       setGradingError(null);
+      setGradingErrorStatus(null);
       gradingStartedRef.current = false;
       setTimerEndsAt(issued.endsAt);
       setTimerToken(issued.timerToken);
@@ -149,6 +155,7 @@ export function useFullExam() {
         if (!active) return;
         setGradedResults(results);
         setGradingError(null);
+        setGradingErrorStatus(null);
 
         const fullQuestions: ExamQuestion[] = results.map(gradedToExamQuestion);
         const correctCount = results.filter((r) => r.correct).length;
@@ -170,6 +177,7 @@ export function useFullExam() {
         if (!active) return;
         gradingStartedRef.current = false;
         setGradingError(error instanceof Error ? error.message : 'Error al calificar el examen');
+        setGradingErrorStatus(error instanceof ExamGradingError ? error.status : null);
       });
 
     return () => {
@@ -182,6 +190,7 @@ export function useFullExam() {
   const retryGrading = useCallback(() => {
     gradingStartedRef.current = false;
     setGradingError(null);
+    setGradingErrorStatus(null);
     setGradedResults(null);
     setGradingAttempt((attempt) => attempt + 1);
   }, []);
@@ -213,6 +222,7 @@ export function useFullExam() {
     loadingQuestions,
     questionsError,
     gradingError,
+    gradingErrorStatus,
     reloadQuestions,
     retryGrading,
     examConfig,

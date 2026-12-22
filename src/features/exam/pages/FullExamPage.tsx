@@ -12,6 +12,7 @@ export const FullExamPage = () => {
     loadingQuestions,
     questionsError,
     gradingError,
+    gradingErrorStatus,
     reloadQuestions,
     retryGrading,
     examConfig,
@@ -51,13 +52,15 @@ export const FullExamPage = () => {
 
   if (isFinished || showResults) {
     if (gradingError) {
+      // 409: el servidor ya no acepta este intento; repetir el POST no cambia nada.
+      const staleAttempt = gradingErrorStatus === 409;
       return (
         <EmptyState
           icon="exclamation-triangle"
           title="Error al calificar el examen"
           description={gradingError}
-          actionLabel="Reintentar"
-          onAction={retryGrading}
+          actionLabel={staleAttempt ? 'Iniciar intento nuevo' : 'Reintentar'}
+          onAction={staleAttempt ? resetExam : retryGrading}
           className="mx-auto max-w-lg"
         />
       );
