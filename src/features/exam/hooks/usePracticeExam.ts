@@ -32,7 +32,10 @@ export function usePracticeExam() {
     ? { name: shared.name, color: shared.color }
     : { name: SHARED_AREA_INFO['examen-completo'].name, color: SHARED_AREA_INFO['examen-completo'].color };
 
-  const { allQuestions, loadingQuestions, questionsError } = usePracticeExamQuestions(areaStr, practiceDifficulty);
+  const { allQuestions, loadingQuestions, questionsError, reloadQuestions } = usePracticeExamQuestions(
+    areaStr,
+    practiceDifficulty
+  );
 
   const [examConfig, setExamConfig] = useState<ExamConfig | null>(null);
   const [questions, setQuestions] = useState<ExamQuestionPublic[]>([]);
@@ -123,7 +126,7 @@ export function usePracticeExam() {
     [areaStr, searchParams, referrerPath]
   );
 
-  const { gradingError, results, correctCount, percentage, resetGrading } = usePracticeExamGrading({
+  const { gradingError, gradingErrorStatus, results, correctCount, percentage, resetGrading } = usePracticeExamGrading({
     isFinished,
     showResults,
     questions,
@@ -262,6 +265,12 @@ export function usePracticeExam() {
     resetGrading();
   };
 
+  /** 409: some answered question was retired; fetch the current list before the next attempt. */
+  const startFreshAttempt = () => {
+    reloadQuestions();
+    resetExam();
+  };
+
   const timeColor =
     timeRemaining !== null && timeRemaining < 300
       ? 'text-red-500 dark:text-red-400'
@@ -276,6 +285,7 @@ export function usePracticeExam() {
     loadingQuestions: !sessionHydrated || (loadingQuestions && !examConfig),
     questionsError,
     gradingError,
+    gradingErrorStatus,
     startError,
     examConfig,
     questions,
@@ -292,6 +302,7 @@ export function usePracticeExam() {
     handleAnswer,
     handleScrollToQuestion,
     resetExam,
+    startFreshAttempt,
     results,
     correctCount,
     percentage,

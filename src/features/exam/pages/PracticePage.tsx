@@ -31,6 +31,7 @@ export const PracticePage = () => {
     loadingQuestions,
     questionsError,
     gradingError,
+    gradingErrorStatus,
     startError,
     examConfig,
     questions,
@@ -47,6 +48,7 @@ export const PracticePage = () => {
     handleAnswer,
     handleScrollToQuestion,
     resetExam,
+    startFreshAttempt,
     results,
     correctCount,
     percentage,
@@ -78,7 +80,13 @@ export const PracticePage = () => {
 
   if (isFinished || showResults) {
     if (gradingError) {
-      return <PracticeErrorState message={gradingError} onRetry={resetExam} />;
+      // 409: a question was retired; reload the list so it cannot come back in the next attempt.
+      return (
+        <PracticeErrorState
+          message={gradingError}
+          onRetry={gradingErrorStatus === 409 ? startFreshAttempt : resetExam}
+        />
+      );
     }
 
     if (results.length === 0) {

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ExamQuestionDifficulty } from '@/features/exam/data/phaseSkipDifficulty';
-import { fetchQuestionsByRouteArea } from '@/features/exam/services/QuestionService';
+import { fetchQuestionsByRouteArea, invalidateQuestionsByRouteArea } from '@/features/exam/services/QuestionService';
 import type { ExamQuestionPublic } from '@/features/exam/types/question';
 import { captureExamRunnerError } from '@/lib/monitoring/examSentry';
 
@@ -10,6 +10,7 @@ export function usePracticeExamQuestions(areaStr: string, difficulty?: ExamQuest
   const [allQuestions, setAllQuestions] = useState<ExamQuestionPublic[]>([]);
   const [loadingQuestions, setLoadingQuestions] = useState(true);
   const [questionsError, setQuestionsError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -35,7 +36,15 @@ export function usePracticeExamQuestions(areaStr: string, difficulty?: ExamQuest
     return () => {
       active = false;
     };
+  }, [areaStr, difficulty, reloadKey]);
+
+  /** Drops the stale list and cache in the same update so the config never shows retired questions. */
+  const reloadQuestions = useCallback(() => {
+    invalidateQuestionsByRouteArea(areaStr, undefined, difficulty);
+    setAllQuestions([]);
+    setLoadingQuestions(true);
+    setReloadKey((key) => key + 1);
   }, [areaStr, difficulty]);
 
-  return { allQuestions, loadingQuestions, questionsError };
+  return { allQuestions, loadingQuestions, questionsError, reloadQuestions };
 }

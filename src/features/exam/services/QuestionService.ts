@@ -3,6 +3,7 @@ import type { ExamQuestionPublic } from '@/features/exam/types/question';
 import { PRACTICE_AREA_QUESTIONS_FETCH_LIMIT } from '@/features/exam/constants/practiceQuestionLimits';
 import { getApiAuthHeaders } from '@/utils/apiClientAuth';
 import {
+  clearExamQuestionsSessionCache,
   readExamQuestionsSessionCache,
   writeExamQuestionsSessionCache,
 } from '@/features/exam/services/examQuestionsSessionCache';
@@ -34,6 +35,15 @@ export async function fetchQuestionsByRouteArea(
   const questions = await fetchPublicQuestions(params);
   writeExamQuestionsSessionCache(routeArea, limit, questions, difficulty);
   return questions;
+}
+
+/** Drops the cached list so the next fetch reflects questions retired since it was stored. */
+export function invalidateQuestionsByRouteArea(
+  routeArea: string,
+  limit = PRACTICE_AREA_QUESTIONS_FETCH_LIMIT,
+  difficulty?: ExamQuestionDifficulty | null
+): void {
+  clearExamQuestionsSessionCache(routeArea, limit, difficulty);
 }
 
 export async function fetchQuestionsForFullExam(): Promise<ExamQuestionPublic[]> {

@@ -31,6 +31,19 @@ export function readExamQuestionsSessionCache(
   }
 }
 
+export function clearExamQuestionsSessionCache(
+  area: string,
+  limit: number,
+  difficulty?: ExamQuestionDifficulty | null
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(cacheKey(area, limit, difficulty));
+  } catch {
+    // storage unavailable — nothing cached to drop
+  }
+}
+
 export function writeExamQuestionsSessionCache(
   area: string,
   limit: number,
