@@ -6,6 +6,7 @@ import UserSupabaseService from '@/services/supabase/UserSupabaseService';
 import { applyStoredReferralIfNeeded } from '@/services/referrals/applyStoredReferral';
 import { getAggregatedUserData } from '@/services/persistence';
 import { setActiveStreakUserId } from '@/services/streak';
+import { setAttemptIdentity } from '@/storage/attemptOrigin';
 import { mapSupabaseAuthError, REQUIRES_EMAIL_CONFIRMATION } from '@/features/auth/utils/mapSupabaseAuthError';
 import type { AuthContextType, AuthUser } from './authTypes';
 import { mapSupabaseUser } from './authSupabase';
@@ -46,6 +47,7 @@ export function useAuthMethods({
         setError(null);
         throw new Error(REQUIRES_EMAIL_CONFIRMATION);
       }
+      setAttemptIdentity(data.user.id);
       try {
         await UserSupabaseService.createUser(data.user.id, {
           email: data.user.email,
@@ -74,6 +76,7 @@ export function useAuthMethods({
         setError(msg);
         throw new Error(msg);
       }
+      setAttemptIdentity(data.user.id);
       await migrateDemoOnAuth(data.user.id);
       setActiveStreakUserId(data.user.id);
       clearDemoMode();
@@ -109,6 +112,7 @@ export function useAuthMethods({
     if (supabase) {
       await supabase.auth.signOut();
     }
+    setAttemptIdentity(null);
     setActiveStreakUserId(null);
     setUser(null);
   }, [setError, setUser]);

@@ -148,13 +148,15 @@ describe('usePracticeExam: pregunta retirada tras un 409', () => {
     await act(async () => grade.reject(new ExamGradingError('Inicia un intento nuevo.', 409)));
     expect(hook.gradingErrorStatus).toBe(409);
 
+    // El 409 ya retiró la lista de la configuración y pidió la vigente, sin esperar al botón.
+    expect(hook.allQuestions.map((q) => q.id)).not.toContain('a');
+
     act(() => hook.startFreshAttempt());
-    // Mientras llega la lista vigente no se ofrece la configuración con la lista vieja.
     expect(hook.examConfig).toBeNull();
-    expect(hook.loadingQuestions).toBe(true);
-    expect(hook.allQuestions).toEqual([]);
+    expect(hook.allQuestions.map((q) => q.id)).not.toContain('a');
 
     await advance(0);
+    // Una sola petición nueva: el botón no repite la que lanzó el 409.
     expect(questionRequests).toHaveLength(2);
     expect(hook.allQuestions.map((q) => q.id)).toEqual(['b']);
 

@@ -21,7 +21,13 @@ import { AREA_INFO } from '@/shared/constants';
 import { getFullExamExitHref } from '@/features/exam/utils/getPracticeExitHref';
 import { consumePendingFullExamConfig } from '@/features/exam/utils/fullExamConfigStorage';
 import { getSimulacroCompletoSectionHref } from '@/features/exam/utils/simulacroNavigation';
-import { captureAttemptOrigin, isAttemptSessionCurrent } from '@/storage/attemptOrigin';
+import {
+  captureAttemptOrigin,
+  getAttemptIdentity,
+  isAttemptIdentityCurrent,
+  isAttemptSessionCurrent,
+  type AttemptIdentity,
+} from '@/storage/attemptOrigin';
 
 export function useFullExam() {
   const router = useRouter();
@@ -48,6 +54,8 @@ export function useFullExam() {
   const gradingStartedRef = useRef(false);
   /** Bumped only by an explicit retry or a new attempt; a stale request never touches state. */
   const gradingRunRef = useRef(0);
+  /** Account and login session that started the attempt; its answers are never sent for anyone else. */
+  const ownerRef = useRef<AttemptIdentity | null>(null);
 
   const loadQuestions = useCallback(async () => {
     setLoadingQuestions(true);
@@ -71,6 +79,7 @@ export function useFullExam() {
 
   const handleExamStart = useCallback(
     async (config: ExamConfig) => {
+      const identity = getAttemptIdentity();
       const questionCount = Math.min(config.numQuestions, FULL_EXAM_MAX_QUESTIONS, allQuestions.length);
       const selectedQuestions = allQuestions.slice(0, questionCount);
       const durationSec = config.useTimer ? examDurationSeconds(questionCount, config.timePerQuestion) : null;
@@ -80,7 +89,10 @@ export function useFullExam() {
         questionCount,
         attemptType: 'full-exam',
       });
+      // The session changed while the timer was issued: this attempt no longer belongs to anyone here.
+      if (!isAttemptIdentityCurrent(identity)) return;
 
+      ownerRef.current = identity;
       setQuestions(selectedQuestions);
       // Drop the pre-start pool so the client does not keep a 200+ dump in memory mid-session.
       setAllQuestions([]);
@@ -145,11 +157,14 @@ export function useFullExam() {
   useEffect(() => {
     if (!(isFinished || showResults) || questions.length === 0) return;
     if (gradingStartedRef.current) return;
+    // These answers belong to another account or a closed session (also on retry): never send them.
+    const owner = ownerRef.current;
+    if (!owner || !isAttemptIdentityCurrent(owner)) return;
 
     gradingStartedRef.current = true;
     const run = gradingRunRef.current;
     // Late responses never reach another account or a closed session, even after unmount.
-    const origin = captureAttemptOrigin('full-exam');
+    const origin = captureAttemptOrigin('full-exam', owner);
     const isCurrent = () => gradingRunRef.current === run && isAttemptSessionCurrent(origin);
 
     const attemptId = Date.now();
@@ -192,6 +207,27 @@ export function useFullExam() {
         setGradingErrorStatus(error instanceof ExamGradingError ? error.status : null);
       });
   }, [isFinished, showResults, questions, answers, examConfig, gradingAttempt, user?.uid, timerToken]);
+
+  // Account switch with the page still mounted: leave "Calificando" (or the error) and drop the
+  // previous account's answers, so the new account can neither see them nor resend them.
+  useEffect(() => {
+    const owner = ownerRef.current;
+    if (!owner || isAttemptIdentityCurrent(owner)) return;
+    ownerRef.current = null;
+    gradingRunRef.current += 1;
+    gradingStartedRef.current = false;
+    setExamConfig(null);
+    setQuestions([]);
+    setAnswers({});
+    setShowResults(false);
+    setIsFinished(false);
+    setTimerEndsAt(null);
+    setTimerToken(null);
+    setGradedResults(null);
+    setGradingError(null);
+    setGradingErrorStatus(null);
+    router.replace(getSimulacroCompletoSectionHref());
+  }, [user?.uid, router]);
 
   const reloadQuestions = loadQuestions;
 

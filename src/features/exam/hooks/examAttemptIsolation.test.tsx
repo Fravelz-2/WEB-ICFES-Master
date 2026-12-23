@@ -8,11 +8,13 @@ import type { ExamQuestionDifficulty } from '@/features/exam/data/phaseSkipDiffi
 import { savePendingFullExamConfig } from '@/features/exam/utils/fullExamConfigStorage';
 import { loadPracticeSession, savePracticeSession } from '@/features/exam/utils/practiceSessionStorage';
 import { useFullExam } from '@/features/exam/hooks/useFullExam';
+import { fetchSignedExamTimer, type ExamTimerIssue } from '@/features/exam/services/examTimerClient';
 import { usePracticeExam } from '@/features/exam/hooks/usePracticeExam';
 import { syncSavedAttempt } from '@/services/persistence/examPersistence';
 import { recordStreakToday, setActiveStreakUserId } from '@/services/streak/streakService';
 import { getStoredExams, getStoredPractices } from '@/storage/progressAttemptRead';
 import { clearAllData } from '@/storage/progressMaintenance';
+import { setAttemptIdentity } from '@/storage/attemptOrigin';
 
 const params = { area: 'matematicas' };
 let searchParams = new URLSearchParams('etapa=facil');
@@ -115,7 +117,9 @@ function unmount() {
 const saved = () => [...getStoredExams(), ...getStoredPractices()] as Array<{ practiceArea?: string; answers?: unknown }>;
 const cachedIds = (difficulty: ExamQuestionDifficulty = EASY) =>
   readExamQuestionsSessionCache(MATH, 50, difficulty)?.map((q) => q.id) ?? null;
+/** Like the auth provider: the session identity is published before the view sees the account. */
 const switchAccount = (uid: string | null) => {
+  setAttemptIdentity(uid);
   auth = { user: uid ? { uid } : null };
   setActiveStreakUserId(uid);
 };
@@ -129,6 +133,7 @@ const seedSession = (difficulty: ExamQuestionDifficulty, id: string, msLeft: num
     answers: { [id]: 'x' },
     timerEndsAt: Date.now() + msLeft,
     timerToken: null,
+    ownerId: 'usuario-A',
   });
 
 type Mode = 'completo' | 'práctica';
@@ -199,6 +204,17 @@ describe.each<Mode>(['completo', 'práctica'])('%s · 200 tardío ligado a la cu
 
     expect(saved()).toHaveLength(1);
     expect(recordStreakToday).toHaveBeenCalledExactlyOnceWith('usuario-A');
+    expect(syncSavedAttempt).toHaveBeenCalledExactlyOnceWith('usuario-A', expect.anything());
+  });
+
+  it('solo cambia la clave de racha (ausente y luego A): la entrega de A se conserva', async () => {
+    await submitPending(mode);
+    setActiveStreakUserId(null);
+    setActiveStreakUserId('usuario-A');
+    await resolveGrade(0, 'a');
+
+    expect(hookOf(mode).results).toHaveLength(1);
+    expect(saved()).toHaveLength(1);
     expect(syncSavedAttempt).toHaveBeenCalledExactlyOnceWith('usuario-A', expect.anything());
   });
 
@@ -346,7 +362,8 @@ describe('práctica · la pregunta retirada no vuelve tras un 409', () => {
     published = 'b';
     await rejectGrade(0, 409);
     expect(practice.gradingErrorStatus).toBe(409);
-    expect(cachedIds()).toBeNull();
+    // La configuración abierta ya pidió la lista vigente tras el 409.
+    expect(cachedIds()).toEqual(['b']);
     unmount();
 
     await mount('práctica');
@@ -392,5 +409,103 @@ describe('práctica · la pregunta retirada no vuelve tras un 409', () => {
     act(() => practice.resetExam());
     await tick();
     expect(questionRequests).toHaveLength(1);
+  });
+});
+
+describe('práctica · volver a la misma etapa antes de que llegue el 409', () => {
+  it('lista ya leída por la configuración: se descarta y se inicia con la vigente', async () => {
+    await submitPending('práctica');
+    unmount();
+    await mount('práctica');
+    expect(practice.allQuestions.map((q) => q.id)).toEqual(['a']);
+
+    published = 'b';
+    await rejectGrade(0, 409);
+    expect(practice.allQuestions.map((q) => q.id)).toEqual(['b']);
+
+    await act(async () => practice.handleExamStart(config));
+    expect(practice.questions.map((q) => q.id)).toEqual(['b']);
+    expect(loadPracticeSession(MATH, EASY)?.questions.map((q) => q.id)).toEqual(['b']);
+  });
+
+  it('GET de la configuración que termina después del 409: su lista no se usa ni se guarda en caché', async () => {
+    await submitPending('práctica');
+    unmount();
+    sessionStorage.clear();
+    const slowGet = deferred<Response>();
+    pendingGet = slowGet;
+    await mount('práctica');
+
+    published = 'b';
+    await rejectGrade(0, 409);
+    await act(async () => slowGet.resolve(questionsResponse('a')));
+    await tick();
+
+    expect(practice.allQuestions.map((q) => q.id)).toEqual(['b']);
+    expect(cachedIds()).toEqual(['b']);
+    await act(async () => practice.handleExamStart(config));
+    expect(practice.questions.map((q) => q.id)).toEqual(['b']);
+  });
+});
+
+describe('práctica · un solo inicio a la vez', () => {
+  type Issued = ExamTimerIssue;
+  const issue = (timerToken: string): Issued => ({
+    timerToken,
+    startedAt: Date.now(),
+    endsAt: Date.now() + 60_000,
+    questionCount: 1,
+    attemptType: 'practice',
+  });
+
+  it('doble clic en «Comenzar simulacro»: el segundo inicio se ignora y la entrega se guarda', async () => {
+    const first = deferred<Issued>();
+    vi.mocked(fetchSignedExamTimer).mockReturnValueOnce(first.promise);
+    await mount('práctica');
+
+    let starts!: Promise<void>[];
+    act(() => {
+      starts = [practice.handleExamStart(config), practice.handleExamStart(config)];
+    });
+    await act(async () => first.resolve(issue('primero')));
+    await act(async () => void (await Promise.all(starts)));
+    expect(fetchSignedExamTimer).toHaveBeenCalledTimes(1);
+
+    act(() => practice.handleAnswer('a', 'x'));
+    act(() => practice.setShowResults(true));
+    await tick();
+    await resolveGrade(0, 'a');
+
+    expect(gradedAnswers()).toEqual([{ a: 'x' }]);
+    expect(practice.results).toHaveLength(1);
+    expect(saved().map((s) => s.answers)).toEqual([{ a: 'x' }]);
+  });
+
+  it('temporizador superado por abandonar antes de recibirlo: no inicia ni repone la copia', async () => {
+    const first = deferred<Issued>();
+    vi.mocked(fetchSignedExamTimer).mockReturnValueOnce(first.promise);
+    await mount('práctica');
+
+    let start!: Promise<void>;
+    act(() => {
+      start = practice.handleExamStart(config);
+    });
+    act(() => practice.resetExam());
+    await act(async () => first.resolve(issue('tarde')));
+    await act(async () => void (await start));
+
+    expect(practice.examConfig).toBeNull();
+    expect(loadPracticeSession(MATH, EASY)).toBeNull();
+  });
+
+  it('un inicio que falla deja volver a intentarlo', async () => {
+    vi.mocked(fetchSignedExamTimer).mockRejectedValueOnce(new Error('sin reloj'));
+    await mount('práctica');
+    await act(async () => practice.handleExamStart(config));
+    expect(practice.startError).toBe('sin reloj');
+
+    await act(async () => practice.handleExamStart(config));
+    expect(practice.examConfig).not.toBeNull();
+    expect(practice.startError).toBeNull();
   });
 });

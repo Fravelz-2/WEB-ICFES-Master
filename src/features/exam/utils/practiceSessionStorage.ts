@@ -36,6 +36,8 @@ export type PracticeSessionSnapshot = {
   timerEndsAt: number | null;
   /** HMAC timer/start token from POST /api/exam/timer — required for league XP (B3-2). */
   timerToken?: string | null;
+  /** Account that took the attempt; a copy is only restored for that same account. */
+  ownerId?: string | null;
   updatedAt: string;
 };
 
@@ -67,6 +69,7 @@ function isValidSnapshot(parsed: unknown): parsed is PracticeSessionSnapshot {
   if (!s.answers || typeof s.answers !== 'object') return false;
   if (s.timerEndsAt != null && typeof s.timerEndsAt !== 'number') return false;
   if (s.timerToken != null && typeof s.timerToken !== 'string') return false;
+  if (s.ownerId != null && typeof s.ownerId !== 'string') return false;
   return true;
 }
 

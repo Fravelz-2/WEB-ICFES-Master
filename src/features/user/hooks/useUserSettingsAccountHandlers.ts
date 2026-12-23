@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/context/AuthContext';
 import { useProgress } from '@/features/user/hooks/useProgress';
 import { useExam } from '@/features/exam/hooks/useExam';
 import { clearLocalClientData } from '@/services/persistence/clearLocalClientData';
+import { setActiveStreakUserId } from '@/services/streak/streakService';
 import { isSupabaseConfigured } from '@/services/persistence/supabaseConfigured';
 import { isSupportCategory } from '@/features/user/constants/supportRequestConstants';
 import { submitSupportRequest } from '@/services/support/supportRequestService';
@@ -103,6 +104,8 @@ export function useUserSettingsAccountHandlers(state: SettingsState) {
       await resetProgress();
       await resetUserExams();
       clearLocalClientData(authUser?.uid);
+      // Only progress is erased: the account stays signed in, so its streak marker stays too.
+      if (authUser?.uid) setActiveStreakUserId(authUser.uid);
       sessionStorage.clear();
       showMessage('Todos tus datos han sido eliminados', 'success');
       setShowDeleteModal(false);

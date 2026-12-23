@@ -101,19 +101,9 @@ export function getActiveStreakUserId(): string | null {
   return localStorage.getItem('icfes_active_streak_user');
 }
 
-const ACTIVE_SESSION_EPOCH_KEY = 'icfes_active_session_epoch';
-
-/** Changes on every login, logout or account switch (shared across tabs); pending writes compare it. */
-export function getActiveSessionEpoch(): string {
-  if (typeof window === 'undefined') return '0';
-  return localStorage.getItem(ACTIVE_SESSION_EPOCH_KEY) ?? '0';
-}
-
+/** Streak marker only; attempt ownership follows the auth session (see storage/attemptOrigin). */
 export function setActiveStreakUserId(userId: string | null): void {
   if (typeof window === 'undefined') return;
-  if (getActiveStreakUserId() !== userId) {
-    localStorage.setItem(ACTIVE_SESSION_EPOCH_KEY, String(Number(getActiveSessionEpoch()) + 1));
-  }
   if (userId) localStorage.setItem('icfes_active_streak_user', userId);
   else localStorage.removeItem('icfes_active_streak_user');
 }

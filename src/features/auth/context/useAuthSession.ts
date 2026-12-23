@@ -6,6 +6,7 @@ import UserSupabaseService from '@/services/supabase/UserSupabaseService';
 import { applyStoredReferralIfNeeded } from '@/services/referrals/applyStoredReferral';
 import { setActiveStreakUserId } from '@/services/streak';
 import { isSupabaseAuthConfigured } from '@/features/auth/utils/isSupabaseAuthConfigured';
+import { setAttemptIdentity } from '@/storage/attemptOrigin';
 import type { AuthUser } from './authTypes';
 import { mapSupabaseUser, getOAuthProfileImage } from './authSupabase';
 
@@ -43,6 +44,8 @@ export function useAuthSession({ setUser, setLoading, clearDemoMode, migrateDemo
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       const nextUser = resolveAuthUser(session?.user ?? null);
+      // Before the view sees the account: pending attempts of another account or session are dropped.
+      setAttemptIdentity(session?.user?.id ?? null);
       setUser((prev) => (isSameAuthUser(prev, nextUser) ? prev : nextUser));
       setLoading(false);
       // Expired or remote sign-out: end the active session so pending attempt writes are dropped.
@@ -71,6 +74,7 @@ export function useAuthSession({ setUser, setLoading, clearDemoMode, migrateDemo
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       const nextUser = resolveAuthUser(session?.user ?? null);
+      setAttemptIdentity(session?.user?.id ?? null);
       setUser((prev) => (isSameAuthUser(prev, nextUser) ? prev : nextUser));
       if (session?.user) {
         setActiveStreakUserId(session.user.id);

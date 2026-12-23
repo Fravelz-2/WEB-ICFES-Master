@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ExamSupabaseService from '@/services/supabase/ExamSupabaseService';
 import { resetUserExams, syncSavedAttempt } from '@/services/persistence/examPersistence';
 import { setActiveStreakUserId } from '@/services/streak/streakService';
-import { captureAttemptOrigin } from '@/storage/attemptOrigin';
+import { captureAttemptOrigin, setAttemptIdentity } from '@/storage/attemptOrigin';
 import { getStoredExams, getStoredPractices } from '@/storage/progressAttemptRead';
 import { saveFullExam, savePractice } from '@/storage/progressAttemptStorage';
 
@@ -29,6 +29,7 @@ vi.mock('@/services/streak/streakService', async (importOriginal) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  setAttemptIdentity('usuario-A');
   setActiveStreakUserId('usuario-A');
 });
 

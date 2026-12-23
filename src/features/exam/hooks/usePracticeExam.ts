@@ -18,6 +18,8 @@ import { AREA_INFO as SHARED_AREA_INFO } from '@/shared/constants/areaInfo';
 import { usePracticeExamQuestions } from './usePracticeExamQuestions';
 import { usePracticeExamGrading } from './usePracticeExamGrading';
 import { captureExamRunnerError } from '@/lib/monitoring/examSentry';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { getAttemptIdentity, isAttemptIdentityCurrent, type AttemptIdentity } from '@/storage/attemptOrigin';
 
 export function usePracticeExam() {
   const { area } = useParams<{ area: string }>();
@@ -32,10 +34,10 @@ export function usePracticeExam() {
     ? { name: shared.name, color: shared.color }
     : { name: SHARED_AREA_INFO['examen-completo'].name, color: SHARED_AREA_INFO['examen-completo'].color };
 
-  const { allQuestions, loadingQuestions, questionsError, reloadQuestions } = usePracticeExamQuestions(
-    areaStr,
-    practiceDifficulty
-  );
+  const { allQuestions, loadingQuestions, questionsError, reloadQuestions, isQuestionListCurrent } =
+    usePracticeExamQuestions(areaStr, practiceDifficulty);
+  const { user } = useAuth();
+  const accountUid = user?.uid ?? null;
 
   const [examConfig, setExamConfig] = useState<ExamConfig | null>(null);
   const [questions, setQuestions] = useState<ExamQuestionPublic[]>([]);
@@ -64,9 +66,17 @@ export function usePracticeExam() {
   });
   liveRef.current = { examConfig, questions, answers, timerEndsAt, timerToken, isFinished, showResults };
 
-  // Until hydration catches up with a new area or difficulty, the state still holds the previous
-  // attempt: no effect may grade, autosave or clear with it under the new key.
-  const practiceKey = `${areaStr}:${practiceDifficulty ?? 'all'}`;
+  /** Account and login session the attempt in state belongs to; its answers never go to anyone else. */
+  const [owner, setOwner] = useState<AttemptIdentity | null>(null);
+  const ownerRef = useRef<AttemptIdentity | null>(null);
+  ownerRef.current = owner;
+  /** Bumped on every start, reset and hydration: a timer issued for an overtaken start is dropped. */
+  const startSeqRef = useRef(0);
+  const startingRef = useRef(false);
+
+  // Until hydration catches up with a new account, area or difficulty, the state still holds the
+  // previous attempt: no effect may grade, autosave or clear with it under the new key.
+  const practiceKey = `${accountUid ?? '-'}:${areaStr}:${practiceDifficulty ?? 'all'}`;
   const sessionHydrated = hydratedKey === practiceKey;
   const practiceKeyRef = useRef(practiceKey);
   practiceKeyRef.current = practiceKey;
@@ -86,6 +96,7 @@ export function usePracticeExam() {
   const { gradingError, gradingErrorStatus, results, correctCount, percentage, resetGrading, detachGrading } =
     usePracticeExamGrading({
       enabled: sessionHydrated,
+      owner,
       isFinished,
       showResults,
       questions,
@@ -101,8 +112,13 @@ export function usePracticeExam() {
   useEffect(() => {
     // A request still pending for the previous key keeps its own save but no longer drives this view.
     detachGrading();
+    startSeqRef.current += 1;
 
-    const hydrated = hydratePracticeSessionFromStorage(areaStr, practiceDifficulty);
+    const identity = getAttemptIdentity();
+    const stored = hydratePracticeSessionFromStorage(areaStr, practiceDifficulty);
+    // Another account's copy (or one without owner) is never restored, shown or submitted here.
+    const hydrated = stored && identity.uid && stored.ownerId === identity.uid ? stored : null;
+    setOwner(hydrated ? identity : null);
     if (hydrated) {
       setExamConfig(hydrated.examConfig);
       setQuestions(hydrated.questions);
@@ -136,8 +152,8 @@ export function usePracticeExam() {
       setStartError(null);
     }
 
-    setHydratedKey(`${areaStr}:${practiceDifficulty ?? 'all'}`);
-  }, [areaStr, practiceDifficulty, detachGrading]);
+    setHydratedKey(`${accountUid ?? '-'}:${areaStr}:${practiceDifficulty ?? 'all'}`);
+  }, [accountUid, areaStr, practiceDifficulty, detachGrading]);
 
   const exitHref = useMemo(
     () =>
@@ -155,10 +171,14 @@ export function usePracticeExam() {
       selectedQuestions: ExamQuestionPublic[],
       nextAnswers: Record<string, string>,
       endsAt: number | null,
-      token: string | null
+      token: string | null,
+      attemptOwner: AttemptIdentity | null
     ) => {
+      // Only the attempt's own account and session may write its copy.
+      if (!attemptOwner?.uid || !isAttemptIdentityCurrent(attemptOwner)) return;
       savePracticeSession({
         state: 'in_progress',
+        ownerId: attemptOwner.uid,
         areaSlug: areaStr,
         difficulty: practiceDifficulty,
         examConfig: config,
@@ -173,12 +193,19 @@ export function usePracticeExam() {
 
   const handleExamStart = useCallback(
     async (config: ExamConfig) => {
+      // A second click while the first timer is being issued must not start a parallel attempt.
+      if (startingRef.current) return;
+      // The list was invalidated by a 409 (retired question): wait for the reload.
+      if (!isQuestionListCurrent()) return;
       const startKey = practiceKeyRef.current;
+      const startSeq = ++startSeqRef.current;
+      const identity = getAttemptIdentity();
       const selectedQuestions = allQuestions.slice(0, config.numQuestions);
       const durationSec = config.useTimer
         ? examDurationSeconds(selectedQuestions.length, config.timePerQuestion)
         : null;
       setStartError(null);
+      startingRef.current = true;
 
       try {
         const issued = await fetchSignedExamTimer({
@@ -188,9 +215,13 @@ export function usePracticeExam() {
         });
         // The area or difficulty changed while the timer was issued: do not start under the new key.
         if (practiceKeyRef.current !== startKey) return;
+        // Overtaken by another start, a reset or a hydration, or the session changed: drop this timer.
+        if (startSeqRef.current !== startSeq || !isAttemptIdentityCurrent(identity)) return;
+        if (!isQuestionListCurrent()) return;
         const endsAt = issued.endsAt;
         const remainingSec = endsAt != null ? computeTimeRemainingFromEndsAt(endsAt) : null;
 
+        setOwner(identity);
         setQuestions(selectedQuestions);
         setExamConfig(config);
         setAnswers({});
@@ -200,13 +231,16 @@ export function usePracticeExam() {
         setTimerEndsAt(endsAt);
         setTimerToken(issued.timerToken);
         setTimeRemaining(remainingSec);
-        persistInProgress(config, selectedQuestions, {}, endsAt, issued.timerToken);
+        persistInProgress(config, selectedQuestions, {}, endsAt, issued.timerToken, identity);
       } catch (error: unknown) {
+        if (startSeqRef.current !== startSeq) return;
         captureExamRunnerError(error, { phase: 'load', area: areaStr });
         setStartError(error instanceof Error ? error.message : 'No se pudo iniciar el timer firmado');
+      } finally {
+        startingRef.current = false;
       }
     },
-    [allQuestions, resetGrading, persistInProgress, areaStr]
+    [allQuestions, resetGrading, persistInProgress, areaStr, isQuestionListCurrent]
   );
 
   // Tick from wall clock against absolute timerEndsAt (not decrementing interval state).
@@ -236,7 +270,14 @@ export function usePracticeExam() {
     const id = window.setInterval(() => {
       const live = liveRef.current;
       if (!live.examConfig || live.isFinished || live.showResults) return;
-      persistInProgress(live.examConfig, live.questions, live.answers, live.timerEndsAt, live.timerToken);
+      persistInProgress(
+        live.examConfig,
+        live.questions,
+        live.answers,
+        live.timerEndsAt,
+        live.timerToken,
+        ownerRef.current
+      );
     }, 15_000);
 
     return () => window.clearInterval(id);
@@ -253,7 +294,7 @@ export function usePracticeExam() {
     setAnswers((prev) => {
       const next = { ...prev, [questionId]: answer };
       if (examConfig) {
-        persistInProgress(examConfig, questions, next, timerEndsAt, timerToken);
+        persistInProgress(examConfig, questions, next, timerEndsAt, timerToken, owner);
       }
       return next;
     });
@@ -266,6 +307,8 @@ export function usePracticeExam() {
   const resetExam = () => {
     // abandoned → clear snapshot
     clearPracticeSession(areaStr, practiceDifficulty);
+    startSeqRef.current += 1;
+    setOwner(null);
     setExamConfig(null);
     setQuestions([]);
     setAnswers({});
@@ -282,7 +325,8 @@ export function usePracticeExam() {
 
   /** 409: some answered question was retired; fetch the current list before the next attempt. */
   const startFreshAttempt = () => {
-    reloadQuestions();
+    // The 409 already invalidated the list and triggered its reload; only fetch again if that has not landed.
+    if (!isQuestionListCurrent()) reloadQuestions();
     resetExam();
   };
 

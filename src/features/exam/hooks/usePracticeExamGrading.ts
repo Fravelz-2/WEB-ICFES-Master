@@ -15,11 +15,18 @@ import type { ExamQuestionDifficulty } from '@/features/exam/data/phaseSkipDiffi
 import type { ExamConfig } from '@/features/exam/types';
 import type { ExamQuestion, ExamQuestionPublic } from '@/features/exam/types/question';
 import { captureExamRunnerError } from '@/lib/monitoring/examSentry';
-import { captureAttemptOrigin, isAttemptSessionCurrent } from '@/storage/attemptOrigin';
+import {
+  captureAttemptOrigin,
+  isAttemptIdentityCurrent,
+  isAttemptSessionCurrent,
+  type AttemptIdentity,
+} from '@/storage/attemptOrigin';
 
 type GradingParams = {
   /** False while the hook still holds the state of another area or difficulty. */
   enabled: boolean;
+  /** Account and session the attempt belongs to; nothing is sent once they are no longer current. */
+  owner: AttemptIdentity | null;
   isFinished: boolean;
   showResults: boolean;
   questions: ExamQuestionPublic[];
@@ -36,6 +43,7 @@ type PendingGrading = { showInView: boolean; save: boolean };
 
 export function usePracticeExamGrading({
   enabled,
+  owner,
   isFinished,
   showResults,
   questions,
@@ -59,12 +67,14 @@ export function usePracticeExamGrading({
     if (!enabled) return;
     if (!(isFinished || showResults) || questions.length === 0) return;
     if (gradingStartedRef.current) return;
+    // These answers belong to another account or a closed session: never send them.
+    if (!owner || !isAttemptIdentityCurrent(owner)) return;
 
     gradingStartedRef.current = true;
     const pending: PendingGrading = { showInView: true, save: true };
     pendingRef.current = pending;
     // Late responses never reach another account or a closed session, even after unmount.
-    const origin = captureAttemptOrigin('practice');
+    const origin = captureAttemptOrigin('practice', owner);
     const sameSession = () => isAttemptSessionCurrent(origin);
     const originArea = areaStr;
     const originDifficulty = difficulty;
@@ -119,7 +129,20 @@ export function usePracticeExamGrading({
         setGradingError(error instanceof Error ? error.message : 'Error al calificar el examen');
         setGradingErrorStatus(error instanceof ExamGradingError ? error.status : null);
       });
-  }, [enabled, isFinished, showResults, questions, answers, examConfig, areaStr, areaName, difficulty, user?.uid, timerToken]);
+  }, [
+    enabled,
+    owner,
+    isFinished,
+    showResults,
+    questions,
+    answers,
+    examConfig,
+    areaStr,
+    areaName,
+    difficulty,
+    user?.uid,
+    timerToken,
+  ]);
 
   const clearGradingView = useCallback(() => {
     setGradedResults(null);
