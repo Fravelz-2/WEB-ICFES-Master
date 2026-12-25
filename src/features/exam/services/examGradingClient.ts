@@ -61,6 +61,8 @@ export async function fetchGradedExamResults(
   owner?: ExamGradeOwner
 ): Promise<ExamGradeResponse> {
   const headers = await getAuthHeaders(owner);
+  // Last synchronous check before the request leaves.
+  if (owner && !owner.isCurrent()) throw new ExamGradingCancelledError();
   const response = await fetch('/api/exam/grade/', {
     method: 'POST',
     headers,

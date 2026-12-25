@@ -37,8 +37,12 @@ vi.mock('@/services/exam/examSyncService', async (importOriginal) => ({
   syncAttemptToSupabase: vi.fn(async () => true),
   rebuildUserProgress: vi.fn(async () => {}),
 }));
+const streakRead = vi.hoisted(() => ({ gate: null as null | Promise<null> }));
 vi.mock('@/services/supabase/GamificationSupabaseService', () => ({
-  default: { getStreak: async () => null, updateStreak: async () => {} },
+  default: {
+    getStreak: async () => (streakRead.gate ? streakRead.gate : null),
+    updateStreak: async () => {},
+  },
 }));
 vi.mock('@/services/persistence/streakShieldPersistence', () => ({
   getStreakShieldCount: async () => 0,
@@ -93,6 +97,7 @@ function switchTo(uid: string) {
 const answersOf = (records: unknown[]) => records.map((r) => (r as { answers?: unknown }).answers);
 
 beforeEach(() => {
+  streakRead.gate = null;
   vi.clearAllMocks();
   localStorage.clear();
   sessionStorage.clear();
@@ -201,5 +206,27 @@ describe('logros tras guardar', () => {
     );
     await flush();
     expect(vi.mocked(syncAchievementsFromGameplay).mock.calls.map((c) => c[0])).toEqual([B]);
+  });
+});
+
+describe('logros con la racha remota en espera', () => {
+  it('A guarda, se cambia a B mientras se lee la racha remota de A: no se piden logros ni progreso con los datos de B', async () => {
+    switchTo(B);
+    await saveAs(B);
+    vi.mocked(syncAchievementsFromGameplay).mockClear();
+    let release!: (value: null) => void;
+    streakRead.gate = new Promise<null>((resolve) => {
+      release = resolve;
+    });
+    switchTo(A);
+    savePractice(
+      { id: 1, questions: [], answers: { a: 'x' }, correctCount: 0, percentage: 0, totalQuestions: 1 },
+      captureAttemptOrigin('practice')
+    );
+    switchTo(B);
+    release(null);
+    await flush();
+    expect(syncAchievementsFromGameplay).not.toHaveBeenCalled();
+    expect(localStorage.getItem('icfes_progress') ?? '').not.toContain('"ownerId":"' + A + '"');
   });
 });

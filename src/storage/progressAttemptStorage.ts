@@ -1,6 +1,6 @@
 import type { LocalAttemptRecord } from '@/services/demo/mapLocalAttemptToExamResult';
 import { recordStreakToday } from '@/services/streak/streakService';
-import { isAttemptOriginCurrent, type AttemptOrigin } from './attemptOrigin';
+import { isAttemptOriginCurrent, isAttemptSessionCurrent, type AttemptOrigin } from './attemptOrigin';
 import { syncAchievementsAfterGameplay } from './progressAchievementSync';
 import { updateProgress } from './progressCompute';
 import { currentAttemptOwner, readAllAttemptRecords } from './progressAttemptRead';
@@ -41,6 +41,9 @@ function persistAttempt(
   localStorage.setItem(storageKey, JSON.stringify(stored));
 
   void recordStreakToday(scope).then(() => {
+    // The streak read may wait on the network: if the session changed meanwhile, the current
+    // owner's records are someone else's, so neither progress nor achievements are computed here.
+    if (origin && !isAttemptSessionCurrent(origin)) return;
     updateProgress();
     syncAchievementsAfterGameplay(scope);
   });

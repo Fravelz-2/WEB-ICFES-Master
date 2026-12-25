@@ -779,6 +779,24 @@ describe('práctica · inicio bloqueado por un temporizador anterior', () => {
   });
 });
 
+describe('práctica · temporizador de un montaje anterior', () => {
+  it('salir antes de recibir el temporizador, volver, iniciar y responder: el temporizador viejo no vacía la copia', async () => {
+    await go('práctica');
+    const gate = deferred<void>();
+    h.timerGate = gate;
+    await click('Iniciar');
+    await go(null);
+    await go('práctica');
+    await click('Iniciar');
+    await click('Responder');
+    expect(loadPracticeSession(AREA, LEVEL)?.answers).toEqual({ a: 'x' });
+    await act(async () => gate.resolve());
+    await tick();
+    expect(loadPracticeSession(AREA, LEVEL)?.answers).toEqual({ a: 'x' });
+    expect(div.textContent).toContain('a=x');
+  });
+});
+
 describe('completo · cambio de cuenta durante la emisión del temporizador', () => {
   it('A→B con el temporizador de A pendiente: B vuelve a la configuración en vez de quedar en «Cargando»', async () => {
     savePendingFullExamConfig(cfg);
