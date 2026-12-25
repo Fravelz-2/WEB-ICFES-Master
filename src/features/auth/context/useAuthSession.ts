@@ -40,9 +40,13 @@ export function useAuthSession({ setUser, setLoading, clearDemoMode, migrateDemo
       return;
     }
 
+    /** Account reported by the latest auth event; undefined until one arrives. */
+    let latestEventUid: string | null | undefined;
+
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      latestEventUid = session?.user?.id ?? null;
       const nextUser = resolveAuthUser(session?.user ?? null);
       // Before the view sees the account: pending attempts of another account or session are dropped.
       setAttemptIdentity(session?.user?.id ?? null);
@@ -73,6 +77,12 @@ export function useAuthSession({ setUser, setLoading, clearDemoMode, migrateDemo
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      // An auth event already reported another account: this initial read is stale and must not
+      // end that session (nor drop its pending attempts) or put a previous account back.
+      if (latestEventUid !== undefined && latestEventUid !== (session?.user?.id ?? null)) {
+        setLoading(false);
+        return;
+      }
       const nextUser = resolveAuthUser(session?.user ?? null);
       setAttemptIdentity(session?.user?.id ?? null);
       setUser((prev) => (isSameAuthUser(prev, nextUser) ? prev : nextUser));

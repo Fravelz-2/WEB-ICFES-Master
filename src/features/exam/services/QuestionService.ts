@@ -25,6 +25,8 @@ async function fetchPublicQuestions(params: URLSearchParams): Promise<ExamQuesti
 /** Bumped on each invalidation so a GET that started before it cannot refill the key. */
 const cacheGenerations = new Map<string, number>();
 const invalidationListeners = new Set<(key: string) => void>();
+/** GET in flight per key and generation: concurrent readers of the same generation share it. */
+const inflightGets = new Map<string, { generation: number; promise: Promise<ExamQuestionPublic[]> }>();
 /** A GET overtaken by this many invalidations in a row gives up instead of looping. */
 const MAX_STALE_REFETCHES = 3;
 
@@ -71,7 +73,16 @@ export async function fetchQuestionsByRouteAreaVersioned(
 
     const params = new URLSearchParams({ area: routeArea, limit: String(limit) });
     if (difficulty) params.set('difficulty', difficulty);
-    const questions = await fetchPublicQuestions(params);
+    const key = generationKey(routeArea, limit, difficulty);
+    let inflight = inflightGets.get(key);
+    if (!inflight || inflight.generation !== generation) {
+      const promise = fetchPublicQuestions(params).finally(() => {
+        if (inflightGets.get(key)?.promise === promise) inflightGets.delete(key);
+      });
+      inflight = { generation, promise };
+      inflightGets.set(key, inflight);
+    }
+    const questions = await inflight.promise;
     // Invalidated while in flight: the list may hold a retired question, so neither cache nor return it.
     if (getQuestionsGeneration(routeArea, limit, difficulty) === generation) {
       writeExamQuestionsSessionCache(routeArea, limit, questions, difficulty);

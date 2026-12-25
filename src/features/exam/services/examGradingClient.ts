@@ -27,9 +27,26 @@ export class ExamGradingError extends Error {
   }
 }
 
-async function getAuthHeaders(): Promise<HeadersInit> {
+/** Account the answers belong to, and a check that its attempt and session are still current. */
+export type ExamGradeOwner = { uid: string | null; isCurrent: () => boolean };
+
+/** The answers were not sent: the session changed, closed or does not belong to the attempt's owner. */
+export class ExamGradingCancelledError extends Error {
+  constructor() {
+    super('La sesión cambió antes de enviar el examen. No se enviaron tus respuestas.');
+    this.name = 'ExamGradingCancelledError';
+  }
+}
+
+async function getAuthHeaders(owner?: ExamGradeOwner): Promise<HeadersInit> {
   const headers: HeadersInit = { 'Content-Type': 'application/json' };
   const session = (await supabase?.auth.getSession())?.data?.session;
+
+  // Checked after the session read, right before the POST: another account's token, a closed
+  // session or a superseded attempt never carries these answers.
+  if (owner && ((session?.user?.id ?? null) !== owner.uid || !owner.isCurrent())) {
+    throw new ExamGradingCancelledError();
+  }
 
   if (session?.access_token) {
     headers.Authorization = `Bearer ${session.access_token}`;
@@ -40,11 +57,13 @@ async function getAuthHeaders(): Promise<HeadersInit> {
 
 export async function fetchGradedExamResults(
   answers: Record<string, string>,
-  options?: ExamGradeOptions
+  options?: ExamGradeOptions,
+  owner?: ExamGradeOwner
 ): Promise<ExamGradeResponse> {
+  const headers = await getAuthHeaders(owner);
   const response = await fetch('/api/exam/grade/', {
     method: 'POST',
-    headers: await getAuthHeaders(),
+    headers,
     body: JSON.stringify({ answers, awardActivity: options?.awardActivity }),
   });
 

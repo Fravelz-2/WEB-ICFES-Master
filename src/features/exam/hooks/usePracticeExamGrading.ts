@@ -81,12 +81,17 @@ export function usePracticeExamGrading({
 
     const attemptId = Date.now();
 
-    void fetchGradedExamResults(answers, {
-      awardActivity:
-        user?.uid && !isDemoUserId(user.uid)
-          ? { attemptType: 'practice', attemptId, timerToken: timerToken ?? undefined }
-          : undefined,
-    })
+    void fetchGradedExamResults(
+      answers,
+      {
+        awardActivity:
+          user?.uid && !isDemoUserId(user.uid)
+            ? { attemptType: 'practice', attemptId, timerToken: timerToken ?? undefined }
+            : undefined,
+      },
+      // Abandoned or reset attempts (save switched off) are not sent either.
+      { uid: owner.uid, isCurrent: () => pending.save && sameSession() }
+    )
       .then(({ results }) => {
         if (!sameSession()) return;
         if (pending.showInView) {

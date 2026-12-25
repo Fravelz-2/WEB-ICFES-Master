@@ -56,6 +56,8 @@ export function useFullExam() {
   const gradingRunRef = useRef(0);
   /** Account and login session that started the attempt; its answers are never sent for anyone else. */
   const ownerRef = useRef<AttemptIdentity | null>(null);
+  /** Bumped on unmount: a timer issued for an unmounted page neither starts nor navigates. */
+  const startSeqRef = useRef(0);
 
   const loadQuestions = useCallback(async () => {
     setLoadingQuestions(true);
@@ -80,6 +82,7 @@ export function useFullExam() {
   const handleExamStart = useCallback(
     async (config: ExamConfig) => {
       const identity = getAttemptIdentity();
+      const startSeq = startSeqRef.current;
       const questionCount = Math.min(config.numQuestions, FULL_EXAM_MAX_QUESTIONS, allQuestions.length);
       const selectedQuestions = allQuestions.slice(0, questionCount);
       const durationSec = config.useTimer ? examDurationSeconds(questionCount, config.timePerQuestion) : null;
@@ -89,8 +92,13 @@ export function useFullExam() {
         questionCount,
         attemptType: 'full-exam',
       });
+      if (startSeqRef.current !== startSeq) return;
       // The session changed while the timer was issued: this attempt no longer belongs to anyone here.
-      if (!isAttemptIdentityCurrent(identity)) return;
+      // The pending config was already consumed, so go back to the configuration instead of loading forever.
+      if (!isAttemptIdentityCurrent(identity)) {
+        router.replace(getSimulacroCompletoSectionHref());
+        return;
+      }
 
       ownerRef.current = identity;
       setQuestions(selectedQuestions);
@@ -108,7 +116,14 @@ export function useFullExam() {
       setIsFinished(false);
       setAnswers({});
     },
-    [allQuestions]
+    [allQuestions, router]
+  );
+
+  useEffect(
+    () => () => {
+      startSeqRef.current += 1;
+    },
+    []
   );
 
   useEffect(() => {
@@ -169,12 +184,16 @@ export function useFullExam() {
 
     const attemptId = Date.now();
 
-    void fetchGradedExamResults(answers, {
-      awardActivity:
-        user?.uid && !isDemoUserId(user.uid)
-          ? { attemptType: 'full-exam', attemptId, timerToken: timerToken ?? undefined }
-          : undefined,
-    })
+    void fetchGradedExamResults(
+      answers,
+      {
+        awardActivity:
+          user?.uid && !isDemoUserId(user.uid)
+            ? { attemptType: 'full-exam', attemptId, timerToken: timerToken ?? undefined }
+            : undefined,
+      },
+      { uid: owner.uid, isCurrent }
+    )
       .then(({ results }) => {
         if (!isCurrent()) return;
         setGradedResults(results);

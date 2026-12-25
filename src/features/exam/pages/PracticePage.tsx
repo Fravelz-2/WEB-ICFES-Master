@@ -60,7 +60,8 @@ export const PracticePage = () => {
     return <ExamPageSkeleton questionCount={5} />;
   }
 
-  if (questionsError) {
+  // The question list only feeds the configuration: a failed (re)load never hides an attempt in progress or its result.
+  if (questionsError && !examConfig) {
     return <PracticeErrorState message={questionsError} onRetry={() => window.location.reload()} />;
   }
 

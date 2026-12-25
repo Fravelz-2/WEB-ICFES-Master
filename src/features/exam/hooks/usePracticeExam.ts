@@ -72,7 +72,11 @@ export function usePracticeExam() {
   ownerRef.current = owner;
   /** Bumped on every start, reset and hydration: a timer issued for an overtaken start is dropped. */
   const startSeqRef = useRef(0);
-  const startingRef = useRef(false);
+  /**
+   * Start waiting for its timer. It only blocks another start for the same session, stage and
+   * question list; once overtaken (account, stage or list changed, reset, unmount) it no longer does.
+   */
+  const startingRef = useRef<{ seq: number; key: string; list: ExamQuestionPublic[] } | null>(null);
 
   // Until hydration catches up with a new account, area or difficulty, the state still holds the
   // previous attempt: no effect may grade, autosave or clear with it under the new key.
@@ -194,7 +198,15 @@ export function usePracticeExam() {
   const handleExamStart = useCallback(
     async (config: ExamConfig) => {
       // A second click while the first timer is being issued must not start a parallel attempt.
-      if (startingRef.current) return;
+      const starting = startingRef.current;
+      if (
+        starting &&
+        starting.seq === startSeqRef.current &&
+        starting.key === practiceKeyRef.current &&
+        starting.list === allQuestions
+      ) {
+        return;
+      }
       // The list was invalidated by a 409 (retired question): wait for the reload.
       if (!isQuestionListCurrent()) return;
       const startKey = practiceKeyRef.current;
@@ -205,7 +217,8 @@ export function usePracticeExam() {
         ? examDurationSeconds(selectedQuestions.length, config.timePerQuestion)
         : null;
       setStartError(null);
-      startingRef.current = true;
+      const mine = { seq: startSeq, key: startKey, list: allQuestions };
+      startingRef.current = mine;
 
       try {
         const issued = await fetchSignedExamTimer({
@@ -237,10 +250,19 @@ export function usePracticeExam() {
         captureExamRunnerError(error, { phase: 'load', area: areaStr });
         setStartError(error instanceof Error ? error.message : 'No se pudo iniciar el timer firmado');
       } finally {
-        startingRef.current = false;
+        // Only this start releases its own lock; an older one finishing late must not reopen a newer one.
+        if (startingRef.current === mine) startingRef.current = null;
       }
     },
     [allQuestions, resetGrading, persistInProgress, areaStr, isQuestionListCurrent]
+  );
+
+  // Leaving the page overtakes a pending start: its timer must not overwrite the copy afterwards.
+  useEffect(
+    () => () => {
+      startSeqRef.current += 1;
+    },
+    []
   );
 
   // Tick from wall clock against absolute timerEndsAt (not decrementing interval state).
@@ -325,8 +347,9 @@ export function usePracticeExam() {
 
   /** 409: some answered question was retired; fetch the current list before the next attempt. */
   const startFreshAttempt = () => {
-    // The 409 already invalidated the list and triggered its reload; only fetch again if that has not landed.
-    if (!isQuestionListCurrent()) reloadQuestions();
+    // The 409 already invalidated the list and triggered its reload: reuse that GET while it is pending,
+    // and only fetch again if no reload is running and the list held is still the invalidated one.
+    if (!loadingQuestions && !isQuestionListCurrent()) reloadQuestions();
     resetExam();
   };
 

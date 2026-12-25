@@ -55,6 +55,13 @@ const h = vi.hoisted(() => ({
   reset1: null as null | { promise: Promise<unknown> },
   reset2: null as null | { promise: Promise<unknown> },
   settingsCtx: null as unknown,
+  /** Next getSession() made after mount (the grading client's header read) waits for this. */
+  gradeSession: null as null | { promise: Promise<unknown> },
+  /** Next signed timer request waits for this. */
+  timerGate: null as null | { promise: Promise<void> },
+  timerCalls: 0,
+  /** Replies for the next question GETs, in order; empty means 200 with `question`. */
+  questionReplies: [] as Array<() => Response | Promise<Response>>,
 }));
 const router = { replace: vi.fn(), push: vi.fn() };
 const params = { area: AREA };
@@ -71,6 +78,11 @@ vi.mock('@/config/supabase', () => ({
         if (h.initial) {
           const wait = h.initial;
           h.initial = null;
+          return wait.promise;
+        }
+        if (h.gradeSession) {
+          const wait = h.gradeSession;
+          h.gradeSession = null;
           return wait.promise;
         }
         const id = h.uid;
@@ -161,7 +173,15 @@ vi.mock('@/components/SignInRequiredBlock', () => ({ default: () => <p>Acceso re
 vi.mock('@/shared/components/LoadingState', () => ({ LoadingState: ({ label }: { label: string }) => <p>{label}</p> }));
 vi.mock('@/utils/apiClientAuth', () => ({ getApiAuthHeaders: async () => ({}) }));
 vi.mock('@/features/exam/services/examTimerClient', () => ({
-  fetchSignedExamTimer: async () => ({ endsAt: Date.now() + 60_000, timerToken: 'reloj-local' }),
+  fetchSignedExamTimer: async () => {
+    h.timerCalls += 1;
+    if (h.timerGate) {
+      const wait = h.timerGate;
+      h.timerGate = null;
+      await wait.promise;
+    }
+    return { endsAt: Date.now() + 60_000, timerToken: 'reloj-local' };
+  },
 }));
 vi.mock('@/lib/monitoring/examSentry', () => ({ captureExamRunnerError: vi.fn() }));
 vi.mock('@/features/exam/components', () => ({
@@ -217,6 +237,7 @@ let report: ReturnType<typeof vi.fn>;
 let bodies: Array<{ answers: Record<string, string> }>;
 let gradeAuth: string[];
 let gates: Deferred<Response>[];
+let questionGets: number;
 
 const captureAuth = (value: ReturnType<typeof useAuth>) => {
   auth = value;
@@ -395,14 +416,22 @@ beforeEach(async () => {
   h.migration = null;
   h.reset1 = null;
   h.reset2 = null;
+  h.gradeSession = null;
+  h.timerGate = null;
+  h.timerCalls = 0;
+  h.questionReplies = [];
   bodies = [];
   gradeAuth = [];
   gates = [];
+  questionGets = 0;
   report = vi.fn();
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, options?: RequestInit) => {
-      if (url.startsWith('/api/exam/questions/?')) return json({ questions: [question] });
+      if (url.startsWith('/api/exam/questions/?')) {
+        questionGets += 1;
+        return h.questionReplies.shift()?.() ?? json({ questions: [question] });
+      }
       if (url === '/api/exam/grade/' && options?.method === 'POST') {
         bodies.push(JSON.parse(String(options.body)));
         gradeAuth.push(String((options.headers as Record<string, string>).Authorization));
@@ -615,5 +644,204 @@ describe('completo · reintento ligado a su cuenta', () => {
     await finish();
     expect(div.textContent).not.toContain('calificada');
     nothingSaved();
+  });
+});
+
+/* ------------------------------------------------------------------------------------------------
+ * Hallazgos de la revisión de 452ddd6 (REVISION-CODEX-IDENTIDAD): sesión leída para el POST,
+ * lectura inicial obsoleta, inicios bloqueados por un temporizador anterior y recarga tras el 409.
+ * ---------------------------------------------------------------------------------------------- */
+
+describe.each<Mode>(['completo', 'práctica'])('%s · sesión leída justo antes del POST', (mode) => {
+  for (const turn of ['cambia a B', 'se cierra', 'devuelve B sin evento'] as const) {
+    it('A entrega y la lectura de sesión para el POST espera; ' + turn + ': no sale ningún POST', async () => {
+      await answer(mode);
+      const read = deferred<unknown>();
+      h.gradeSession = read;
+      await click('Entregar');
+      expect(bodies).toHaveLength(0);
+      if (turn === 'cambia a B') await emit('SIGNED_IN', B);
+      if (turn === 'se cierra') await emit('SIGNED_OUT', null);
+      await act(async () => read.resolve({ data: { session: turn === 'se cierra' ? null : session(B) } }));
+      await tick();
+      await vi.dynamicImportSettled();
+      expect(bodies).toHaveLength(0);
+      expect(gradeAuth).toEqual([]);
+      nothingSaved();
+    });
+  }
+
+  it('control: la lectura confirma la misma A; un POST con el token de A y se guarda para A', async () => {
+    await answer(mode);
+    const read = deferred<unknown>();
+    h.gradeSession = read;
+    await click('Entregar');
+    await act(async () => read.resolve({ data: { session: session(A) } }));
+    await tick();
+    expect(bodies.map((b) => b.answers)).toEqual([{ a: 'x' }]);
+    expect(gradeAuth).toEqual(['Bearer local-' + A]);
+    await finish();
+    savedOnceFor(mode, A);
+  });
+});
+
+describe('completo · reintento tras 503 con la sesión leída en espera', () => {
+  it('A pulsa «Reintentar», entra B durante la lectura: no sale un segundo POST', async () => {
+    await submit('completo');
+    await finish(503);
+    const read = deferred<unknown>();
+    h.gradeSession = read;
+    await click('Reintentar');
+    expect(bodies).toHaveLength(1);
+    await emit('SIGNED_IN', B);
+    await act(async () => read.resolve({ data: { session: session(B) } }));
+    await tick();
+    expect(bodies).toHaveLength(1);
+    expect(gradeAuth).toEqual(['Bearer local-' + A]);
+    nothingSaved();
+  });
+});
+
+describe.each<Mode>(['completo', 'práctica'])('%s · lectura inicial de getSession superada por eventos', (mode) => {
+  for (const stale of [null, A] as const) {
+    it('la lectura inicial devuelve ' + (stale ?? 'sesión nula') + ' después de SIGNED_IN(B): la entrega de B se guarda', async () => {
+      act(() => root.unmount());
+      root = createRoot(div);
+      localStorage.clear();
+      const initialRead = deferred<unknown>();
+      h.initial = initialRead;
+      if (mode === 'completo') savePendingFullExamConfig(cfg);
+      await go(mode);
+      await emit('SIGNED_IN', B);
+      expect(auth.user?.uid).toBe(B);
+      if (mode === 'práctica') await click('Iniciar');
+      await click('Responder');
+      await click('Entregar');
+      expect(bodies.map((b) => b.answers)).toEqual([{ a: 'x' }]);
+      expect(gradeAuth).toEqual(['Bearer local-' + B]);
+      await act(async () => initialRead.resolve({ data: { session: session(stale) } }));
+      await tick();
+      expect(auth.user?.uid).toBe(B);
+      await finish();
+      savedOnceFor(mode, B);
+      expect(div.textContent).toBe('calificada a');
+    });
+  }
+});
+
+describe('práctica · inicio bloqueado por un temporizador anterior', () => {
+  it('cambio de A a B con el temporizador de A pendiente: B inicia con un solo clic y el de A se descarta', async () => {
+    await go('práctica');
+    const gate = deferred<void>();
+    h.timerGate = gate;
+    await click('Iniciar');
+    expect(h.timerCalls).toBe(1);
+    await emit('SIGNED_IN', B);
+    await click('Iniciar');
+    expect(h.timerCalls).toBe(2);
+    expect(div.textContent).toContain('a=-');
+    await click('Responder');
+    await act(async () => gate.resolve());
+    await tick();
+    expect(div.textContent).toContain('a=x');
+    expect(loadPracticeSession(AREA, LEVEL)?.ownerId).toBe(B);
+  });
+
+  it('lista renovada por un 409 con el temporizador pendiente: el clic con la lista nueva inicia', async () => {
+    await submit('práctica');
+    await go(null);
+    await go('práctica');
+    h.timerCalls = 0;
+    const gate = deferred<void>();
+    h.timerGate = gate;
+    await click('Iniciar');
+    expect(h.timerCalls).toBe(1);
+    await finish(409);
+    expect(div.textContent).toContain('Iniciar');
+    await click('Iniciar');
+    expect(h.timerCalls).toBe(2);
+    expect(div.textContent).toContain('a=-');
+    await act(async () => gate.resolve());
+    await tick();
+    expect(div.textContent).toContain('a=-');
+  });
+
+  it('control: un segundo clic sobre el mismo inicio pendiente se sigue ignorando', async () => {
+    await go('práctica');
+    const gate = deferred<void>();
+    h.timerGate = gate;
+    await click('Iniciar');
+    await click('Iniciar');
+    expect(h.timerCalls).toBe(1);
+    await act(async () => gate.resolve());
+    await tick();
+    expect(div.textContent).toContain('a=-');
+  });
+});
+
+describe('completo · cambio de cuenta durante la emisión del temporizador', () => {
+  it('A→B con el temporizador de A pendiente: B vuelve a la configuración en vez de quedar en «Cargando»', async () => {
+    savePendingFullExamConfig(cfg);
+    const gate = deferred<void>();
+    h.timerGate = gate;
+    await go('completo');
+    expect(h.timerCalls).toBe(1);
+    expect(div.textContent).toBe('Cargando');
+    await emit('SIGNED_IN', B);
+    await act(async () => gate.resolve());
+    await tick();
+    expect(router.replace).toHaveBeenCalledWith('/simulacro-completo');
+    expect(bodies).toHaveLength(0);
+  });
+});
+
+describe('práctica · recarga automática tras el 409 de un intento anterior', () => {
+  for (const stage of ['intento activo', 'resultado visible'] as const) {
+    it('el GET de la recarga falla con 503: el ' + stage + ' sigue visible', async () => {
+      await submit('práctica');
+      await go(null);
+      await go('práctica');
+      await click('Iniciar');
+      await click('Responder');
+      if (stage === 'resultado visible') {
+        await click('Entregar');
+        await finish(200, 1);
+        expect(div.textContent).toBe('calificada a');
+      }
+      h.questionReplies.push(() => json({ error: 'Banco no disponible' }, 503));
+      await finish(409, 0);
+      expect(questionGets).toBe(2);
+      expect(div.textContent).not.toContain('Banco no disponible');
+      expect(div.textContent).toContain(stage === 'intento activo' ? 'a=x' : 'calificada a');
+    });
+  }
+
+  it('«Reintentar» tras el 409 antes de que llegue la recarga reutiliza el GET pendiente', async () => {
+    await submit('práctica');
+    const reload = deferred<Response>();
+    h.questionReplies.push(() => reload.promise);
+    await finish(409);
+    expect(questionGets).toBe(2);
+    await click('Reintentar');
+    expect(questionGets).toBe(2);
+    await act(async () => reload.resolve(json({ questions: [question] })));
+    await tick();
+    expect(questionGets).toBe(2);
+    await click('Iniciar');
+    expect(div.textContent).toContain('a=-');
+  });
+});
+
+describe('«Borrar mis Datos» de A con B entrando durante la espera', () => {
+  it('al terminar no se repone la clave de racha de A sobre la sesión de B', async () => {
+    const { r1, r2 } = wipeGates();
+    await confirmWipe();
+    await emit('SIGNED_IN', B);
+    await act(async () => r1.resolve({}));
+    await tick();
+    await act(async () => r2.resolve({ success: true }));
+    await tick(1501);
+    expect(auth.user?.uid).toBe(B);
+    expect(getActiveStreakUserId()).not.toBe(A);
   });
 });
