@@ -16,6 +16,7 @@ import {
   clearExamsOnly,
   type AttemptWithQuestions,
 } from '@/storage/progressStorage';
+import { localAttemptOwnerFor } from '@/storage/progressAttemptRead';
 import { bumpAttemptHistoryEpoch } from '@/storage/attemptOrigin';
 import { isSupabaseConfigured } from './supabaseConfigured';
 
@@ -30,8 +31,9 @@ export async function getExamById(examId: string, userId: string | undefined): P
     const remote = await ExamSupabaseService.getById(examId);
     if (remote) return remote;
   }
-  const exams = getStoredExams();
-  const practices = getStoredPractices();
+  const owner = localAttemptOwnerFor(userId);
+  const exams = getStoredExams(owner);
+  const practices = getStoredPractices(owner);
   return [...exams, ...practices].find((e: AttemptWithQuestions) => String(e.id) === examId) ?? null;
 }
 
@@ -47,12 +49,13 @@ export async function resetUserExams(userId: string | undefined): Promise<void> 
 }
 
 export async function getUserExamsList(userId: string | undefined): Promise<unknown> {
+  const owner = localAttemptOwnerFor(userId);
   if (!shouldSyncExamsWithSupabase(userId)) {
-    return getStoredExams();
+    return getStoredExams(owner);
   }
 
   const remote = await fetchRemoteAttempts(userId);
-  const local = getStoredExams();
+  const local = getStoredExams(owner);
   return mergeAttemptHistories(userId, local, remote).filter((a) => (a as { type?: string }).type === 'full-exam');
 }
 
@@ -61,16 +64,17 @@ export async function getMergedAttemptHistory(
   scope: 'recent' | 'all' = 'recent'
 ): Promise<AttemptWithQuestions[]> {
   const limit = scope === 'all' ? Infinity : 50;
+  const owner = localAttemptOwnerFor(userId);
   if (!shouldSyncExamsWithSupabase(userId)) {
-    const exams = getStoredExams();
-    const practices = getStoredPractices();
+    const exams = getStoredExams(owner);
+    const practices = getStoredPractices(owner);
     return [...exams, ...practices]
       .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
       .slice(0, limit);
   }
 
   const remote = await fetchRemoteAttempts(userId, limit);
-  const local = [...getStoredExams(), ...getStoredPractices()];
+  const local = [...getStoredExams(owner), ...getStoredPractices(owner)];
   return mergeAttemptHistories(userId, local, remote, limit);
 }
 

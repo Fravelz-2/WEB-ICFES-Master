@@ -1,9 +1,9 @@
 import type { LocalAttemptRecord } from '@/services/demo/mapLocalAttemptToExamResult';
-import { resolveStreakScopeFromStorage, recordStreakToday } from '@/services/streak/streakService';
+import { recordStreakToday } from '@/services/streak/streakService';
 import { isAttemptOriginCurrent, type AttemptOrigin } from './attemptOrigin';
 import { syncAchievementsAfterGameplay } from './progressAchievementSync';
 import { updateProgress } from './progressCompute';
-import { getStoredExams, getStoredPractices } from './progressAttemptRead';
+import { currentAttemptOwner, readAllAttemptRecords } from './progressAttemptRead';
 import type { AttemptWithQuestions } from './progressStorageTypes';
 import { STORAGE_KEYS } from './progressStorageTypes';
 
@@ -25,23 +25,27 @@ function persistAttempt(
   // A late grading response from another account, a closed session or a cleared history is dropped.
   if (origin && !isAttemptOriginCurrent(origin)) return null;
 
-  const stored = storageKey === STORAGE_KEYS.EXAMS ? getStoredExams() : getStoredPractices();
+  // Account (or demo) the attempt was submitted from: the record, streak, sync and achievements all go to it.
+  const scope = origin?.scope ?? currentAttemptOwner();
+  // Other owners' records stay untouched in the same list; readers only see their own.
+  const stored = readAllAttemptRecords(storageKey);
+  // The owner goes last so the caller's data can never relabel the record.
+  const owned: Record<string, unknown> = { ...data, ownerId: scope };
   const newAttempt: SavedAttempt = {
     id: Date.now(),
     type,
     date: new Date().toISOString(),
-    ...data,
+    ...owned,
   };
   stored.push(newAttempt);
   localStorage.setItem(storageKey, JSON.stringify(stored));
 
-  const scope = origin?.scope ?? resolveStreakScopeFromStorage();
   void recordStreakToday(scope).then(() => {
     updateProgress();
-    syncAchievementsAfterGameplay();
+    syncAchievementsAfterGameplay(scope);
   });
 
-  void syncAttemptToServer(scope ?? 'demo', newAttempt);
+  void syncAttemptToServer(scope, newAttempt);
 
   return newAttempt;
 }

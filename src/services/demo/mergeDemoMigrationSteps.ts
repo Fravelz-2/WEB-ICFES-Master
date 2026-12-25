@@ -12,7 +12,7 @@ import { COINS_CHANGE_EVENT } from '@/services/persistence/coinsPersistence';
 import { isSupabaseConfigured } from '@/services/persistence/supabaseConfigured';
 import ProgressSupabaseService from '@/services/supabase/ProgressSupabaseService';
 import UserSupabaseService from '@/services/supabase/UserSupabaseService';
-import { getProgress } from '@/storage/progressStorage';
+import { computeProgressFor } from '@/storage/progressCompute';
 import { DEMO_COINS_KEY, DEMO_GAMIFICATION_KEY } from './mergeDemoDetection';
 
 function readDemoAssessmentResult(): LevelAssessmentResult | null {
@@ -83,7 +83,8 @@ export async function migrateGamificationBalances(_userId: string): Promise<void
 export async function migrateAggregatedProgress(userId: string): Promise<void> {
   if (!isSupabaseConfigured()) return;
 
-  const local = getProgress();
+  // Only guest (demo) attempts are migrated; another account's local records never count for this user.
+  const local = computeProgressFor('demo');
   if (local.totalAttempts <= 0) return;
 
   try {

@@ -14,6 +14,7 @@ import {
   type AttemptWithQuestions,
 } from '@/storage/progressStorage';
 import { bumpAttemptHistoryEpoch } from '@/storage/attemptOrigin';
+import { localAttemptOwnerFor } from '@/storage/progressAttemptRead';
 import { isSupabaseConfigured } from './supabaseConfigured';
 import { getMergedAttemptHistory } from './examPersistence';
 
@@ -24,10 +25,11 @@ export type ProgressViewState = {
   attemptHistory: AttemptWithQuestions[];
 };
 
-function loadLocalProgressViewState(): ProgressViewState {
-  const prog = getProgress();
-  const exams = getStoredExams();
-  const practices = getStoredPractices();
+function loadLocalProgressViewState(userId: string): ProgressViewState {
+  const owner = localAttemptOwnerFor(userId);
+  const prog = owner === null ? getDefaultProgress() : getProgress();
+  const exams = getStoredExams(owner);
+  const practices = getStoredPractices(owner);
   return {
     progress: prog,
     areaStats: prog?.areaStats || null,
@@ -40,11 +42,11 @@ function loadLocalProgressViewState(): ProgressViewState {
 
 export async function loadProgressViewState(userId: string): Promise<ProgressViewState> {
   if (!isSupabaseConfigured() || isDemoUserId(userId)) {
-    return loadLocalProgressViewState();
+    return loadLocalProgressViewState(userId);
   }
 
   const prog = await ProgressSupabaseService.getByUserId(userId);
-  const local = loadLocalProgressViewState();
+  const local = loadLocalProgressViewState(userId);
 
   const mapped: ProgressData | null = prog
     ? {

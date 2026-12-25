@@ -13,7 +13,7 @@ export function hasDemoDataToMigrate(): boolean {
   if (localStorage.getItem('icfes_lectura_read_demo') != null) return true;
   if (localStorage.getItem('icfes_streak_dates') != null) return true;
   if (localStorage.getItem('icfes_level_assessment_done_demo') === 'true') return true;
-  if (getStoredExams().length > 0 || getStoredPractices().length > 0) {
+  if (getStoredExams('demo').length > 0 || getStoredPractices('demo').length > 0) {
     return localStorage.getItem('demoMode') === 'true';
   }
 

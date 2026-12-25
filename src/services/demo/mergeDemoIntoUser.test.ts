@@ -62,6 +62,22 @@ vi.mock('@/storage/progressStorage', () => ({
   getStoredPractices: vi.fn(() => []),
 }));
 
+// The aggregate migrated for the account is computed from the demo-owned attempts only.
+vi.mock('@/storage/progressCompute', () => ({
+  computeProgressFor: vi.fn((owner: string) =>
+    owner === 'demo'
+      ? {
+          totalAttempts: 3,
+          totalCorrect: 10,
+          percentage: 80,
+          streakDays: 2,
+          lastAttemptDate: '2026-06-01T00:00:00.000Z',
+          areaStats: {},
+        }
+      : { totalAttempts: 0, totalCorrect: 0, percentage: 0, streakDays: 0, lastAttemptDate: null, areaStats: {} }
+  ),
+}));
+
 describe('mergeDemoIntoUser', () => {
   const storage = new Map<string, string>();
 

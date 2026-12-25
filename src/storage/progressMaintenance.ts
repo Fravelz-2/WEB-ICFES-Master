@@ -1,13 +1,18 @@
 import { bumpAttemptHistoryEpoch } from './attemptOrigin';
-import { updateProgress } from './progressCompute';
+import { currentAttemptOwner } from './progressAttemptRead';
+import { computeProgressFor, updateProgress } from './progressCompute';
 import { getDefaultProgress } from './progressDefaults';
 import type { ProgressData } from './progressStorageTypes';
 import { STORAGE_KEYS } from './progressStorageTypes';
 
-/** Load stored aggregate progress */
+/** Load stored aggregate progress of the current session's owner. */
 export const getProgress = (): ProgressData => {
   const stored = localStorage.getItem(STORAGE_KEYS.PROGRESS);
-  return stored ? JSON.parse(stored) : getDefaultProgress();
+  if (!stored) return getDefaultProgress();
+  const { ownerId, ...progress } = JSON.parse(stored) as ProgressData & { ownerId?: string };
+  const owner = currentAttemptOwner();
+  // Stored for another account (or before owners existed): never expose it; derive it from this owner's records.
+  return ownerId === owner ? progress : computeProgressFor(owner);
 };
 
 /** Clear exams, practice, and progress keys */

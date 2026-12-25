@@ -1,7 +1,7 @@
 import { calculateCurrentStreak, datesFromAttemptIsoStrings, mergeStreakStates } from '@/services/streak/streakUtils';
 import { loadLocalStreakState } from '@/services/streak/streakLocalStorage';
 import { resolveStreakScopeFromStorage } from '@/services/streak/streakService';
-import { getStoredExams, getStoredPractices } from './progressAttemptRead';
+import { currentAttemptOwner, getStoredExams, getStoredPractices, type AttemptOwner } from './progressAttemptRead';
 import { buildAreaStats, createEmptyAreaTotals, pickBestAndWeakAreas } from './progressAreaStats';
 import { getDefaultProgress } from './progressDefaults';
 import type { AttemptWithQuestions, ProgressData } from './progressStorageTypes';
@@ -50,14 +50,7 @@ function computeStreakDays(allAttempts: AttemptWithQuestions[]): number {
   return calculateCurrentStreak(streakState.dates);
 }
 
-export const updateProgress = (): ProgressData => {
-  const allAttempts: AttemptWithQuestions[] = [...getStoredExams(), ...getStoredPractices()];
-
-  if (allAttempts.length === 0) {
-    localStorage.removeItem(STORAGE_KEYS.PROGRESS);
-    return getDefaultProgress();
-  }
-
+function computeProgress(allAttempts: AttemptWithQuestions[]): ProgressData {
   const { totalQuestions, totalCorrect, areaTotals } = aggregateAttempts(allAttempts);
   const streakDays = computeStreakDays(allAttempts);
   const areaStats = buildAreaStats(areaTotals);
@@ -74,8 +67,27 @@ export const updateProgress = (): ProgressData => {
     bestArea,
     weakArea,
   };
+  return progress;
+}
 
-  localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(progress));
+/** Aggregate progress of `owner`'s local records only, without storing it. */
+export function computeProgressFor(owner: AttemptOwner): ProgressData {
+  const allAttempts: AttemptWithQuestions[] = [...getStoredExams(owner), ...getStoredPractices(owner)];
+  return allAttempts.length === 0 ? getDefaultProgress() : computeProgress(allAttempts);
+}
+
+/** Recomputes and stores the progress of the current session's owner (tagged with it). */
+export const updateProgress = (): ProgressData => {
+  const owner = currentAttemptOwner();
+  const allAttempts: AttemptWithQuestions[] = [...getStoredExams(owner), ...getStoredPractices(owner)];
+
+  if (allAttempts.length === 0) {
+    localStorage.removeItem(STORAGE_KEYS.PROGRESS);
+    return getDefaultProgress();
+  }
+
+  const progress = computeProgress(allAttempts);
+  localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify({ ...progress, ownerId: owner }));
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT));
   }
