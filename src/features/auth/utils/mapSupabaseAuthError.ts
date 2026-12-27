@@ -37,7 +37,7 @@ export function mapSupabaseAuthError(err: unknown, fallback = 'Ha ocurrido un er
   }
 
   if (lower.includes('network') || lower.includes('fetch')) {
-    return 'Error de conexión. Comprueba tu internet e inténtalo de nuevo.';
+    return 'No pudimos conectar con el servidor de cuentas. Revisa tu internet o sigue en modo demo: tu progreso se guarda en este navegador.';
   }
 
   if (lower.includes('oauth_no_url')) {
@@ -45,7 +45,7 @@ export function mapSupabaseAuthError(err: unknown, fallback = 'Ha ocurrido un er
   }
 
   if (lower.includes('supabase no configurado')) {
-    return 'Servicio de autenticación no configurado. Revisa las variables de entorno.';
+    return 'Las cuentas no están disponibles por ahora. Usa el modo demo: tu progreso se guarda en este navegador.';
   }
 
   return raw.length > 0 && raw.length < 200 ? raw : fallback;

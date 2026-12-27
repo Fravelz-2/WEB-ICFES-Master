@@ -1,10 +1,19 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppDownloadButton } from '@/features/home/components/AppDownloadButton';
 import { mobileApp } from '@/content/mobileApp';
 import { MobileAppSection } from '@/features/home/components/MobileAppSection';
+
+vi.mock('@/features/home/hooks/useHomePrimaryCta', () => ({
+  useHomePrimaryCta: () => ({
+    isAuthenticated: false,
+    isPrimaryBusy: false,
+    handlePrimaryCta: async () => {},
+    entryError: '',
+  }),
+}));
 
 function parse(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
@@ -32,6 +41,12 @@ describe('MobileAppSection', () => {
     expect(disabled.some((text) => text.includes('Google Play') && text.includes('Próximamente'))).toBe(true);
     expect(doc.querySelector('a[href="https://play.google.com"]')).toBeNull();
     expect(doc.querySelectorAll('a')).toHaveLength(1);
+  });
+
+  it('ofrece usar la app en el navegador', () => {
+    const doc = parse(renderToStaticMarkup(<MobileAppSection />));
+    const buttons = Array.from(doc.querySelectorAll('button')).map((button) => button.textContent ?? '');
+    expect(buttons.some((text) => text.includes('Usar en el navegador'))).toBe(true);
   });
 
   it('un botón sin URL no es un enlace', () => {

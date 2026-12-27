@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/context/AuthContext';
 import { AUTH_DEFAULT_REDIRECT } from '@/features/auth/constants/authRoutes';
 import { mapSupabaseAuthError } from '@/features/auth/utils/mapSupabaseAuthError';
 import { redirectAfterAuth } from '@/features/auth/utils/loginRedirect';
+import { enterDemoModeWithAssessment } from '@/features/home/utils/enterDemoMode';
 import { LoginForm } from './login/LoginForm';
 import { LoginPageFooter } from './login/LoginPageFooter';
 
@@ -24,6 +25,18 @@ export const LoginPage = () => {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
+
+  // Sin cuentas disponibles (servidor caído o sin configurar) el demo sigue funcionando en este navegador.
+  const handleDemo = async () => {
+    setError('');
+    setIsRedirecting(true);
+    try {
+      await enterDemoModeWithAssessment();
+    } catch {
+      setIsRedirecting(false);
+      setError('No pudimos abrir el modo demo. Intenta de nuevo.');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +96,14 @@ export const LoginPage = () => {
             onTogglePassword={() => setShowPassword(!showPassword)}
             onSubmit={handleSubmit}
           />
+          <button
+            type="button"
+            onClick={() => void handleDemo()}
+            className="text-on-surface-muted hover:text-app-accent mt-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors"
+          >
+            <Icon name="play" size="sm" aria-hidden />
+            Seguir sin cuenta (modo demo)
+          </button>
         </div>
       </div>
 

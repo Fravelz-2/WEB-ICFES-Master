@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { mobileApp } from '@/content/mobileApp';
 import { AppDownloadButton } from '@/features/home/components/AppDownloadButton';
+import { OpenWebAppButton } from '@/features/home/components/OpenWebAppButton';
 import { Icon } from '@/shared/components/Icon';
 import { cn } from '@/utils/cn';
 
@@ -33,9 +34,13 @@ export function MobileAppSection() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <AppDownloadButton label="Google Play" icon="play" href={playStoreUrl} variant="primary" />
               <AppDownloadButton label="Descargar APK" icon="arrow-down" href={apkUrl} variant="secondary" download />
+              <OpenWebAppButton />
             </div>
             <p className="text-on-surface-muted mt-4 max-w-prose text-sm leading-relaxed">
               {apkNote} {iosNote}
+            </p>
+            <p className="text-on-surface-muted mt-2 max-w-prose text-sm leading-relaxed">
+              ¿Sin Android o en el computador? La misma app funciona en el navegador, con modo demo sin registro.
             </p>
           </div>
 

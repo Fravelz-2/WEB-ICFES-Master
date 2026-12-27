@@ -38,6 +38,7 @@ export function useHomePrimaryCta() {
   const primaryIcon: IconName = isAuthenticated ? 'arrow-right' : 'play';
 
   return {
+    isAuthenticated,
     isContinuing: isOpening && isAuthenticated,
     isPrimaryBusy: authLoading || isOpening,
     primaryLabel,
