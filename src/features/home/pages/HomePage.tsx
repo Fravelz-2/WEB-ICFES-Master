@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AppPromoModal } from '@/features/home/components/AppPromoModal';
 import { AreasSection } from '@/features/home/components/AreasSection';
 import { FAQSection } from '@/features/home/components/FAQSection';
 import { HeroSection } from '@/features/home/components/HeroSection';
@@ -61,6 +62,7 @@ export function HomePage() {
       </main>
 
       <PublicSiteFooter showCoursePreview />
+      <AppPromoModal />
     </HomeMotion>
   );
 }
