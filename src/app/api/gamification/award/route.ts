@@ -4,7 +4,7 @@ import { getAuthUserFromRequest } from '@/utils/apiAuth';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
 import { isAllowedSpendCoinsItem } from '@/shared/constants/gamificationAwardReasons';
 
-const MAX_SPEND = 500;
+const MAX_SPEND = 5000;
 
 type SpendBody = { type: 'spend_coins'; amount: number; item?: string };
 

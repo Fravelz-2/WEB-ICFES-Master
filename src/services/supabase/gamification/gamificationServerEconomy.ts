@@ -1,7 +1,22 @@
 import { countsForWeeklyLeagueXp } from '@/shared/constants/gamification';
+import { isFirebaseBackend } from '@/backend/firebase/config';
 import { createServiceRoleClient } from '@/config/supabaseServiceRole';
 import { GAMIFICATION_TABLE, mapFromDb } from './gamificationMappers';
 type HistoryEntry = { reason?: string };
+
+/** Con Firebase leer, comprobar el motivo y pagar ocurre en una sola transacción. */
+async function addXpFirebase(userId: string, points: number, reason: string, useDoubleXp: boolean) {
+  const { awardXp } = await import('@/backend/firebase/server');
+  const result = await awardXp(userId, points, reason, { useDoubleXp });
+  if (result.awarded && countsForWeeklyLeagueXp(reason)) {
+    const { error } = (await createServiceRoleClient()?.rpc('add_weekly_xp', {
+      p_user_id: userId,
+      p_points: result.points,
+    })) ?? { error: null };
+    if (error) console.warn('No se pudo sumar XP semanal de liga:', error.message);
+  }
+  return { awarded: result.awarded, xp: result.xp };
+}
 
 function hasHistoryReason(history: unknown, reason: string): boolean {
   if (!Array.isArray(history)) return false;
@@ -27,6 +42,8 @@ export async function addXpServer(
   reason: string
 ): Promise<{ awarded: boolean; xp: number }> {
   if (points <= 0) return { awarded: false, xp: 0 };
+
+  if (isFirebaseBackend()) return addXpFirebase(userId, points, reason, false);
 
   const { sb, profile } = await getProfileRow(userId);
   const currentXp = profile?.xp ?? 0;
@@ -65,6 +82,8 @@ export async function addCoinsServer(
   reason: string
 ): Promise<{ awarded: boolean; coins: number }> {
   if (amount <= 0) return { awarded: false, coins: 0 };
+
+  if (isFirebaseBackend()) return (await import('@/backend/firebase/server')).awardCoins(userId, amount, reason);
 
   const { sb, profile } = await getProfileRow(userId);
   const totalCoins = profile?.totalCoins ?? 0;
@@ -106,6 +125,8 @@ export async function spendCoinsServer(
   amount: number,
   item = 'purchase'
 ): Promise<{ spent: boolean; balance: number }> {
+  if (isFirebaseBackend()) return (await import('@/backend/firebase/server')).spendCoins(userId, amount, item);
+
   if (amount <= 0) {
     const { profile } = await getProfileRow(userId);
     const total = profile?.totalCoins ?? 0;
@@ -149,6 +170,8 @@ export async function addXpServerWithMultiplier(
   reason: string
 ): Promise<{ awarded: boolean; xp: number }> {
   if (basePoints <= 0) return { awarded: false, xp: 0 };
+
+  if (isFirebaseBackend()) return addXpFirebase(userId, basePoints, reason, true);
 
   const { sb, profile } = await getProfileRow(userId);
   const currentXp = profile?.xp ?? 0;

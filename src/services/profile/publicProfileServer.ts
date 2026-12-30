@@ -1,5 +1,5 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseClient } from '@/config/supabaseClient';
+import { createServiceRoleClient } from '@/config/supabaseServiceRole';
 import { readStudyTimeRemoteMeta } from '@/services/studyTime/studyTimeService';
 import { buildPublicLeagueSnapshot, type PublicProfileLeaguePayload } from './publicProfileLeague';
 import { fetchPublicCourseProgress } from './publicProfileCourseProgress';
@@ -25,15 +25,8 @@ export type PublicProfilePayload = {
   };
 };
 
-function createServiceClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
-  return createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-}
-
 async function fetchViaServiceRole(userId: string): Promise<PublicProfilePayload | null> {
-  const sb = createServiceClient();
+  const sb = createServiceRoleClient();
   if (!sb) return null;
 
   const { data: user, error: userError } = await sb
@@ -141,7 +134,7 @@ async function enrichLeagueGamification(userId: string, payload: PublicProfilePa
     return payload;
   }
 
-  const sb = createServiceClient();
+  const sb = createServiceRoleClient();
   if (!sb) return payload;
 
   const { data: gamification } = await sb
@@ -171,7 +164,7 @@ async function enrichShopGamification(userId: string, payload: PublicProfilePayl
     return payload;
   }
 
-  const sb = createServiceClient();
+  const sb = createServiceRoleClient();
   if (!sb) return payload;
 
   const { data: gamification } = await sb
@@ -203,7 +196,7 @@ async function enrichCourseProgress(userId: string, payload: PublicProfilePayloa
     return payload;
   }
 
-  const sb = createServiceClient();
+  const sb = createServiceRoleClient();
   if (!sb) return payload;
 
   const courseProgress = await fetchPublicCourseProgress(sb, userId);

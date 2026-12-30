@@ -19,12 +19,12 @@ function getSecret(): string {
   const blockExam = process.env.BLOCK_EXAM_SESSION_SECRET?.trim();
   if (blockExam) return blockExam;
 
-  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
   if (serviceRole) return serviceRole;
 
   if (process.env.NODE_ENV === 'production') {
     throw new Error(
-      'En producción configura PHASE_SKIP_SESSION_SECRET, BLOCK_EXAM_SESSION_SECRET o SUPABASE_SERVICE_ROLE_KEY para firmar simulacros de fase'
+      'En producción configura PHASE_SKIP_SESSION_SECRET, BLOCK_EXAM_SESSION_SECRET o SUPABASE_SERVICE_ROLE_KEY (o FIREBASE_SERVICE_ACCOUNT) para firmar simulacros de fase'
     );
   }
 

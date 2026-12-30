@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { hasBackendEnv } from '@/config/backend';
 import { fetchPublicProfile } from '@/services/profile/publicProfileServer';
+import { PUBLIC_PROFILE_ID_REGEX } from '@/services/profile/publicProfileView';
 import { checkRateLimit, getClientIp } from '@/utils/rateLimit';
 
 export const runtime = 'nodejs';
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type RouteContext = {
   params: Promise<{ userId: string }>;
@@ -19,11 +19,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   const { userId } = await context.params;
 
-  if (!userId || !UUID_REGEX.test(userId)) {
+  if (!userId || !PUBLIC_PROFILE_ID_REGEX.test(userId)) {
     return NextResponse.json({ error: 'invalid_id' }, { status: 400 });
   }
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  if (!hasBackendEnv()) {
     return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   }
 

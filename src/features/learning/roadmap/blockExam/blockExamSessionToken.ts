@@ -15,12 +15,12 @@ function getSecret(): string {
   const dedicated = process.env.BLOCK_EXAM_SESSION_SECRET?.trim();
   if (dedicated) return dedicated;
 
-  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
   if (serviceRole) return serviceRole;
 
   if (process.env.NODE_ENV === 'production') {
     throw new Error(
-      'En producción configura BLOCK_EXAM_SESSION_SECRET o SUPABASE_SERVICE_ROLE_KEY para firmar exámenes por bloque'
+      'En producción configura BLOCK_EXAM_SESSION_SECRET o SUPABASE_SERVICE_ROLE_KEY (o FIREBASE_SERVICE_ACCOUNT) para firmar exámenes por bloque'
     );
   }
 

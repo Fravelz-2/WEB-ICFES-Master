@@ -1,8 +1,9 @@
 import type { NextRequest } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from '@/config/supabaseClient';
+import { DEMO_SESSION_COOKIE } from './demoSessionCookie';
 
-export const DEMO_SESSION_COOKIE = 'icfes_demo';
+export { DEMO_SESSION_COOKIE };
 
 export async function getAuthUserFromRequest(request: NextRequest): Promise<User | null> {
   const authHeader = request.headers.get('Authorization');

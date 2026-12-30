@@ -27,12 +27,14 @@ export function useResetPassword() {
         setVerifying(false);
         return;
       }
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      setHasRecoverySession(!!session);
+      // Firebase sends a code in the link; Supabase opens a recovery session.
+      const code = new URLSearchParams(window.location.search).get('oobCode');
+      const valid = code
+        ? !(await supabase.auth.verifyOtp({ token_hash: code, type: 'recovery' })).error
+        : !!(await supabase.auth.getSession()).data.session;
+      setHasRecoverySession(valid);
       setVerifying(false);
-      if (!session) {
+      if (!valid) {
         setError('Enlace de recuperación inválido o expirado. Solicita uno nuevo.');
       }
     };

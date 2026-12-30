@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { BRAND_IMAGES } from '@/assets/brand';
 import { BrandLockup } from '@/shared/components/BrandLockup';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/shared/components/Icon';
 import { LoadingState } from '@/shared/components/LoadingState';
@@ -11,20 +11,35 @@ import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { AUTH_DEFAULT_REDIRECT } from '@/features/auth/constants/authRoutes';
 import { mapSupabaseAuthError } from '@/features/auth/utils/mapSupabaseAuthError';
+import { isFirebaseBackend } from '@/backend/firebase/config';
+import { resolveSafeInternalRedirect } from '@/utils/safeRedirect';
 import { redirectAfterAuth } from '@/features/auth/utils/loginRedirect';
 import { enterDemoModeWithAssessment } from '@/features/home/utils/enterDemoMode';
 import { LoginForm } from './login/LoginForm';
 import { LoginPageFooter } from './login/LoginPageFooter';
 
+/** Una sola vez por carga: si el servidor vuelve a rechazar la sesión, se queda en el formulario. */
+let resumedSession = false;
+
 export const LoginPage = () => {
   const router = useRouter();
-  const { login, loading: authLoading } = useAuth();
+  const { login, loading: authLoading, user } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
+
+  // Con Firebase la cookie del servidor puede caducar con la cuenta aún abierta en el navegador. El cliente ya la
+  // renovó al cargar: se vuelve a la página que pidió el usuario.
+  useEffect(() => {
+    if (!isFirebaseBackend() || resumedSession || authLoading || isSubmitting || !user) return;
+    const target = new URLSearchParams(window.location.search).get('redirect');
+    if (!target) return;
+    resumedSession = true;
+    router.replace(resolveSafeInternalRedirect(target));
+  }, [authLoading, isSubmitting, router, user]);
 
   // Sin cuentas disponibles (servidor caído o sin configurar) el demo sigue funcionando en este navegador.
   const handleDemo = async () => {

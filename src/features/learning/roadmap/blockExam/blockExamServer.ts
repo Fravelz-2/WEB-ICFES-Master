@@ -30,18 +30,19 @@ export function pickBlockExamQuestions(
   lessonIds: string[]
 ): NormalizedQuizQuestion[] {
   const targetCount = pickBlockExamQuestionCount(lessonIds.length);
-  const shuffledLessonIds = shuffle(lessonIds.filter((id) => (questionsByLesson.get(id)?.length ?? 0) > 0));
+  const pools = shuffle([...new Set(lessonIds)]).map((lessonId) => ({
+    lessonId,
+    questions: shuffle(questionsByLesson.get(lessonId) ?? []),
+  }));
   const picked: NormalizedQuizQuestion[] = [];
 
-  for (const lessonId of shuffledLessonIds) {
-    if (picked.length >= targetCount) break;
-    const pool = questionsByLesson.get(lessonId) ?? [];
-    if (pool.length === 0) continue;
-    const question = pool[Math.floor(Math.random() * pool.length)];
-    picked.push({
-      ...question,
-      id: `${lessonId}__${question.id}`,
-    });
+  // Una pregunta por lección en cada vuelta, hasta el objetivo o hasta agotar las preguntas.
+  for (let round = 0; pools.some(({ questions }) => questions.length > round); round += 1) {
+    for (const { lessonId, questions } of pools) {
+      if (picked.length >= targetCount) return picked;
+      const question = questions[round];
+      if (question) picked.push({ ...question, id: `${lessonId}__${question.id}` });
+    }
   }
 
   return picked;

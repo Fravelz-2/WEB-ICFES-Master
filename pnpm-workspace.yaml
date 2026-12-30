@@ -12,8 +12,10 @@ overrides:
   fast-uri: '3.1.6'
 
 allowBuilds:
+  '@firebase/util': false
   '@parcel/watcher': false
   esbuild: true
+  protobufjs: false
   puppeteer: false
   sharp: true
   unrs-resolver: false

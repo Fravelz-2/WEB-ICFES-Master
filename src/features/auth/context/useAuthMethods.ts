@@ -8,7 +8,7 @@ import { getAggregatedUserData } from '@/services/persistence';
 import { setActiveStreakUserId } from '@/services/streak';
 import { setAttemptIdentity } from '@/storage/attemptOrigin';
 import { mapSupabaseAuthError, REQUIRES_EMAIL_CONFIRMATION } from '@/features/auth/utils/mapSupabaseAuthError';
-import type { AuthContextType, AuthUser } from './authTypes';
+import type { AuthContextType, AuthUser, SupabaseUserLike } from './authTypes';
 import { mapSupabaseUser } from './authSupabase';
 
 type AuthMethodsDeps = {
@@ -98,6 +98,14 @@ export function useAuthMethods({
       setError(msg);
       throw new Error(msg);
     }
+    // Firebase opens a popup and is already signed in; Supabase returns a URL to visit.
+    const popupUser = (data as { user?: SupabaseUserLike | null } | null)?.user;
+    if (popupUser) {
+      setAttemptIdentity(popupUser.id);
+      setActiveStreakUserId(popupUser.id);
+      clearDemoMode();
+      return mapSupabaseUser(popupUser);
+    }
     if (data?.url) {
       window.location.href = data.url;
       return null;
@@ -105,7 +113,7 @@ export function useAuthMethods({
     const msg = mapSupabaseAuthError(new Error('oauth_no_url'), 'No se pudo iniciar sesión con Google.');
     setError(msg);
     throw new Error(msg);
-  }, [setError]);
+  }, [clearDemoMode, setError]);
 
   const logout = useCallback(async (): Promise<void> => {
     setError(null);

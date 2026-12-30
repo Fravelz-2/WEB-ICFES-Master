@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import { PerfilPublico } from '@/features/user/pages';
 import { PerfilPublicoLeagueGate } from '@/features/user/pages/PerfilPublicoLeagueGate';
 import { fetchPublicProfile } from '@/services/profile/publicProfileServer';
+import { hasBackendEnv } from '@/config/backend';
 import { getSiteUrl } from '@/config/site';
 import {
   buildPublicProfileViewState,
-  PUBLIC_PROFILE_UUID_REGEX,
+  PUBLIC_PROFILE_ID_REGEX,
   type PublicProfileErrorCode,
 } from '@/services/profile/publicProfileView';
 
@@ -22,9 +23,9 @@ export default async function PublicProfilePage({ searchParams }: PageProps) {
 
   if (!userId) {
     errorCode = 'invalid_id';
-  } else if (!PUBLIC_PROFILE_UUID_REGEX.test(userId)) {
+  } else if (!PUBLIC_PROFILE_ID_REGEX.test(userId)) {
     errorCode = 'invalid_id';
-  } else if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+  } else if (!hasBackendEnv()) {
     errorCode = 'unavailable';
   } else {
     try {
@@ -52,7 +53,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const { userId: rawUserId } = await searchParams;
   const userId = rawUserId?.trim();
 
-  if (!userId || !PUBLIC_PROFILE_UUID_REGEX.test(userId)) {
+  if (!userId || !PUBLIC_PROFILE_ID_REGEX.test(userId)) {
     return {
       title: 'Perfil público',
       description: 'Perfil público de un estudiante en ICFES Master.',

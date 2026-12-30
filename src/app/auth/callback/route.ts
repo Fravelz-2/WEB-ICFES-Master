@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+import { isFirebaseBackend } from '@/backend/firebase/config';
 import { resolveSafeInternalRedirect } from '@/utils/safeRedirect';
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
@@ -20,7 +21,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL('/login/', origin));
   }
 
-  if (!code) {
+  // Con Firebase la cuenta de Google se abre en una ventana y nunca pasa por aquí.
+  if (!code || isFirebaseBackend()) {
     return NextResponse.redirect(new URL('/login/', origin));
   }
 

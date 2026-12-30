@@ -17,7 +17,8 @@ import type { PublicProfilePayload } from './publicProfileServer';
 
 export type PublicProfileErrorCode = 'invalid_id' | 'not_found' | 'unavailable' | 'server' | 'network' | null;
 
-export const PUBLIC_PROFILE_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** ID de usuario: un UID de Firebase o un UUID de Supabase. */
+export const PUBLIC_PROFILE_ID_REGEX = /^[A-Za-z0-9_-]{6,128}$/;
 
 const levelToRankId = (level: number): string => {
   const rankOrder = Math.min(Math.max(level, 1), 7);

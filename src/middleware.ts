@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { isProtectedDashboardPath } from '@/config/protectedRoutes';
-import { DEMO_SESSION_COOKIE } from '@/utils/apiAuth';
+import { DEMO_SESSION_COOKIE } from '@/utils/demoSessionCookie';
 import {
   applyEmbeddableSecurityHeaders,
   applySecurityHeaders,

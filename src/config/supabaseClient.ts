@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient, type SupabaseClientOptions } from '@supabase/supabase-js';
+import { createFirebaseServerClient } from '@/backend/firebase/client';
+import { isFirebaseBackend } from '@/backend/firebase/config';
 
 export function getSupabaseEnv(): { url: string; key: string } {
   return {
@@ -8,13 +10,20 @@ export function getSupabaseEnv(): { url: string; key: string } {
 }
 
 export function createSupabaseClient(options?: SupabaseClientOptions<'public'>): SupabaseClient | null {
+  if (isFirebaseBackend()) return createFirebaseServerClient('public') as unknown as SupabaseClient | null;
   const { url, key } = getSupabaseEnv();
   if (!url || !key) return null;
   return createClient(url, key, options);
 }
 
-/** Cliente para Server Components, Route Handlers o scripts sin persistencia de sesión en browser. */
+/**
+ * Cliente para Server Components, Route Handlers o scripts sin persistencia de sesión en browser.
+ * Con Firebase sus lecciones traen las respuestas (se usa para calificar): no las devuelvas sin limpiar.
+ */
 export function createServerSupabaseClient(accessToken?: string): SupabaseClient | null {
+  if (isFirebaseBackend()) {
+    return createFirebaseServerClient('grader', accessToken) as unknown as SupabaseClient | null;
+  }
   if (!accessToken) return createSupabaseClient();
 
   return createSupabaseClient({

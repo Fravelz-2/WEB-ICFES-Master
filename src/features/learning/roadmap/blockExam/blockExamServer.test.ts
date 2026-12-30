@@ -26,7 +26,7 @@ describe('pickBlockExamQuestions', () => {
     expect(pickBlockExamQuestionCount(6)).toBe(6);
   });
 
-  it('toma como máximo una pregunta por lección', () => {
+  it('da vueltas por las lecciones hasta agotar las preguntas, sin repetir', () => {
     const map = new Map<string, NormalizedQuizQuestion[]>([
       ['l1', [q('q1'), q('q1b')]],
       ['l2', [q('q2')]],
@@ -36,7 +36,21 @@ describe('pickBlockExamQuestions', () => {
     const picked = pickBlockExamQuestions(map, ['l1', 'l2', 'l3']);
     const lessonSources = picked.map((question) => question.id.split('__')[0]);
 
-    expect(picked.length).toBe(3);
-    expect(new Set(lessonSources).size).toBe(3);
+    expect(new Set(lessonSources.slice(0, 3)).size).toBe(3);
+    expect(picked.map((question) => question.id).sort()).toEqual(['l1__q1', 'l1__q1b', 'l2__q2', 'l3__q3']);
+  });
+
+  it('se detiene en el objetivo aunque haya pocas lecciones', () => {
+    const pool = Array.from({ length: 8 }, (_, i) => q(`q${i}`));
+    const picked = pickBlockExamQuestions(
+      new Map([
+        ['l1', pool],
+        ['l2', pool],
+        ['l3', pool],
+      ]),
+      ['l1', 'l2', 'l3']
+    );
+    expect(picked).toHaveLength(5);
+    expect(new Set(picked.map((question) => question.id)).size).toBe(5);
   });
 });

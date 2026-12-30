@@ -4,6 +4,7 @@ import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { supabase } from '@/config/supabase';
 import UserSupabaseService from '@/services/supabase/UserSupabaseService';
 import { applyStoredReferralIfNeeded } from '@/services/referrals/applyStoredReferral';
+import { invalidateLearningCatalogCache } from '@/services/learning/learningCatalogCache';
 import { setActiveStreakUserId } from '@/services/streak';
 import { isSupabaseAuthConfigured } from '@/features/auth/utils/isSupabaseAuthConfigured';
 import { setAttemptIdentity } from '@/storage/attemptOrigin';
@@ -46,7 +47,10 @@ export function useAuthSession({ setUser, setLoading, clearDemoMode, migrateDemo
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      const previousUid = latestEventUid;
       latestEventUid = session?.user?.id ?? null;
+      // A catalog read as a guest may be empty: the new account must not inherit it for its 20 minutes.
+      if (event === 'SIGNED_IN' && previousUid !== latestEventUid) invalidateLearningCatalogCache();
       const nextUser = resolveAuthUser(session?.user ?? null);
       // Before the view sees the account: pending attempts of another account or session are dropped.
       setAttemptIdentity(session?.user?.id ?? null);
